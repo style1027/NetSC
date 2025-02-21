@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class MatchBlock : FlatBlock
 {
-	public class MatchBlock : FlatBlock
-	{
-		public const int Index = 108;
-	}
+    public const int Index = 108;
 }

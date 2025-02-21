@@ -1,8 +1,7 @@
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public enum IndexFormat
 {
-	public enum IndexFormat
-	{
-		SixteenBits,
-		ThirtyTwoBits
-	}
+    SixteenBits,
+    ThirtyTwoBits
 }

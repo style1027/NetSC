@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class IronAxeBlock : AxeBlock
-	{
-		public const int Index = 37;
+namespace Game;
 
-		public IronAxeBlock()
-			: base(47, 63)
-		{
-		}
-	}
+public class IronAxeBlock : AxeBlock
+{
+    public const int Index = 37;
+
+    public IronAxeBlock()
+        : base(47, 63)
+    {
+    }
 }

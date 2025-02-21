@@ -3,112 +3,111 @@ using Engine.Graphics;
 using Engine.Media;
 using Game.NetWork;
 
-namespace Game
+namespace Game;
+
+public class SurvivalCraftModLoader : ModLoader
 {
-    public class SurvivalCraftModLoader : ModLoader
+    public override void __ModInitialize()
     {
-        public override void __ModInitialize()
+        ModsManager.RegisterHook("OnCameraChange", this);
+        ModsManager.RegisterHook("OnPlayerDead", this);
+        ModsManager.RegisterHook("OnModelRendererDrawExtra", this);
+        ModsManager.RegisterHook("GetMaxInstancesCount", this);
+    }
+    public override void OnCameraChange(ComponentPlayer m_componentPlayer, ComponentGui componentGui)
+    {
+        GameWidget gameWidget = m_componentPlayer.GameWidget;
+        if (gameWidget.ActiveCamera is FppCamera)
         {
-            ModsManager.RegisterHook("OnCameraChange", this);
-            ModsManager.RegisterHook("OnPlayerDead", this);
-            ModsManager.RegisterHook("OnModelRendererDrawExtra", this);
-            ModsManager.RegisterHook("GetMaxInstancesCount", this);
+            gameWidget.ActiveCamera = gameWidget.FindCamera<TppCamera>();
+            componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 9), Color.White, blinking: false, playNotificationSound: false);
         }
-        public override void OnCameraChange(ComponentPlayer m_componentPlayer, ComponentGui componentGui)
+        else if (gameWidget.ActiveCamera is TppCamera)
         {
-            GameWidget gameWidget = m_componentPlayer.GameWidget;
-            if (gameWidget.ActiveCamera is FppCamera)
+            gameWidget.ActiveCamera = gameWidget.FindCamera<OrbitCamera>();
+            componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 10), Color.White, blinking: false, playNotificationSound: false);
+        }
+        else if (gameWidget.ActiveCamera is OrbitCamera)
+        {
+            gameWidget.ActiveCamera = gameWidget.FindCamera<FixedCamera>();
+            componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 11), Color.White, blinking: false, playNotificationSound: false);
+        }
+        else
+        {
+            bool isAdmin = false;
+            if (componentGui.m_componentPlayer != null && componentGui.m_componentPlayer.PlayerData != null)
             {
-                gameWidget.ActiveCamera = gameWidget.FindCamera<TppCamera>();
-                componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 9), Color.White, blinking: false, playNotificationSound: false);
+                isAdmin = componentGui.m_componentPlayer.PlayerData.ServerManager || componentGui.m_componentPlayer.PlayerData.ServerMaster;
             }
-            else if (gameWidget.ActiveCamera is TppCamera)
+            if ((componentGui.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || isAdmin) && gameWidget.ActiveCamera is FixedCamera)
             {
-                gameWidget.ActiveCamera = gameWidget.FindCamera<OrbitCamera>();
-                componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 10), Color.White, blinking: false, playNotificationSound: false);
-            }
-            else if (gameWidget.ActiveCamera is OrbitCamera)
-            {
-                gameWidget.ActiveCamera = gameWidget.FindCamera<FixedCamera>();
-                componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 11), Color.White, blinking: false, playNotificationSound: false);
+                gameWidget.ActiveCamera = gameWidget.FindCamera<DebugCamera>();
+                componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 19), Color.White, blinking: false, playNotificationSound: false);
             }
             else
             {
-                bool isAdmin = false;
-                if (componentGui.m_componentPlayer != null && componentGui.m_componentPlayer.PlayerData != null)
-                {
-                    isAdmin = componentGui.m_componentPlayer.PlayerData.ServerManager || componentGui.m_componentPlayer.PlayerData.ServerMaster;
-                }
-                if ((componentGui.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Creative || isAdmin) && gameWidget.ActiveCamera is FixedCamera)
-                {
-                    gameWidget.ActiveCamera = gameWidget.FindCamera<DebugCamera>();
-                    componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 19), Color.White, blinking: false, playNotificationSound: false);
-                }
-                else
-                {
-                    gameWidget.ActiveCamera = gameWidget.FindCamera<FppCamera>();
-                    componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 12), Color.White, blinking: false, playNotificationSound: false);
-                }
+                gameWidget.ActiveCamera = gameWidget.FindCamera<FppCamera>();
+                componentGui.DisplaySmallMessage(LanguageControl.Get(ComponentGui.fName, 12), Color.White, blinking: false, playNotificationSound: false);
             }
         }
-        public override bool OnPlayerSpawned(PlayerData.SpawnMode spawnMode, ComponentPlayer componentPlayer, Vector3 position)
+    }
+    public override bool OnPlayerSpawned(PlayerData.SpawnMode spawnMode, ComponentPlayer componentPlayer, Vector3 position)
+    {
+        return false;
+    }
+    public override void OnPlayerDead(PlayerData playerData)
+    {
+        playerData.GameWidget.ActiveCamera = playerData.GameWidget.FindCamera<DeathCamera>();
+        if (playerData.ComponentPlayer != null)
         {
-            return false;
-        }
-        public override void OnPlayerDead(PlayerData playerData)
-        {
-            playerData.GameWidget.ActiveCamera = playerData.GameWidget.FindCamera<DeathCamera>();
-            if (playerData.ComponentPlayer != null)
+            string text = playerData.ComponentPlayer.ComponentHealth.CauseOfDeath;
+            if (string.IsNullOrEmpty(text))
             {
-                string text = playerData.ComponentPlayer.ComponentHealth.CauseOfDeath;
-                if (string.IsNullOrEmpty(text))
-                {
-                    text = LanguageControl.Get(PlayerData.fName, 12);
-                }
-                string arg = string.Format(LanguageControl.Get(PlayerData.fName, 13), text);
-                if (playerData.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
-                {
-                    playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(LanguageControl.Get(PlayerData.fName, 6), string.Format(LanguageControl.Get(PlayerData.fName, 7), arg, LanguageControl.Get("GameMode", playerData.m_subsystemGameInfo.WorldSettings.GameMode.ToString())), 30f, 1.5f);
-                }
-                else if (playerData.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure && !playerData.m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed)
-                {
-                    playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(LanguageControl.Get(PlayerData.fName, 6), string.Format(LanguageControl.Get(PlayerData.fName, 8), arg), 30f, 1.5f);
-                }
-                else
-                {
-                    playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(LanguageControl.Get(PlayerData.fName, 6), string.Format(LanguageControl.Get(PlayerData.fName, 9), arg), 30f, 1.5f);
-                }
-                if (CommonLib.WorkType == WorkType.Server) playerData.SubsystemGameWidgets.AddMessage($"{playerData.Name} <c=red>{text}</c>");
+                text = LanguageControl.Get(PlayerData.fName, 12);
             }
-            playerData.Level = MathUtils.Max(MathUtils.Floor(playerData.Level / 2f), 1f);
-        }
-        public override void OnModelRendererDrawExtra(SubsystemModelsRenderer modelsRenderer, ComponentModel componentModel, Camera camera, float? alphaThreshold)
-        {
-            if (componentModel is ComponentHumanModel)
+            string arg = string.Format(LanguageControl.Get(PlayerData.fName, 13), text);
+            if (playerData.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Cruel)
             {
-                ComponentPlayer m_componentPlayer = componentModel.Entity.FindComponent<ComponentPlayer>();
-                if (m_componentPlayer != null && camera.GameWidget.PlayerData != m_componentPlayer.PlayerData)
+                playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(LanguageControl.Get(PlayerData.fName, 6), string.Format(LanguageControl.Get(PlayerData.fName, 7), arg, LanguageControl.Get("GameMode", playerData.m_subsystemGameInfo.WorldSettings.GameMode.ToString())), 30f, 1.5f);
+            }
+            else if (playerData.m_subsystemGameInfo.WorldSettings.GameMode == GameMode.Adventure && !playerData.m_subsystemGameInfo.WorldSettings.IsAdventureRespawnAllowed)
+            {
+                playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(LanguageControl.Get(PlayerData.fName, 6), string.Format(LanguageControl.Get(PlayerData.fName, 8), arg), 30f, 1.5f);
+            }
+            else
+            {
+                playerData.ComponentPlayer.ComponentGui.DisplayLargeMessage(LanguageControl.Get(PlayerData.fName, 6), string.Format(LanguageControl.Get(PlayerData.fName, 9), arg), 30f, 1.5f);
+            }
+            if (CommonLib.WorkType == WorkType.Server) playerData.SubsystemGameWidgets.AddMessage($"{playerData.Name} <c=red>{text}</c>");
+        }
+        playerData.Level = MathUtils.Max(MathUtils.Floor(playerData.Level / 2f), 1f);
+    }
+    public override void OnModelRendererDrawExtra(SubsystemModelsRenderer modelsRenderer, ComponentModel componentModel, Camera camera, float? alphaThreshold)
+    {
+        if (componentModel is ComponentHumanModel)
+        {
+            ComponentPlayer m_componentPlayer = componentModel.Entity.FindComponent<ComponentPlayer>();
+            if (m_componentPlayer != null && camera.GameWidget.PlayerData != m_componentPlayer.PlayerData)
+            {
+                ComponentCreature m_componentCreature = m_componentPlayer.ComponentMiner.ComponentCreature;
+                var position = Vector3.Transform(m_componentCreature.ComponentBody.Position + 1.02f * Vector3.UnitY * m_componentCreature.ComponentBody.BoxSize.Y, camera.ViewMatrix);
+                if (position.Z < 0f)
                 {
-                    ComponentCreature m_componentCreature = m_componentPlayer.ComponentMiner.ComponentCreature;
-                    var position = Vector3.Transform(m_componentCreature.ComponentBody.Position + 1.02f * Vector3.UnitY * m_componentCreature.ComponentBody.BoxSize.Y, camera.ViewMatrix);
-                    if (position.Z < 0f)
+                    var color = Color.Lerp(Color.White, Color.Transparent, MathUtils.Saturate((position.Length() - 4f) / 3f));
+                    if (color.A > 8)
                     {
-                        var color = Color.Lerp(Color.White, Color.Transparent, MathUtils.Saturate((position.Length() - 4f) / 3f));
-                        if (color.A > 8)
-                        {
-                            var right = Vector3.TransformNormal(0.005f * Vector3.Normalize(Vector3.Cross(camera.ViewDirection, Vector3.UnitY)), camera.ViewMatrix);
-                            var down = Vector3.TransformNormal(-0.005f * Vector3.UnitY, camera.ViewMatrix);
-                            BitmapFont font = LabelWidget.BitmapFont;
-                            modelsRenderer.PrimitivesRenderer.FontBatch(font, 1, DepthStencilState.DepthRead, RasterizerState.CullNoneScissor, BlendState.AlphaBlend, SamplerState.LinearClamp).QueueText(m_componentPlayer.PlayerData.Name, position, right, down, color, TextAnchor.HorizontalCenter | TextAnchor.Bottom);
-                        }
+                        var right = Vector3.TransformNormal(0.005f * Vector3.Normalize(Vector3.Cross(camera.ViewDirection, Vector3.UnitY)), camera.ViewMatrix);
+                        var down = Vector3.TransformNormal(-0.005f * Vector3.UnitY, camera.ViewMatrix);
+                        BitmapFont font = LabelWidget.BitmapFont;
+                        modelsRenderer.PrimitivesRenderer.FontBatch(font, 1, DepthStencilState.DepthRead, RasterizerState.CullNoneScissor, BlendState.AlphaBlend, SamplerState.LinearClamp).QueueText(m_componentPlayer.PlayerData.Name, position, right, down, color, TextAnchor.HorizontalCenter | TextAnchor.Bottom);
                     }
                 }
             }
         }
+    }
 
-        public override int GetMaxInstancesCount()
-        {
-            return 7;
-        }
+    public override int GetMaxInstancesCount()
+    {
+        return 7;
     }
 }

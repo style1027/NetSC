@@ -1,3 +1,0 @@
-user=default_username
-pass=default_password
-code=

@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum SkyRenderingMode
 {
-	public enum SkyRenderingMode
-	{
-		Full,
-		NoClouds,
-		Disabled
-	}
+    Full,
+    NoClouds,
+    Disabled
 }

@@ -1,16 +1,15 @@
 using System;
 
-namespace GameEntitySystem
+namespace GameEntitySystem;
+
+public class EntityAddRemoveEventArgs : EventArgs
 {
-	public class EntityAddRemoveEventArgs : EventArgs
-	{
-		private Entity m_entity;
+    private Entity m_entity;
 
-		public Entity Entity => m_entity;
+    public Entity Entity => m_entity;
 
-		public EntityAddRemoveEventArgs(Entity entity)
-		{
-			m_entity = entity;
-		}
-	}
+    public EntityAddRemoveEventArgs(Entity entity)
+    {
+        m_entity = entity;
+    }
 }

@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class LitFurnaceBlock : FurnaceBlock
 {
-	public class LitFurnaceBlock : FurnaceBlock
-	{
-		public new const int Index = 65;
-	}
+    public new const int Index = 65;
 }

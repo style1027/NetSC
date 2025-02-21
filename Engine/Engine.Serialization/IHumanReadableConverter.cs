@@ -1,11 +1,10 @@
 using System;
 
-namespace Engine.Serialization
-{
-	public interface IHumanReadableConverter
-	{
-		string ConvertToString(object value);
+namespace Engine.Serialization;
 
-		object ConvertFromString(Type type, string data);
-	}
+public interface IHumanReadableConverter
+{
+    string ConvertToString(object value);
+
+    object ConvertFromString(Type type, string data);
 }

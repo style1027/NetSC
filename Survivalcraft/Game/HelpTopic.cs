@@ -1,11 +1,10 @@
-namespace Game
+namespace Game;
+
+public class HelpTopic
 {
-	public class HelpTopic
-	{
-		public string Name;
+    public string Name;
 
-		public string Title;
+    public string Title;
 
-		public string Text;
-	}
+    public string Text;
 }

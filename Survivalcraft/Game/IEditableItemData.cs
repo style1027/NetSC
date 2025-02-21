@@ -1,11 +1,10 @@
-namespace Game
+namespace Game;
+
+public interface IEditableItemData
 {
-	public interface IEditableItemData
-	{
-		IEditableItemData Copy();
+    IEditableItemData Copy();
 
-		void LoadString(string data);
+    void LoadString(string data);
 
-		string SaveString();
-	}
+    string SaveString();
 }

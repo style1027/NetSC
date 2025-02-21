@@ -3,98 +3,97 @@ using System.Collections.Generic;
 using Game.NetWork;
 using GameEntitySystem;
 
-namespace Game
+namespace Game;
+
+public class SubsystemInventories : Subsystem
 {
-    public class SubsystemInventories : Subsystem
+    private static Dictionary<IInventory, List<int>> syncItems = new Dictionary<IInventory, List<int>>();
+
+    private Dictionary<int, IInventory> inventories = new Dictionary<int, IInventory>();
+
+
+    public int ProduceInventoryId(IInventory inventory)
     {
-        private static Dictionary<IInventory, List<int>> syncItems = new Dictionary<IInventory, List<int>>();
-
-        private Dictionary<int, IInventory> inventories = new Dictionary<int, IInventory>();
-
-
-        public int ProduceInventoryId(IInventory inventory)
+        for (int i = 1; i < int.MaxValue; i++)
         {
-            for (int i = 1; i < int.MaxValue; i++)
+            if (!inventories.ContainsKey(i))
             {
-                if (!inventories.ContainsKey(i))
-                {
-                    inventories.Add(i, inventory);
-                    return i;
-                }
+                inventories.Add(i, inventory);
+                return i;
             }
-            throw new Exception("新增Inventory失败");
         }
+        throw new Exception("新增Inventory失败");
+    }
 
-        public int RegisterInventory(IInventory inventory)
+    public int RegisterInventory(IInventory inventory)
+    {
+        if (!inventories.ContainsKey(inventory.Id))
         {
-            if (!inventories.ContainsKey(inventory.Id))
+            inventories.Add(inventory.Id, inventory);
+            return inventory.Id;
+        }
+        else
+        {
+            if (CommonLib.WorkType == WorkType.Client)
             {
-                inventories.Add(inventory.Id, inventory);
+                inventories[inventory.Id] = inventory;
                 return inventory.Id;
             }
             else
             {
-                if (CommonLib.WorkType == WorkType.Client)
-                {
-                    inventories[inventory.Id] = inventory;
-                    return inventory.Id;
-                }
-                else
-                {
-                    int id = ProduceInventoryId(inventory);
-                    return id;
-                }
+                int id = ProduceInventoryId(inventory);
+                return id;
             }
         }
+    }
 
-        public bool FindInventoryById(int id, Action<IInventory> action = null)
+    public bool FindInventoryById(int id, Action<IInventory> action = null)
+    {
+        if (inventories.TryGetValue(id, out var inventory))
         {
-            if (inventories.TryGetValue(id, out var inventory))
-            {
-                action?.Invoke(inventory);
-                return true;
-            }
+            action?.Invoke(inventory);
+            return true;
+        }
 #if DEBUG
-            CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(id, NetWork.Packages.ComponentInventoryPackage.EventType.QueryErrorInventoryInfo));
+        CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(id, NetWork.Packages.ComponentInventoryPackage.EventType.QueryErrorInventoryInfo));
 #endif
-            return false;
-        }
+        return false;
+    }
 
-        public IInventory GetInventoryById(int id)
+    public IInventory GetInventoryById(int id)
+    {
+        if(inventories.TryGetValue(id, out var inventory))
         {
-            if(inventories.TryGetValue(id, out var inventory))
-            {
-                return inventory;
-            }
-            return null;
+            return inventory;
         }
+        return null;
+    }
 
-        public static void pushSyncItem(IInventory inventory, int slotIndex)
+    public static void pushSyncItem(IInventory inventory, int slotIndex)
+    {
+        if (!syncItems.TryGetValue(inventory, out var list))
         {
-            if (!syncItems.TryGetValue(inventory, out var list))
-            {
-                list = new List<int>();
-                syncItems.Add(inventory, list);
-            }
-            if (!list.Contains(slotIndex)) list.Add(slotIndex);
+            list = new List<int>();
+            syncItems.Add(inventory, list);
         }
-        public static void flushSyncItems()
+        if (!list.Contains(slotIndex)) list.Add(slotIndex);
+    }
+    public static void flushSyncItems()
+    {
+        if (syncItems.Count > 0)
         {
-            if (syncItems.Count > 0)
+            if(CommonLib.WorkType == WorkType.Server)
             {
-                if(CommonLib.WorkType == WorkType.Server)
-                {
-                    CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
-                }
-                syncItems.Clear();
+                CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentInventoryPackage(syncItems));
             }
+            syncItems.Clear();
         }
-        public override void OnEntityRemoved(Entity entity)
+    }
+    public override void OnEntityRemoved(Entity entity)
+    {
+        foreach (IInventory i in entity.FindComponents<IInventory>())
         {
-            foreach (IInventory i in entity.FindComponents<IInventory>())
-            {
-                inventories.Remove(i.Id);
-            }
+            inventories.Remove(i.Id);
         }
     }
 }

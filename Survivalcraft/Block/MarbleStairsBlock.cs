@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class MarbleStairsBlock : StairsBlock
-	{
-		public const int Index = 69;
+namespace Game;
 
-		public MarbleStairsBlock()
-			: base(51)
-		{
-		}
-	}
+public class MarbleStairsBlock : StairsBlock
+{
+    public const int Index = 69;
+
+    public MarbleStairsBlock()
+        : base(51)
+    {
+    }
 }

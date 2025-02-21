@@ -1,19 +1,18 @@
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public enum Blend
 {
-	public enum Blend
-	{
-		Zero,
-		One,
-		SourceColor,
-		InverseSourceColor,
-		DestinationColor,
-		InverseDestinationColor,
-		SourceAlpha,
-		InverseSourceAlpha,
-		DestinationAlpha,
-		InverseDestinationAlpha,
-		BlendFactor,
-		InverseBlendFactor,
-		SourceAlphaSaturation
-	}
+    Zero,
+    One,
+    SourceColor,
+    InverseSourceColor,
+    DestinationColor,
+    InverseDestinationColor,
+    SourceAlpha,
+    InverseSourceAlpha,
+    DestinationAlpha,
+    InverseDestinationAlpha,
+    BlendFactor,
+    InverseBlendFactor,
+    SourceAlphaSaturation
 }

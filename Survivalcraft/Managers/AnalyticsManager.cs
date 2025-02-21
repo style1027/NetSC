@@ -1,21 +1,20 @@
 using System;
 
-namespace Game
+namespace Game;
+
+public static class AnalyticsManager
 {
-	public static class AnalyticsManager
-	{
-		public static string AnalyticsVersion => string.Empty;
+    public static string AnalyticsVersion => string.Empty;
 
-		public static void Initialize()
-		{
-		}
+    public static void Initialize()
+    {
+    }
 
-		public static void LogError(string message, Exception error)
-		{
-		}
+    public static void LogError(string message, Exception error)
+    {
+    }
 
-		public static void LogEvent(string eventName, params AnalyticsParameter[] parameters)
-		{
-		}
-	}
+    public static void LogEvent(string eventName, params AnalyticsParameter[] parameters)
+    {
+    }
 }

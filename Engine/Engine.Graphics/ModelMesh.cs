@@ -1,71 +1,70 @@
 using System;
 using System.Collections.Generic;
 
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public class ModelMesh : IDisposable
 {
-	public class ModelMesh : IDisposable
-	{
-		public List<ModelMeshPart> m_meshParts = new List<ModelMeshPart>();
+    public List<ModelMeshPart> m_meshParts = new List<ModelMeshPart>();
 
-		public BoundingBox m_boundingBox;
+    public BoundingBox m_boundingBox;
 
-		public string Name
-		{
-			get;
-		set;
-		}
+    public string Name
+    {
+        get;
+        set;
+    }
 
-		public ModelBone ParentBone
-		{
-			get;
-			 set;
-		}
+    public ModelBone ParentBone
+    {
+        get;
+        set;
+    }
 
-		public BoundingBox BoundingBox
-		{
-			get
-			{
-				return m_boundingBox;
-			}
-			 set
-			{
-				m_boundingBox = value;
-			}
-		}
+    public BoundingBox BoundingBox
+    {
+        get
+        {
+            return m_boundingBox;
+        }
+        set
+        {
+            m_boundingBox = value;
+        }
+    }
 
-		public ReadOnlyList<ModelMeshPart> MeshParts => new ReadOnlyList<ModelMeshPart>(m_meshParts);
+    public ReadOnlyList<ModelMeshPart> MeshParts => new ReadOnlyList<ModelMeshPart>(m_meshParts);
 
-		public ModelMesh()
-		{
-		}
+    public ModelMesh()
+    {
+    }
 
-		public void Dispose()
-		{
-			Utilities.DisposeCollection(m_meshParts);
-		}
+    public void Dispose()
+    {
+        Utilities.DisposeCollection(m_meshParts);
+    }
 
-		public ModelMeshPart NewMeshPart(VertexBuffer vertexBuffer, IndexBuffer indexBuffer, int startIndex, int indicesCount, BoundingBox boundingBox)
-		{
-			if (vertexBuffer == null)
-			{
-				throw new ArgumentNullException("vertexBuffer");
-			}
-			if (indexBuffer == null)
-			{
-				throw new ArgumentNullException("indexBuffer");
-			}
-			if (startIndex < 0 || indicesCount < 0 || startIndex + indicesCount > indexBuffer.IndicesCount)
-			{
-				throw new InvalidOperationException("Specified range is outside of index buffer.");
-			}
-			ModelMeshPart modelMeshPart = new ModelMeshPart();
-			m_meshParts.Add(modelMeshPart);
-			modelMeshPart.VertexBuffer = vertexBuffer;
-			modelMeshPart.IndexBuffer = indexBuffer;
-			modelMeshPart.StartIndex = startIndex;
-			modelMeshPart.IndicesCount = indicesCount;
-			modelMeshPart.BoundingBox = boundingBox;
-			return modelMeshPart;
-		}
-	}
+    public ModelMeshPart NewMeshPart(VertexBuffer vertexBuffer, IndexBuffer indexBuffer, int startIndex, int indicesCount, BoundingBox boundingBox)
+    {
+        if (vertexBuffer == null)
+        {
+            throw new ArgumentNullException("vertexBuffer");
+        }
+        if (indexBuffer == null)
+        {
+            throw new ArgumentNullException("indexBuffer");
+        }
+        if (startIndex < 0 || indicesCount < 0 || startIndex + indicesCount > indexBuffer.IndicesCount)
+        {
+            throw new InvalidOperationException("Specified range is outside of index buffer.");
+        }
+        ModelMeshPart modelMeshPart = new ModelMeshPart();
+        m_meshParts.Add(modelMeshPart);
+        modelMeshPart.VertexBuffer = vertexBuffer;
+        modelMeshPart.IndexBuffer = indexBuffer;
+        modelMeshPart.StartIndex = startIndex;
+        modelMeshPart.IndicesCount = indicesCount;
+        modelMeshPart.BoundingBox = boundingBox;
+        return modelMeshPart;
+    }
 }

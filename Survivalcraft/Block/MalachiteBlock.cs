@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class MalachiteBlock : CubeBlock
 {
-	public class MalachiteBlock : CubeBlock
-	{
-		public const int Index = 71;
-	}
+    public const int Index = 71;
 }

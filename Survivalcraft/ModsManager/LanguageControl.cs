@@ -4,237 +4,259 @@ using System.Collections.Generic;
 using System.IO;
 using System;
 
-namespace Game
+namespace Game;
+
+public static class LanguageControl
 {
-    public static class LanguageControl
+    public static JsonObject KeyWords = new JsonObject();
+    public static string Ok = default;
+    public static string Cancel = default;
+    public static string None = default;
+    public static string Nothing = default;
+    public static string Error = default;
+    public static string On = default;
+    public static string Off = default;
+    public static string Disable = default;
+    public static string Enable = default;
+    public static string Warning = default;
+    public static string Back = default;
+    public static string Allowed = default;
+    public static string NAllowed = default;
+    public static string Unknown = default;
+    public static string Yes = default;
+    public static string No = default;
+    public static string Unavailable = default;
+    public static string Exists = default;
+    public static string Success = default;
+    public static string Delete = default;
+    public static List<string> LanguageTypes = new List<string>();
+    
+
+    public static void Initialize(string languageType)
     {
-        public static JsonObject KeyWords = new JsonObject();
-        public static string Ok = default;
-        public static string Cancel = default;
-        public static string None = default;
-        public static string Nothing = default;
-        public static string Error = default;
-        public static string On = default;
-        public static string Off = default;
-        public static string Disable = default;
-        public static string Enable = default;
-        public static string Warning = default;
-        public static string Back = default;
-        public static string Allowed = default;
-        public static string NAllowed = default;
-        public static string Unknown = default;
-        public static string Yes = default;
-        public static string No = default;
-        public static string Unavailable = default;
-        public static string Exists = default;
-        public static string Success = default;
-        public static string Delete = default;
-        public static List<string> LanguageTypes = new List<string>();
-        
-
-        public static void Initialize(string languageType)
+        Ok = default;
+        Cancel = default;
+        None = default;
+        Nothing = default;
+        Error = default;
+        On = default;
+        Off = default;
+        Disable = default;
+        Enable = default;
+        Warning = default;
+        Back = default;
+        Allowed = default;
+        NAllowed = default;
+        Unknown = default;
+        Yes = default;
+        No = default;
+        Unavailable = default;
+        Exists = default;
+        Success = default;
+        Delete = default;
+        KeyWords.Clear();
+        ModsManager.SetConfig("Language", languageType);
+    }
+    //// 新的 loadJson 方法，接受语言类型参数
+    public static void loadJson(Stream stream, string id)
+    {
+        try
         {
-            Ok = default;
-            Cancel = default;
-            None = default;
-            Nothing = default;
-            Error = default;
-            On = default;
-            Off = default;
-            Disable = default;
-            Enable = default;
-            Warning = default;
-            Back = default;
-            Allowed = default;
-            NAllowed = default;
-            Unknown = default;
-            Yes = default;
-            No = default;
-            Unavailable = default;
-            Exists = default;
-            Success = default;
-            Delete = default;
-            KeyWords.Clear();
-            ModsManager.SetConfig("Language", languageType);
-        }
-        //// 新的 loadJson 方法，接受语言类型参数
-        public static void loadJson(Stream stream, string id)
-        {
-            try
+            string txt = new StreamReader(stream).ReadToEnd();
+            if (txt.Length > 0)
             {
-                string txt = new StreamReader(stream).ReadToEnd();
-                if (txt.Length > 0)
+                var newJsonObject = SimpleJson.SimpleJson.DeserializeObject(txt) as JsonObject;
+                if (KeyWords == null)
                 {
-                    var newJsonObject = SimpleJson.SimpleJson.DeserializeObject(txt) as JsonObject;
-                    if (KeyWords == null)
-                    {
-                        KeyWords = newJsonObject;
-                    }
-                    else
-                    {
-                        MergeJsonObject(KeyWords, newJsonObject);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Error($"加载语言文件时出错: {ex.Message}");
-            }
-            finally
-            {
-
-                if (Ok == default) Ok = Get("Usual", "ok");
-                if (Cancel == default) Cancel = Get("Usual", "cancel");
-                if (None == default) None = Get("Usual", "none");
-                if (Nothing == default) Nothing = Get("Usual", "nothing");
-                if (Error == default) Error = Get("Usual", "error");
-                if (On == default) On = Get("Usual", "on");
-                if (Off == default) Off = Get("Usual", "off");
-                if (Disable == default) Disable = Get("Usual", "disable");
-                if (Enable == default) Enable = Get("Usual", "enable");
-                if (Warning == default) Warning = Get("Usual", "warning");
-                if (Back == default) Back = Get("Usual", "back");
-                if (Allowed == default) Allowed = Get("Usual", "allowed");
-                if (NAllowed == default) NAllowed = Get("Usual", "not allowed");
-                if (Unknown == default) Unknown = Get("Usual", "unknown");
-                if (Yes == default) Yes = Get("Usual", "yes");
-                if (No == default) No = Get("Usual", "no");
-                if (Unavailable == default) Unavailable = Get("Usual", "Unavailable");
-                if (Exists == default) Exists = Get("Usual", "exist");
-                if (Success == default) Success = Get("Usual", "success");
-                if (Delete == default) Success = Get("Usual", "delete");
-            }
-        }
-        private static void MergeJsonObject(JsonObject oldObject, JsonObject newObject)
-        {
-            if (oldObject == null || newObject == null)
-            {
-                return;
-            }
-
-            foreach (var newChild in newObject)
-            {
-                if (oldObject.ContainsKey(newChild.Key))
-                {
-                    var oldChild = oldObject[newChild.Key];
-                    if (oldChild is JsonObject oldJsonObject && newChild.Value is JsonObject newJsonObject)
-                    {
-                        MergeJsonObject(oldJsonObject, newJsonObject);
-                    }
-                    else if (oldChild is JsonArray oldJsonArray && newChild.Value is JsonArray newJsonArray)
-                    {
-                        MergeJsonArray(oldJsonArray, newJsonArray);
-                    }
-                    else
-                    {
-                        oldObject[newChild.Key] = newChild.Value;
-                    }
+                    KeyWords = newJsonObject;
                 }
                 else
                 {
-                    oldObject.Add(newChild.Key, newChild.Value);
+                    MergeJsonObject(KeyWords, newJsonObject);
                 }
             }
-        }//
-        private static void MergeJsonArray(JsonArray oldArray, JsonArray newArray)
+        }
+        catch (Exception ex)
         {
-            if (newArray.Count >= oldArray.Count)
+            Log.Error($"加载语言文件时出错: {ex.Message}");
+        }
+        finally
+        {
+
+            if (Ok == default) Ok = Get("Usual", "ok");
+            if (Cancel == default) Cancel = Get("Usual", "cancel");
+            if (None == default) None = Get("Usual", "none");
+            if (Nothing == default) Nothing = Get("Usual", "nothing");
+            if (Error == default) Error = Get("Usual", "error");
+            if (On == default) On = Get("Usual", "on");
+            if (Off == default) Off = Get("Usual", "off");
+            if (Disable == default) Disable = Get("Usual", "disable");
+            if (Enable == default) Enable = Get("Usual", "enable");
+            if (Warning == default) Warning = Get("Usual", "warning");
+            if (Back == default) Back = Get("Usual", "back");
+            if (Allowed == default) Allowed = Get("Usual", "allowed");
+            if (NAllowed == default) NAllowed = Get("Usual", "not allowed");
+            if (Unknown == default) Unknown = Get("Usual", "unknown");
+            if (Yes == default) Yes = Get("Usual", "yes");
+            if (No == default) No = Get("Usual", "no");
+            if (Unavailable == default) Unavailable = Get("Usual", "Unavailable");
+            if (Exists == default) Exists = Get("Usual", "exist");
+            if (Success == default) Success = Get("Usual", "success");
+            if (Delete == default) Success = Get("Usual", "delete");
+        }
+    }
+    private static void MergeJsonObject(JsonObject oldObject, JsonObject newObject)
+    {
+        if (oldObject == null || newObject == null)
+        {
+            return;
+        }
+
+        foreach (var newChild in newObject)
+        {
+            if (oldObject.ContainsKey(newChild.Key))
             {
-                oldArray.Clear();
-                foreach (var item in newArray)
+                var oldChild = oldObject[newChild.Key];
+                if (oldChild is JsonObject oldJsonObject && newChild.Value is JsonObject newJsonObject)
                 {
-                    oldArray.Add(item);
+                    MergeJsonObject(oldJsonObject, newJsonObject);
+                }
+                else if (oldChild is JsonArray oldJsonArray && newChild.Value is JsonArray newJsonArray)
+                {
+                    MergeJsonArray(oldJsonArray, newJsonArray);
+                }
+                else
+                {
+                    oldObject[newChild.Key] = newChild.Value;
                 }
             }
             else
             {
-                for (int i = 0; i < newArray.Count; i++)
+                oldObject.Add(newChild.Key, newChild.Value);
+            }
+        }
+    }//
+    private static void MergeJsonArray(JsonArray oldArray, JsonArray newArray)
+    {
+        if (newArray.Count >= oldArray.Count)
+        {
+            oldArray.Clear();
+            foreach (var item in newArray)
+            {
+                oldArray.Add(item);
+            }
+        }
+        else
+        {
+            for (int i = 0; i < newArray.Count; i++)
+            {
+                oldArray[i] = newArray[i];
+            }
+        }
+    }
+    public static void loadJsonLogic(JsonObject node, object obj) {
+        if (obj is JsonObject)
+        {
+            JsonObject jsonobj = obj as JsonObject;
+            foreach (var item in jsonobj)
+            {
+                if (item.Value is string)
                 {
-                    oldArray[i] = newArray[i];
+                    if (node.ContainsKey(item.Key))
+                    {
+                        node[item.Key] = item.Value;
+                    }
+                    else node.Add(item.Key, item.Value);
+                }
+                else
+                {
+                    if (node.ContainsKey(item.Key))
+                    {
+                        loadJsonLogic(node[item.Key] as JsonObject,item.Value);
+                    }
+                    else node.Add(item.Key, item.Value);
                 }
             }
         }
-        public static void loadJsonLogic(JsonObject node, object obj) {
-            if (obj is JsonObject)
+        else if (obj is JsonArray)
+        {
+            JsonArray jsonArray = obj as JsonArray;
+            for (int i = 0; i < jsonArray.Count; i++)
             {
-                JsonObject jsonobj = obj as JsonObject;
-                foreach (var item in jsonobj)
+                if (jsonArray[i] is string)
                 {
-                    if (item.Value is string)
+                    if (node.ContainsKey(i.ToString()))
                     {
-                        if (node.ContainsKey(item.Key))
-                        {
-                            node[item.Key] = item.Value;
-                        }
-                        else node.Add(item.Key, item.Value);
+                        node[i.ToString()] = jsonArray[i];
                     }
-                    else
-                    {
-                        if (node.ContainsKey(item.Key))
-                        {
-                            loadJsonLogic(node[item.Key] as JsonObject,item.Value);
-                        }
-                        else node.Add(item.Key, item.Value);
-                    }
+                    else node.Add(i.ToString(), jsonArray[i]);
                 }
-            }
-            else if (obj is JsonArray)
-            {
-                JsonArray jsonArray = obj as JsonArray;
-                for (int i = 0; i < jsonArray.Count; i++)
-                {
-                    if (jsonArray[i] is string)
+                else {
+                    JsonObject keys = new JsonObject();
+                    if (node.ContainsKey(i.ToString()))
                     {
-                        if (node.ContainsKey(i.ToString()))
-                        {
-                            node[i.ToString()] = jsonArray[i];
-                        }
-                        else node.Add(i.ToString(), jsonArray[i]);
-                    }
-                    else {
-                        JsonObject keys = new JsonObject();
-                        if (node.ContainsKey(i.ToString()))
-                        {
-                            node[i.ToString()] = keys;
-                        }else node.Add(i.ToString(), jsonArray[i]);
-                        loadJsonLogic(keys, jsonArray[i]);
-                    }
+                        node[i.ToString()] = keys;
+                    }else node.Add(i.ToString(), jsonArray[i]);
+                    loadJsonLogic(keys, jsonArray[i]);
                 }
             }
         }
-        // 获取当前语言的标识符
-        public static string LName()
+    }
+    // 获取当前语言的标识符
+    public static string LName()
+    {
+        return ModsManager.Configs["Language"];
+    }
+    public static string Get(string className, int key)
+    {//获得键值
+        return Get(className, key.ToString());
+    }
+    public static string AutoGet(object className, int key)
+    {//获得键值
+        return Get(className.GetType().Name, key.ToString());
+    }
+    public static string GetWorldPalette(int index)
+    {
+        return Get("WorldPalette", "Colors", index.ToString());
+    }
+    public static string Get(params string[] key)
+    {
+        return Get(out bool r, key);
+    }
+    public static string Get(out bool r, params string[] key)
+    {//获得键值
+        r = false;
+        JsonObject obj = KeyWords;
+        JsonArray arr = null;
+        for (int i = 0; i < key.Length; i++)
         {
-            return ModsManager.Configs["Language"];
-        }
-        public static string Get(string className, int key)
-        {//获得键值
-            return Get(className, key.ToString());
-        }
-        public static string AutoGet(object className, int key)
-        {//获得键值
-            return Get(className.GetType().Name, key.ToString());
-        }
-        public static string GetWorldPalette(int index)
-        {
-            return Get("WorldPalette", "Colors", index.ToString());
-        }
-        public static string Get(params string[] key)
-        {
-            return Get(out bool r, key);
-        }
-        public static string Get(out bool r, params string[] key)
-        {//获得键值
-            r = false;
-            JsonObject obj = KeyWords;
-            JsonArray arr = null;
-            for (int i = 0; i < key.Length; i++)
+            bool flag = false;
+            if (arr != null)
             {
-                bool flag = false;
-                if (arr != null)
+                int.TryParse(key[i], out int p);
+                object obj2 = arr[p];
+                if (obj2 is JsonObject jo)
                 {
-                    int.TryParse(key[i], out int p);
-                    object obj2 = arr[p];
+                    obj = jo;
+                    arr = null;
+                    flag = true;
+                }
+                else if (obj2 is JsonArray ja)
+                {
+                    obj = null;
+                    arr = ja;
+                    flag = true;
+                }
+                else
+                {
+                    r = true;
+                    return obj2.ToString();
+                }
+            }
+            else
+            {
+                if (obj.TryGetValue(key[i], out object obj2))
+                {
                     if (obj2 is JsonObject jo)
                     {
                         obj = jo;
@@ -253,68 +275,45 @@ namespace Game
                         return obj2.ToString();
                     }
                 }
-                else
-                {
-                    if (obj.TryGetValue(key[i], out object obj2))
-                    {
-                        if (obj2 is JsonObject jo)
-                        {
-                            obj = jo;
-                            arr = null;
-                            flag = true;
-                        }
-                        else if (obj2 is JsonArray ja)
-                        {
-                            obj = null;
-                            arr = ja;
-                            flag = true;
-                        }
-                        else
-                        {
-                            r = true;
-                            return obj2.ToString();
-                        }
-                    }
-                }
-                if (!flag)
-                {
-                    return key[i];
-                }
             }
-            string str = "";
-            foreach (string s in key) str += s + ":";
-            return str;
-        }
-        public static string GetBlock(string blockName, string prop)
-        {
-            if (TryGetBlock(blockName, prop, out var result))
+            if (!flag)
             {
-                return result;
+                return key[i];
             }
+        }
+        string str = "";
+        foreach (string s in key) str += s + ":";
+        return str;
+    }
+    public static string GetBlock(string blockName, string prop)
+    {
+        if (TryGetBlock(blockName, prop, out var result))
+        {
             return result;
         }
-        public static bool TryGetBlock(string blockName, string prop, out string result)
-        {
-            string[] nm = blockName.Split(new char[] { ':' }, StringSplitOptions.None);
-            result = Get(out bool r, "Blocks", nm.Length < 2 ? (blockName + ":0") : blockName, prop);
-            if (!r) result = Get(out r, "Blocks", nm[0] + ":0", prop);
-            return r;
-        }
-        public static string GetContentWidgets(string name, string prop)
-        {
-            return Get("ContentWidgets", name, prop);
-        }
-        public static string GetContentWidgets(string name, int pos)
-        {
-            return Get("ContentWidgets", name, pos.ToString());
-        }
-        public static string GetDatabase(string name, string prop)
-        {
-            return Get("Database", name, prop);
-        }
-        public static string GetFireworks(string name, string prop)
-        {
-            return Get("FireworksBlock", name, prop);
-        }
+        return result;
+    }
+    public static bool TryGetBlock(string blockName, string prop, out string result)
+    {
+        string[] nm = blockName.Split(new char[] { ':' }, StringSplitOptions.None);
+        result = Get(out bool r, "Blocks", nm.Length < 2 ? (blockName + ":0") : blockName, prop);
+        if (!r) result = Get(out r, "Blocks", nm[0] + ":0", prop);
+        return r;
+    }
+    public static string GetContentWidgets(string name, string prop)
+    {
+        return Get("ContentWidgets", name, prop);
+    }
+    public static string GetContentWidgets(string name, int pos)
+    {
+        return Get("ContentWidgets", name, pos.ToString());
+    }
+    public static string GetDatabase(string name, string prop)
+    {
+        return Get("Database", name, prop);
+    }
+    public static string GetFireworks(string name, string prop)
+    {
+        return Get("FireworksBlock", name, prop);
     }
 }

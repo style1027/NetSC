@@ -1,106 +1,105 @@
 using System;
 using System.Collections.Generic;
 
-namespace Game
+namespace Game;
+
+public class StateMachine
 {
-	public class StateMachine
-	{
-		public class State
-		{
-			public string Name;
+    public class State
+    {
+        public string Name;
 
-			public Action Enter;
+        public Action Enter;
 
-			public Action Update;
+        public Action Update;
 
-			public Action Leave;
-		}
+        public Action Leave;
+    }
 
-		public event Action<string> OnTransitionChange = null;
+    public event Action<string> OnTransitionChange = null;
 
-		public Dictionary<string, State> m_states = new Dictionary<string, State>();
+    public Dictionary<string, State> m_states = new Dictionary<string, State>();
 
-		public State m_currentState;
+    public State m_currentState;
 
-		public State m_previousState;
+    public State m_previousState;
 
-		public string PreviousState
-		{
-			get
-			{
-				if (m_previousState == null)
-				{
-					return null;
-				}
-				return m_previousState.Name;
-			}
-		}
+    public string PreviousState
+    {
+        get
+        {
+            if (m_previousState == null)
+            {
+                return null;
+            }
+            return m_previousState.Name;
+        }
+    }
 
-		public string CurrentState
-		{
-			get
-			{
-				if (m_currentState == null)
-				{
-					return null;
-				}
-				return m_currentState.Name;
-			}
-		}
+    public string CurrentState
+    {
+        get
+        {
+            if (m_currentState == null)
+            {
+                return null;
+            }
+            return m_currentState.Name;
+        }
+    }
 
-		public void AddState(string name, Action enter, Action update, Action leave)
-		{
-			if (string.IsNullOrEmpty(name))
-			{
-				throw new Exception("State name must not be empty or null.");
-			}
-			m_states.Add(name, new State
-			{
-				Name = name,
-				Enter = enter,
-				Update = update,
-				Leave = leave
-			});
-		}
+    public void AddState(string name, Action enter, Action update, Action leave)
+    {
+        if (string.IsNullOrEmpty(name))
+        {
+            throw new Exception("State name must not be empty or null.");
+        }
+        m_states.Add(name, new State
+        {
+            Name = name,
+            Enter = enter,
+            Update = update,
+            Leave = leave
+        });
+    }
 
-		public void TransitionTo(string stateName)
-		{
-			State state = FindState(stateName);
-			if (state != m_currentState)
-			{
-				OnTransitionChange?.Invoke(stateName);
-				if (m_currentState != null && m_currentState.Leave != null)
-				{
-					m_currentState.Leave();
-				}
-				m_previousState = m_currentState;
-				m_currentState = state;
-				if (m_currentState != null && m_currentState.Enter != null)
-				{
-					m_currentState.Enter();
-				}
-			}
-		}
+    public void TransitionTo(string stateName)
+    {
+        State state = FindState(stateName);
+        if (state != m_currentState)
+        {
+            OnTransitionChange?.Invoke(stateName);
+            if (m_currentState != null && m_currentState.Leave != null)
+            {
+                m_currentState.Leave();
+            }
+            m_previousState = m_currentState;
+            m_currentState = state;
+            if (m_currentState != null && m_currentState.Enter != null)
+            {
+                m_currentState.Enter();
+            }
+        }
+    }
 
-		public void Update()
-		{
-			if (m_currentState != null && m_currentState.Update != null)
-			{
-				m_currentState.Update();
-			}
-		}
+    public void Update()
+    {
+        if (m_currentState != null && m_currentState.Update != null)
+        {
+            m_currentState.Update();
+        }
+    }
 
-		public State FindState(string name)
-		{
-			if (!string.IsNullOrEmpty(name))
-			{
-				if (!m_states.TryGetValue(name, out State value))
-				{
-					throw new InvalidOperationException($"State \"{name}\" not found.");
-				}
-				return value;
-			}
-			return null;
-		}
-	}
+    public State FindState(string name)
+    {
+        if (!string.IsNullOrEmpty(name))
+        {
+            if (!m_states.TryGetValue(name, out State value))
+            {
+                throw new InvalidOperationException($"State \"{name}\" not found.");
+            }
+            return value;
+        }
+        return null;
+    }
 }

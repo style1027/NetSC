@@ -1,10 +1,9 @@
-namespace Game
+namespace Game;
+
+public struct BlockPlacementData
 {
-	public struct BlockPlacementData
-	{
-		public int Value;
+    public int Value;
 
-		public CellFace CellFace;
+    public CellFace CellFace;
 
-	}
 }

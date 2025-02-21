@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum StartingPositionMode
 {
-	public enum StartingPositionMode
-	{
-		Easy,
-		Medium,
-		Hard
-	}
+    Easy,
+    Medium,
+    Hard
 }

@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum LookControlMode
 {
-	public enum LookControlMode
-	{
-		Pad,
-		EntireScreen,
-		SplitTouch
-	}
+    Pad,
+    EntireScreen,
+    SplitTouch
 }

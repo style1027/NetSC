@@ -1,10 +1,9 @@
-namespace Game
+namespace Game;
+
+public enum ClothingSlot
 {
-	public enum ClothingSlot
-	{
-		Head,
-		Torso,
-		Legs,
-		Feet
-	}
+    Head,
+    Torso,
+    Legs,
+    Feet
 }

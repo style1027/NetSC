@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum ResolutionMode
 {
-	public enum ResolutionMode
-	{
-		Low,
-		Medium,
-		High
-	}
+    Low,
+    Medium,
+    High
 }

@@ -1,11 +1,10 @@
-namespace Game.NetWork
+namespace Game.NetWork;
+
+public enum ClientState
 {
-    public enum ClientState
-    {
-        NotConnected,
-        Connected,
-        ProjectLoaded,
-        LoadTerrain,
-        Playing
-    }
+    NotConnected,
+    Connected,
+    ProjectLoaded,
+    LoadTerrain,
+    Playing
 }

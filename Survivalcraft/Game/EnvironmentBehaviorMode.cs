@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum EnvironmentBehaviorMode
 {
-	public enum EnvironmentBehaviorMode
-	{
-		Living,
-		Static
-	}
+    Living,
+    Static
 }

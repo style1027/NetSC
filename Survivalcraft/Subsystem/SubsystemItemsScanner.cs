@@ -7,147 +7,146 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using TemplatesDatabase;
 
-namespace Game
+namespace Game;
+
+public class SubsystemItemsScanner : Subsystem, IUpdateable
 {
-	public class SubsystemItemsScanner : Subsystem, IUpdateable
-	{
-		public const float m_automaticScanPeriod = 60f;
+    public const float m_automaticScanPeriod = 60f;
 
-		public double m_nextAutomaticScanTime;
+    public double m_nextAutomaticScanTime;
 
-		public List<ScannedItemData> m_items = new List<ScannedItemData>();
+    public List<ScannedItemData> m_items = new List<ScannedItemData>();
 
-		public UpdateOrder UpdateOrder => UpdateOrder.Default;
+    public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-		public event Action<ReadOnlyList<ScannedItemData>> ItemsScanned;
+    public event Action<ReadOnlyList<ScannedItemData>> ItemsScanned;
 
-		public ReadOnlyList<ScannedItemData> ScanItems()
-		{
-			m_items.Clear();
-			foreach (Subsystem subsystem in Project.Subsystems)
-			{
-				var inventory = subsystem as IInventory;
-				if (inventory != null)
-				{
-					ScanInventory(inventory, m_items);
-				}
-			}
-			foreach (Entity entity in Project.Entities)
-			{
-				foreach (Component component in entity.Components)
-				{
-					var inventory2 = component as IInventory;
-					if (inventory2 != null)
-					{
-						ScanInventory(inventory2, m_items);
-					}
-				}
-			}
-			ScannedItemData item;
-			foreach (Pickable pickable in Project.FindSubsystem<SubsystemPickables>(throwOnError: true).Pickables)
-			{
-				if (pickable.Count > 0 && pickable.Value != 0)
-				{
-					List<ScannedItemData> items = m_items;
-					item = new ScannedItemData
-					{
-						Container = pickable,
-						Value = pickable.Value,
-						Count = pickable.Count
-					};
-					items.Add(item);
-				}
-			}
-			foreach (Projectile projectile in Project.FindSubsystem<SubsystemProjectiles>(throwOnError: true).Projectiles)
-			{
-				if (projectile.Value != 0)
-				{
-					List<ScannedItemData> items2 = m_items;
-					item = new ScannedItemData
-					{
-						Container = projectile,
-						Value = projectile.Value,
-						Count = 1
-					};
-					items2.Add(item);
-				}
-			}
-			foreach (IMovingBlockSet movingBlockSet in Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true).MovingBlockSets)
-			{
-				for (int i = 0; i < movingBlockSet.Blocks.Count; i++)
-				{
-					List<ScannedItemData> items3 = m_items;
-					item = new ScannedItemData
-					{
-						Container = movingBlockSet,
-						Value = movingBlockSet.Blocks[i].Value,
-						Count = 1,
-						IndexInContainer = i
-					};
-					items3.Add(item);
-				}
-			}
-			return new ReadOnlyList<ScannedItemData>(m_items);
-		}
-
-		public bool TryModifyItem(ScannedItemData itemData, int newValue)
-		{
-            if (itemData.Container is IInventory obj)
+    public ReadOnlyList<ScannedItemData> ScanItems()
+    {
+        m_items.Clear();
+        foreach (Subsystem subsystem in Project.Subsystems)
+        {
+            var inventory = subsystem as IInventory;
+            if (inventory != null)
             {
-                obj.RemoveSlotItems(itemData.IndexInContainer, itemData.Count);
-                int slotCapacity = obj.GetSlotCapacity(itemData.IndexInContainer, newValue);
-                obj.AddSlotItems(itemData.IndexInContainer, newValue, MathUtils.Min(itemData.Count, slotCapacity));
-                return true;
+                ScanInventory(inventory, m_items);
             }
-            if (itemData.Container is WorldItem)
-			{
-				((WorldItem)itemData.Container).Value = newValue;
-				return true;
-			}
-            if (itemData.Container is IMovingBlockSet obj2)
+        }
+        foreach (Entity entity in Project.Entities)
+        {
+            foreach (Component component in entity.Components)
             {
-                MovingBlock movingBlock = obj2.Blocks.ElementAt(itemData.IndexInContainer);
-                obj2.SetBlock(movingBlock.Offset, newValue);
-                return true;
+                var inventory2 = component as IInventory;
+                if (inventory2 != null)
+                {
+                    ScanInventory(inventory2, m_items);
+                }
             }
-            return false;
-		}
+        }
+        ScannedItemData item;
+        foreach (Pickable pickable in Project.FindSubsystem<SubsystemPickables>(throwOnError: true).Pickables)
+        {
+            if (pickable.Count > 0 && pickable.Value != 0)
+            {
+                List<ScannedItemData> items = m_items;
+                item = new ScannedItemData
+                {
+                    Container = pickable,
+                    Value = pickable.Value,
+                    Count = pickable.Count
+                };
+                items.Add(item);
+            }
+        }
+        foreach (Projectile projectile in Project.FindSubsystem<SubsystemProjectiles>(throwOnError: true).Projectiles)
+        {
+            if (projectile.Value != 0)
+            {
+                List<ScannedItemData> items2 = m_items;
+                item = new ScannedItemData
+                {
+                    Container = projectile,
+                    Value = projectile.Value,
+                    Count = 1
+                };
+                items2.Add(item);
+            }
+        }
+        foreach (IMovingBlockSet movingBlockSet in Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true).MovingBlockSets)
+        {
+            for (int i = 0; i < movingBlockSet.Blocks.Count; i++)
+            {
+                List<ScannedItemData> items3 = m_items;
+                item = new ScannedItemData
+                {
+                    Container = movingBlockSet,
+                    Value = movingBlockSet.Blocks[i].Value,
+                    Count = 1,
+                    IndexInContainer = i
+                };
+                items3.Add(item);
+            }
+        }
+        return new ReadOnlyList<ScannedItemData>(m_items);
+    }
 
-		public void Update(float dt)
-		{
-			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return;
-			if (Time.FrameStartTime >= m_nextAutomaticScanTime)
-			{
-				m_nextAutomaticScanTime = Time.FrameStartTime + m_automaticScanPeriod;
-				ItemsScanned?.Invoke(ScanItems());
-			}
-		}
+    public bool TryModifyItem(ScannedItemData itemData, int newValue)
+    {
+        if (itemData.Container is IInventory obj)
+        {
+            obj.RemoveSlotItems(itemData.IndexInContainer, itemData.Count);
+            int slotCapacity = obj.GetSlotCapacity(itemData.IndexInContainer, newValue);
+            obj.AddSlotItems(itemData.IndexInContainer, newValue, MathUtils.Min(itemData.Count, slotCapacity));
+            return true;
+        }
+        if (itemData.Container is WorldItem)
+        {
+            ((WorldItem)itemData.Container).Value = newValue;
+            return true;
+        }
+        if (itemData.Container is IMovingBlockSet obj2)
+        {
+            MovingBlock movingBlock = obj2.Blocks.ElementAt(itemData.IndexInContainer);
+            obj2.SetBlock(movingBlock.Offset, newValue);
+            return true;
+        }
+        return false;
+    }
 
-		public override void Load(ValuesDictionary valuesDictionary)
-		{
-			m_nextAutomaticScanTime = Time.FrameStartTime + m_automaticScanPeriod;
-		}
+    public void Update(float dt)
+    {
+        if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client) return;
+        if (Time.FrameStartTime >= m_nextAutomaticScanTime)
+        {
+            m_nextAutomaticScanTime = Time.FrameStartTime + m_automaticScanPeriod;
+            ItemsScanned?.Invoke(ScanItems());
+        }
+    }
 
-		public void ScanInventory(IInventory inventory, List<ScannedItemData> items)
-		{
-			for (int i = 0; i < inventory.SlotsCount; i++)
-			{
-				int slotCount = inventory.GetSlotCount(i);
-				if (slotCount > 0)
-				{
-					int slotValue = inventory.GetSlotValue(i);
-					if (slotValue != 0)
-					{
-						items.Add(new ScannedItemData
-						{
-							Container = inventory,
-							IndexInContainer = i,
-							Value = slotValue,
-							Count = slotCount
-						});
-					}
-				}
-			}
-		}
-	}
+    public override void Load(ValuesDictionary valuesDictionary)
+    {
+        m_nextAutomaticScanTime = Time.FrameStartTime + m_automaticScanPeriod;
+    }
+
+    public void ScanInventory(IInventory inventory, List<ScannedItemData> items)
+    {
+        for (int i = 0; i < inventory.SlotsCount; i++)
+        {
+            int slotCount = inventory.GetSlotCount(i);
+            if (slotCount > 0)
+            {
+                int slotValue = inventory.GetSlotValue(i);
+                if (slotValue != 0)
+                {
+                    items.Add(new ScannedItemData
+                    {
+                        Container = inventory,
+                        IndexInContainer = i,
+                        Value = slotValue,
+                        Count = slotCount
+                    });
+                }
+            }
+        }
+    }
 }

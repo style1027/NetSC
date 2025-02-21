@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Linq;
 
+namespace Game;
+
 public class ManageContentScreen : Screen
 {
 	public class ListItem

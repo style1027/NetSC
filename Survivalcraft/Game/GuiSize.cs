@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum GuiSize
 {
-	public enum GuiSize
-	{
-		Smallest,
-		Smaller,
-		Normal
-	}
+    Smallest,
+    Smaller,
+    Normal
 }

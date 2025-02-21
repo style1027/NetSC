@@ -1,9 +1,8 @@
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public enum CullMode
 {
-	public enum CullMode
-	{
-		None,
-		CullClockwise,
-		CullCounterClockwise
-	}
+    None,
+    CullClockwise,
+    CullCounterClockwise
 }

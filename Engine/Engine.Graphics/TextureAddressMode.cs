@@ -1,8 +1,7 @@
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public enum TextureAddressMode
 {
-	public enum TextureAddressMode
-	{
-		Clamp,
-		Wrap
-	}
+    Clamp,
+    Wrap
 }

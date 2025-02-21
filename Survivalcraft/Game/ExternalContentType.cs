@@ -1,13 +1,12 @@
-namespace Game
+namespace Game;
+
+public enum ExternalContentType
 {
-    public enum ExternalContentType
-    {
-        Unknown,
-        Directory,
-        World,
-        BlocksTexture,
-        CharacterSkin,
-        FurniturePack,
-        Mod
-    }
+    Unknown,
+    Directory,
+    World,
+    BlocksTexture,
+    CharacterSkin,
+    FurniturePack,
+    Mod
 }

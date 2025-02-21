@@ -1,36 +1,35 @@
-namespace Game
+namespace Game;
+
+public class SubsystemSnowBlockBehavior : SubsystemBlockBehavior
 {
-    public class SubsystemSnowBlockBehavior : SubsystemBlockBehavior
+    public override int[] HandledBlocks => new int[1]
     {
-        public override int[] HandledBlocks => new int[1]
-        {
-            61
-        };
+        61
+    };
 
-        public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
+    public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
+    {
+        if (!CanSupportSnow(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z)))
         {
-            if (!CanSupportSnow(SubsystemTerrain.Terrain.GetCellValue(x, y - 1, z)))
-            {
-                SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
-            }
+            SubsystemTerrain.DestroyCell(0, x, y, z, 0, noDrop: false, noParticleSystem: false);
         }
+    }
 
-        public static bool CanBeReplacedBySnow(int value)
+    public static bool CanBeReplacedBySnow(int value)
+    {
+        int num = Terrain.ExtractContents(value);
+        return BlocksManager.Blocks[num] is FallenLeavesBlock;//new 新增落叶方块
+
+    }
+
+    public static bool CanSupportSnow(int value)
+    {
+        int num = Terrain.ExtractContents(value);
+        Block block = BlocksManager.Blocks[num];
+        if (block.IsTransparent)
         {
-            int num = Terrain.ExtractContents(value);
-            return BlocksManager.Blocks[num] is FallenLeavesBlock;//new 新增落叶方块
-
+            return block is LeavesBlock24;
         }
-
-        public static bool CanSupportSnow(int value)
-        {
-            int num = Terrain.ExtractContents(value);
-            Block block = BlocksManager.Blocks[num];
-            if (block.IsTransparent)
-            {
-                return block is LeavesBlock24;
-            }
-            return true;
-        }
+        return true;
     }
 }

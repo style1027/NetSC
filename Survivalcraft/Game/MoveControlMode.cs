@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum MoveControlMode
 {
-	public enum MoveControlMode
-	{
-		Pad,
-		Buttons
-	}
+    Pad,
+    Buttons
 }

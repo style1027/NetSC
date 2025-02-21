@@ -1,10 +1,9 @@
-namespace Game
+namespace Game;
+
+public enum Season
 {
-	public enum Season
-	{
-		Summer ,
-		Autumn ,
-		Winter ,
-		Spring 
-	}
+    Summer ,
+    Autumn ,
+    Winter ,
+    Spring 
 }

@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class TerrainChunkSliceGeometry : TerrainGeometry
-	{
-		public int ContentsHash;
+namespace Game;
 
-		public TerrainChunkSliceGeometry()
-		{
-			InitSubsets();
-		}
-	}
+public class TerrainChunkSliceGeometry : TerrainGeometry
+{
+    public int ContentsHash;
+
+    public TerrainChunkSliceGeometry()
+    {
+        InitSubsets();
+    }
 }

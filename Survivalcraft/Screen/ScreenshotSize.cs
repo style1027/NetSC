@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum ScreenshotSize
 {
-	public enum ScreenshotSize
-	{
-		ScreenSize,
-		FullHD
-	}
+    ScreenSize,
+    FullHD
 }

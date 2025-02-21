@@ -1,10 +1,8 @@
+namespace Game.NetWork;
 
-namespace Game.NetWork
+public enum WorkType
 {
-    public enum WorkType
-    {
-        Local = 0,
-        Server = 1,
-        Client = 2
-    }
+    Local = 0,
+    Server = 1,
+    Client = 2
 }

@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Xml.Linq;
 
+namespace Game;
 
 public class ManageUserScreen : Screen
 {
@@ -101,17 +102,20 @@ public class ManageUserScreen : Screen
         m_searchButton = Children.Find<ButtonWidget>("Search");
         m_searchTypeButton = Children.Find<ButtonWidget>("SearchType");
         m_searchKeyTextBox = Children.Find<TextBoxWidget>("SearchKey");
-        m_contentList.ItemWidgetFactory = delegate (object obj)
+        m_contentList.ItemWidgetFactory = delegate(object obj)
         {
             var listItem = obj as ComUserInfo;
             if (listItem != null)
             {
                 XElement node2 = ContentManager.Get<XElement>("Widgets/BlocksTextureItem");
                 ContainerWidget containerWidget = (ContainerWidget)LoadWidget(this, node2, null);
-                RectangleWidget rectangleWidget = containerWidget.Children.Find<RectangleWidget>("BlocksTextureItem.Icon");
+                RectangleWidget rectangleWidget =
+                    containerWidget.Children.Find<RectangleWidget>("BlocksTextureItem.Icon");
                 LabelWidget labelWidget = containerWidget.Children.Find<LabelWidget>("BlocksTextureItem.Text");
                 LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("BlocksTextureItem.Details");
-                rectangleWidget.Subtexture = listItem.ImgTexture == null ? ContentManager.Get<Subtexture>("Textures/headimg") : new Subtexture(listItem.ImgTexture, Vector2.Zero, Vector2.One);
+                rectangleWidget.Subtexture = listItem.ImgTexture == null
+                    ? ContentManager.Get<Subtexture>("Textures/headimg")
+                    : new Subtexture(listItem.ImgTexture, Vector2.Zero, Vector2.One);
                 rectangleWidget.TextureLinearFilter = true;
                 labelWidget.Text = $"{listItem.Name}   ID:{listItem.Id}   账号:{listItem.UserNo}";
                 if (listItem.IsLock == 1)
@@ -122,8 +126,10 @@ public class ManageUserScreen : Screen
                 }
                 else
                 {
-                    labelWidget2.Text = $"经验:{GetMsg(listItem.Money)}  邮箱:{GetMsg(listItem.Email)} IP地址:{GetMsg(listItem.LoginIP)}";
+                    labelWidget2.Text =
+                        $"经验:{GetMsg(listItem.Money)}  邮箱:{GetMsg(listItem.Email)} IP地址:{GetMsg(listItem.LoginIP)}";
                 }
+
                 labelWidget.Color = Color.White;
                 if (listItem.IsLock == 1)
                 {
@@ -141,6 +147,7 @@ public class ManageUserScreen : Screen
                 {
                     labelWidget.Color = Color.Gray;
                 }
+
                 return containerWidget;
             }
             else
@@ -157,14 +164,19 @@ public class ManageUserScreen : Screen
             var listItem = obj as ComUserInfo;
             if (listItem != null && m_contentList.SelectedItem == listItem)
             {
-                string msg = $"用户ID: {listItem.Id}\n用户名: {GetMsg(listItem.UserNo)}\n昵称: {GetMsg(listItem.Name)}\n邮箱{GetMsg(listItem.Email)}\nIP:{GetMsg(listItem.LoginIP)}";
-                msg += $"\n用户Token: {GetMsg(listItem.Token)}\n状态: " + (listItem.IsLock == 1 ? "锁定" : (listItem.Status == 0 ? "未激活" : (listItem.Die == 1 ? "死鱼" : "正常")));
+                string msg =
+                    $"用户ID: {listItem.Id}\n用户名: {GetMsg(listItem.UserNo)}\n昵称: {GetMsg(listItem.Name)}\n邮箱{GetMsg(listItem.Email)}\nIP:{GetMsg(listItem.LoginIP)}";
+                msg += $"\n用户Token: {GetMsg(listItem.Token)}\n状态: " + (listItem.IsLock == 1
+                    ? "锁定"
+                    : (listItem.Status == 0 ? "未激活" : (listItem.Die == 1 ? "死鱼" : "正常")));
                 msg += $"\n是否为管理: " + (listItem.IsAdmin == 1 ? "是" : "否") + "  " + "权限等级: " + listItem.Authority;
-                msg += $"\n找回密码Token: {GetMsg(listItem.PawToken)}\n称号组: {GetMsg(listItem.MGroup)}\n注册时间: {GetMsg(listItem.RegTime)}\n最后登录时间: {GetMsg(listItem.LastLoginTime)}";
+                msg +=
+                    $"\n找回密码Token: {GetMsg(listItem.PawToken)}\n称号组: {GetMsg(listItem.MGroup)}\n注册时间: {GetMsg(listItem.RegTime)}\n最后登录时间: {GetMsg(listItem.LastLoginTime)}";
                 msg += $"\n当天发送邮件次数: {GetMsg(listItem.EmailCount)}\n邮箱锁定时间: {GetMsg(listItem.EmailTime)}";
                 msg += $"\n手机号: {GetMsg(listItem.Moblie)}\n区号: {GetMsg(listItem.AreaCode)}";
                 msg += $"\n上次锁定时间: " + GetMsg(listItem.LockTime) + "\n锁定原因: " + GetMsg(listItem.LockReason);
-                msg += $"\n锁定时长: " + (float)((int)(listItem.LockDuration / 8.64f)) / 10000f + "天\n解锁时间: " + GetMsg(listItem.UnlockTime);
+                msg += $"\n锁定时长: " + (float)((int)(listItem.LockDuration / 8.64f)) / 10000f + "天\n解锁时间: " +
+                       GetMsg(listItem.UnlockTime);
                 var messageDialog = new MessageDialog("详细信息:" + listItem.Name, msg, LanguageControl.Ok, null, null);
                 DialogsManager.ShowDialog(null, messageDialog);
             }
@@ -194,6 +206,7 @@ public class ManageUserScreen : Screen
                 m_lockButton.IsEnabled = true;
                 m_resetButton.IsEnabled = true;
             }
+
             m_lockButton.Text = (item.IsLock == 1) ? "解锁" : "锁定";
         }
         else
@@ -201,6 +214,7 @@ public class ManageUserScreen : Screen
             m_lockButton.IsEnabled = false;
             m_resetButton.IsEnabled = false;
         }
+
         m_filterLabel.Text = GetFilterDisplayName(m_filter);
         if (m_filterButton.IsClicked)
         {
@@ -209,12 +223,15 @@ public class ManageUserScreen : Screen
             {
                 filters.Add(item);
             }
-            DialogsManager.ShowDialog(null, new ListSelectionDialog("请选择", filters, 60f, (object item) => GetFilterDisplayName((Filter)item), delegate (object result)
-            {
-                m_filter = (Filter)result;
-                UpdateList(null);
-            }));
+
+            DialogsManager.ShowDialog(null, new ListSelectionDialog("请选择", filters, 60f,
+                (object item) => GetFilterDisplayName((Filter)item), delegate(object result)
+                {
+                    m_filter = (Filter)result;
+                    UpdateList(null);
+                }));
         }
+
         m_searchTypeButton.Text = GetSearchTypeName(m_searchType);
         if (m_searchTypeButton.IsClicked)
         {
@@ -223,98 +240,125 @@ public class ManageUserScreen : Screen
             {
                 searchTypes.Add(item);
             }
-            DialogsManager.ShowDialog(null, new ListSelectionDialog("请选择", searchTypes, 60f, (object item) => GetSearchTypeName((SearchType)item), delegate (object result)
-            {
-                m_searchType = (SearchType)result;
-            }));
+
+            DialogsManager.ShowDialog(null,
+                new ListSelectionDialog("请选择", searchTypes, 60f, (object item) => GetSearchTypeName((SearchType)item),
+                    delegate(object result) { m_searchType = (SearchType)result; }));
         }
+
         if (m_searchButton.IsClicked)
         {
             UpdateList(null);
         }
+
         if (m_lockButton.IsClicked && m_contentList.SelectedItem != null && m_contentList.SelectedItem is ComUserInfo)
         {
             ComUserInfo item = (ComUserInfo)m_contentList.SelectedItem;
             if (item.IsLock == 0)
             {
-                DialogsManager.ShowDialog(null, new TextBoxDialog("请输入锁定原因", item.LockReason, 1024, delegate (string reason)
-                {
-                    DialogsManager.ShowDialog(null, new TextBoxDialog("请输入锁定时长，单位为天", "1", 1024, delegate (string duration)
+                DialogsManager.ShowDialog(null, new TextBoxDialog("请输入锁定原因", item.LockReason, 1024,
+                    delegate(string reason)
                     {
-                        if (!string.IsNullOrEmpty(reason) && !string.IsNullOrEmpty(duration))
-                        {
-                            var busyDialog = new CancellableBusyDialog("操作等待中", autoHideOnCancel: false);
-                            DialogsManager.ShowDialog(null, busyDialog);
-                            int s_duration = (int)(double.Parse(duration) * 86400);
-                            CommunityContentManager.UpdateLockState(item.Id, 1, reason, s_duration, busyDialog.Progress, delegate (byte[] data)
+                        DialogsManager.ShowDialog(null, new TextBoxDialog("请输入锁定时长，单位为天", "1", 1024,
+                            delegate(string duration)
                             {
-                                DialogsManager.HideDialog(busyDialog);
-                                UpdateList(null);
-                                var result = (JsonObject)WebManager.JsonFromBytes(data);
-                                string msg = result[0].ToString() == "200" ? "成功锁定：" + item.Name : result[1].ToString();
-                                DialogsManager.ShowDialog(null, new MessageDialog("操作成功", msg, LanguageControl.Ok, null, null));
-                            }, delegate (Exception e) {
-                                DialogsManager.HideDialog(busyDialog);
-                                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null, null));
-                            });
-                        }
+                                if (!string.IsNullOrEmpty(reason) && !string.IsNullOrEmpty(duration))
+                                {
+                                    var busyDialog = new CancellableBusyDialog("操作等待中", autoHideOnCancel: false);
+                                    DialogsManager.ShowDialog(null, busyDialog);
+                                    int s_duration = (int)(double.Parse(duration) * 86400);
+                                    CommunityContentManager.UpdateLockState(item.Id, 1, reason, s_duration,
+                                        busyDialog.Progress, delegate(byte[] data)
+                                        {
+                                            DialogsManager.HideDialog(busyDialog);
+                                            UpdateList(null);
+                                            var result = (JsonObject)WebManager.JsonFromBytes(data);
+                                            string msg = result[0].ToString() == "200"
+                                                ? "成功锁定：" + item.Name
+                                                : result[1].ToString();
+                                            DialogsManager.ShowDialog(null,
+                                                new MessageDialog("操作成功", msg, LanguageControl.Ok, null, null));
+                                        }, delegate(Exception e)
+                                        {
+                                            DialogsManager.HideDialog(busyDialog);
+                                            DialogsManager.ShowDialog(null,
+                                                new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok,
+                                                    null, null));
+                                        });
+                                }
+                            }));
                     }));
-                }));
             }
             else
             {
-                DialogsManager.ShowDialog(null, new MessageDialog("确认解锁？", item.Name, LanguageControl.Ok, LanguageControl.Cancel, delegate (MessageDialogButton button)
+                DialogsManager.ShowDialog(null, new MessageDialog("确认解锁？", item.Name, LanguageControl.Ok,
+                    LanguageControl.Cancel, delegate(MessageDialogButton button)
+                    {
+                        if (button == MessageDialogButton.Button1)
+                        {
+                            var busyDialog = new CancellableBusyDialog("操作等待中", autoHideOnCancel: false);
+                            DialogsManager.ShowDialog(null, busyDialog);
+                            CommunityContentManager.UpdateLockState(item.Id, 0, "", 0, busyDialog.Progress,
+                                delegate(byte[] data)
+                                {
+                                    DialogsManager.HideDialog(busyDialog);
+                                    UpdateList(null);
+                                    var result = (JsonObject)WebManager.JsonFromBytes(data);
+                                    string msg = result[0].ToString() == "200"
+                                        ? "成功解锁：" + item.Name
+                                        : result[1].ToString();
+                                    DialogsManager.ShowDialog(null,
+                                        new MessageDialog("操作成功", msg, LanguageControl.Ok, null, null));
+                                }, delegate(Exception e)
+                                {
+                                    DialogsManager.HideDialog(busyDialog);
+                                    DialogsManager.ShowDialog(null,
+                                        new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null,
+                                            null));
+                                });
+                        }
+                    }));
+            }
+        }
+
+        if (m_resetButton.IsClicked && m_contentList.SelectedItem != null && m_contentList.SelectedItem is ComUserInfo)
+        {
+            ComUserInfo item = (ComUserInfo)m_contentList.SelectedItem;
+            DialogsManager.ShowDialog(null, new MessageDialog("确认重置密码？", item.Name, LanguageControl.Ok,
+                LanguageControl.Cancel, delegate(MessageDialogButton button)
                 {
                     if (button == MessageDialogButton.Button1)
                     {
                         var busyDialog = new CancellableBusyDialog("操作等待中", autoHideOnCancel: false);
                         DialogsManager.ShowDialog(null, busyDialog);
-                        CommunityContentManager.UpdateLockState(item.Id, 0, "", 0, busyDialog.Progress, delegate (byte[] data)
+                        CommunityContentManager.ResetPassword(item.Id, busyDialog.Progress, delegate(byte[] data)
                         {
                             DialogsManager.HideDialog(busyDialog);
-                            UpdateList(null);
                             var result = (JsonObject)WebManager.JsonFromBytes(data);
-                            string msg = result[0].ToString() == "200" ? "成功解锁：" + item.Name : result[1].ToString();
-                            DialogsManager.ShowDialog(null, new MessageDialog("操作成功", msg, LanguageControl.Ok, null, null));
-                        }, delegate (Exception e) {
+                            string msg = result[0].ToString() == "200" ? "成功重置密码，密码为123456" : result[1].ToString();
+                            DialogsManager.ShowDialog(null,
+                                new MessageDialog("操作成功", msg, LanguageControl.Ok, null, null));
+                        }, delegate(Exception e)
+                        {
                             DialogsManager.HideDialog(busyDialog);
-                            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null, null));
+                            DialogsManager.ShowDialog(null,
+                                new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null, null));
                         });
                     }
                 }));
-            }
         }
-        if (m_resetButton.IsClicked && m_contentList.SelectedItem != null && m_contentList.SelectedItem is ComUserInfo)
-        {
-            ComUserInfo item = (ComUserInfo)m_contentList.SelectedItem;
-            DialogsManager.ShowDialog(null, new MessageDialog("确认重置密码？", item.Name, LanguageControl.Ok, LanguageControl.Cancel, delegate (MessageDialogButton button)
-            {
-                if (button == MessageDialogButton.Button1)
-                {
-                    var busyDialog = new CancellableBusyDialog("操作等待中", autoHideOnCancel: false);
-                    DialogsManager.ShowDialog(null, busyDialog);
-                    CommunityContentManager.ResetPassword(item.Id, busyDialog.Progress, delegate (byte[] data)
-                    {
-                        DialogsManager.HideDialog(busyDialog);
-                        var result = (JsonObject)WebManager.JsonFromBytes(data);
-                        string msg = result[0].ToString() == "200" ? "成功重置密码，密码为123456" : result[1].ToString();
-                        DialogsManager.ShowDialog(null, new MessageDialog("操作成功", msg, LanguageControl.Ok, null, null));
-                    }, delegate (Exception e) {
-                        DialogsManager.HideDialog(busyDialog);
-                        DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, e.Message, LanguageControl.Ok, null, null));
-                    });
-                }
-            }));
-        }
+
         if (m_orderButton.IsClicked)
         {
             m_order = !m_order;
             UpdateList(null);
         }
+
         if (m_moreLink != null && m_moreLink.IsClicked)
         {
             UpdateList((string)m_moreLink.Tag);
         }
+
         if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
         {
             ScreensManager.SwitchScreen(ScreensManager.PreviousScreen);
@@ -340,29 +384,36 @@ public class ManageUserScreen : Screen
             m_contentList.ClearItems();
             m_contentList.ScrollPosition = 0f;
         }
-        var busyDialog = new CancellableBusyDialog(LanguageControl.Get("CommunityContentScreen", 2), autoHideOnCancel: false);
+
+        var busyDialog =
+            new CancellableBusyDialog(LanguageControl.Get("CommunityContentScreen", 2), autoHideOnCancel: false);
         DialogsManager.ShowDialog(null, busyDialog);
         int order = m_order ? 1 : 0;
-        CommunityContentManager.UserList(cursor, m_searchKeyTextBox.Text, m_searchType.ToString(), m_filter.ToString(), order, busyDialog.Progress, delegate (List<ComUserInfo> list, string nextCursor)
-        {
-            DialogsManager.HideDialog(busyDialog);
-            while (m_contentList.Items.Count > 0 && !(m_contentList.Items[m_contentList.Items.Count - 1] is ComUserInfo))
+        CommunityContentManager.UserList(cursor, m_searchKeyTextBox.Text, m_searchType.ToString(), m_filter.ToString(),
+            order, busyDialog.Progress, delegate(List<ComUserInfo> list, string nextCursor)
             {
-                m_contentList.RemoveItemAt(m_contentList.Items.Count - 1);
-            }
-            foreach (ComUserInfo item in list)
+                DialogsManager.HideDialog(busyDialog);
+                while (m_contentList.Items.Count > 0 &&
+                       !(m_contentList.Items[m_contentList.Items.Count - 1] is ComUserInfo))
+                {
+                    m_contentList.RemoveItemAt(m_contentList.Items.Count - 1);
+                }
+
+                foreach (ComUserInfo item in list)
+                {
+                    m_contentList.AddItem(item);
+                }
+
+                if (list.Count > 0 && !string.IsNullOrEmpty(nextCursor))
+                {
+                    m_contentList.AddItem(nextCursor);
+                }
+            }, delegate(Exception error)
             {
-                m_contentList.AddItem(item);
-            }
-            if (list.Count > 0 && !string.IsNullOrEmpty(nextCursor))
-            {
-                m_contentList.AddItem(nextCursor);
-            }
-        }, delegate (Exception error)
-        {
-            DialogsManager.HideDialog(busyDialog);
-            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, error.Message, LanguageControl.Ok, null, null));
-        });
+                DialogsManager.HideDialog(busyDialog);
+                DialogsManager.ShowDialog(null,
+                    new MessageDialog(LanguageControl.Error, error.Message, LanguageControl.Ok, null, null));
+            });
     }
 
     public string GetFilterDisplayName(Filter filter)
@@ -375,6 +426,7 @@ public class ManageUserScreen : Screen
             case Filter.Inactive: return "未激活名单";
             case Filter.Die: return "死鱼名单";
         }
+
         return "";
     }
 
@@ -390,6 +442,7 @@ public class ManageUserScreen : Screen
             case SearchType.ByLoginIP: return "登录IP";
             case SearchType.ByLockReason: return "锁定原因";
         }
+
         return "";
     }
 }

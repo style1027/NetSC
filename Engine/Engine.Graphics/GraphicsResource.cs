@@ -1,45 +1,44 @@
 using System;
 using System.Collections.Generic;
 
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public abstract class GraphicsResource : IDisposable
 {
-	public abstract class GraphicsResource : IDisposable
-	{
-		internal static HashSet<GraphicsResource> m_resources = new HashSet<GraphicsResource>();
+    internal static HashSet<GraphicsResource> m_resources = new HashSet<GraphicsResource>();
 
-		internal bool m_isDisposed;
+    internal bool m_isDisposed;
 
-		internal GraphicsResource()
-		{
-			m_resources.Add(this);
-		}
+    internal GraphicsResource()
+    {
+        m_resources.Add(this);
+    }
 
-		~GraphicsResource()
-		{
-			Dispatcher.Dispatch(delegate
-			{
-				Dispose();
-			});
-		}
+    ~GraphicsResource()
+    {
+        Dispatcher.Dispatch(delegate
+        {
+            Dispose();
+        });
+    }
 
-		public virtual void Dispose()
-		{
-			m_isDisposed = true;
-			m_resources.Remove(this);
-		}
+    public virtual void Dispose()
+    {
+        m_isDisposed = true;
+        m_resources.Remove(this);
+    }
 
-		public abstract int GetGpuMemoryUsage();
+    public abstract int GetGpuMemoryUsage();
 
-		public abstract void HandleDeviceLost();
+    public abstract void HandleDeviceLost();
 
-		public abstract void HandleDeviceReset();
+    public abstract void HandleDeviceReset();
 
-		internal void VerifyNotDisposed()
-		{
-			if (m_isDisposed)
-			{
-				throw new InvalidOperationException("GraphicsResource is disposed.");
-			}
-		}
-	}
+    internal void VerifyNotDisposed()
+    {
+        if (m_isDisposed)
+        {
+            throw new InvalidOperationException("GraphicsResource is disposed.");
+        }
+    }
 }

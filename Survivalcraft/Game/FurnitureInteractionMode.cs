@@ -1,11 +1,10 @@
-namespace Game
+namespace Game;
+
+public enum FurnitureInteractionMode
 {
-	public enum FurnitureInteractionMode
-	{
-		None,
-		Multistate,
-		ElectricButton,
-		ElectricSwitch,
-		ConnectedMultistate
-	}
+    None,
+    Multistate,
+    ElectricButton,
+    ElectricSwitch,
+    ConnectedMultistate
 }

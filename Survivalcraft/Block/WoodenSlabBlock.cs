@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class WoodenSlabBlock : SlabBlock
-	{
-		public const int Index = 55;
+namespace Game;
 
-		public WoodenSlabBlock()
-			: base(23, 21)
-		{
-		}
-	}
+public class WoodenSlabBlock : SlabBlock
+{
+    public const int Index = 55;
+
+    public WoodenSlabBlock()
+        : base(23, 21)
+    {
+    }
 }

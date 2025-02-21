@@ -1,86 +1,85 @@
 using Engine;
 using TemplatesDatabase;
 
-namespace Game
+namespace Game;
+
+public class SubsystemMatchBlockBehavior : SubsystemBlockBehavior
 {
-	public class SubsystemMatchBlockBehavior : SubsystemBlockBehavior
-	{
-		public SubsystemAudio m_subsystemAudio;
+    public SubsystemAudio m_subsystemAudio;
 
-		public SubsystemGameInfo m_subsystemGameInfo;
+    public SubsystemGameInfo m_subsystemGameInfo;
 
-		public SubsystemFireBlockBehavior m_subsystemFireBlockBehavior;
+    public SubsystemFireBlockBehavior m_subsystemFireBlockBehavior;
 
-		public SubsystemExplosivesBlockBehavior m_subsystemExplosivesBlockBehavior;
+    public SubsystemExplosivesBlockBehavior m_subsystemExplosivesBlockBehavior;
 
-		public Random m_random = new Random();
+    public Random m_random = new Random();
 
-		public override int[] HandledBlocks => new int[1]
-		{
-			108
-		};
+    public override int[] HandledBlocks => new int[1]
+    {
+        108
+    };
 
-		public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
-		{
-			object obj = componentMiner.Raycast(ray, RaycastMode.Digging);
-			if (obj is TerrainRaycastResult)
-			{
-				CellFace cellFace = ((TerrainRaycastResult)obj).CellFace;
-#if NOGUI
+    public override bool OnUse(Ray3 ray, ComponentMiner componentMiner)
+    {
+        object obj = componentMiner.Raycast(ray, RaycastMode.Digging);
+        if (obj is TerrainRaycastResult)
+        {
+            CellFace cellFace = ((TerrainRaycastResult)obj).CellFace;
+#if SERVER
 
-                if (Game.Server.Event.FireEventManager.FireTerrain(cellFace, componentMiner) == false)
-                {
-                    return false;
-                }
+            if (Game.Server.Event.FireEventManager.FireTerrain(cellFace, componentMiner) == false)
+            {
+                return false;
+            }
 
 #endif
-                //爆炸
-                if (m_subsystemExplosivesBlockBehavior.IgniteFuse(cellFace.X, cellFace.Y, cellFace.Z,componentMiner.ComponentPlayer.PlayerData))
-				{
-					m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);
-					componentMiner.RemoveActiveTool(1);
-					return true;
-				}
-				//方块着火
-				if (m_subsystemFireBlockBehavior.SetCellOnFire(cellFace.X, cellFace.Y, cellFace.Z, 1f,componentMiner))
-				{
-					m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);
-					componentMiner.RemoveActiveTool(1);
-					return true;
-				}
-			}
-			else if (obj is BodyRaycastResult)
-			{
-#if NOGUI
+            //爆炸
+            if (m_subsystemExplosivesBlockBehavior.IgniteFuse(cellFace.X, cellFace.Y, cellFace.Z,componentMiner.ComponentPlayer.PlayerData))
+            {
+                m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);
+                componentMiner.RemoveActiveTool(1);
+                return true;
+            }
+            //方块着火
+            if (m_subsystemFireBlockBehavior.SetCellOnFire(cellFace.X, cellFace.Y, cellFace.Z, 1f,componentMiner))
+            {
+                m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);
+                componentMiner.RemoveActiveTool(1);
+                return true;
+            }
+        }
+        else if (obj is BodyRaycastResult)
+        {
+#if SERVER
 
-                if (Game.Server.Event.FireEventManager.Fire(ray, componentMiner) == false)
-                {
-                    return false;
-                }
+            if (Game.Server.Event.FireEventManager.Fire(ray, componentMiner) == false)
+            {
+                return false;
+            }
 
 #endif
-                ComponentOnFire componentOnFire = ((BodyRaycastResult)obj).ComponentBody.Entity.FindComponent<ComponentOnFire>();
-				if (componentOnFire != null)
-				{
-					if (m_subsystemGameInfo.WorldSettings.GameMode < GameMode.Challenging || m_random.Float(0f, 1f) < 0.33f)
-					{
-						componentOnFire.SetOnFire(componentMiner.ComponentCreature, m_random.Float(6f, 8f));
-					}
-					m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);
-					componentMiner.RemoveActiveTool(1);
-					return true;
-				}
-			}
-			return false;
-		}
+            ComponentOnFire componentOnFire = ((BodyRaycastResult)obj).ComponentBody.Entity.FindComponent<ComponentOnFire>();
+            if (componentOnFire != null)
+            {
+                if (m_subsystemGameInfo.WorldSettings.GameMode < GameMode.Challenging || m_random.Float(0f, 1f) < 0.33f)
+                {
+                    componentOnFire.SetOnFire(componentMiner.ComponentCreature, m_random.Float(6f, 8f));
+                }
+                m_subsystemAudio.PlaySound("Audio/Match", 1f, m_random.Float(-0.1f, 0.1f), ray.Position, 1f, autoDelay: true);
+                componentMiner.RemoveActiveTool(1);
+                return true;
+            }
+        }
+        return false;
+    }
 
-		public override void Load(ValuesDictionary valuesDictionary)
-		{
-			base.Load(valuesDictionary);
-			m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
-			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemFireBlockBehavior = Project.FindSubsystem<SubsystemFireBlockBehavior>(throwOnError: true);
-			m_subsystemExplosivesBlockBehavior = Project.FindSubsystem<SubsystemExplosivesBlockBehavior>(throwOnError: true);
-		}
-	}
+    public override void Load(ValuesDictionary valuesDictionary)
+    {
+        base.Load(valuesDictionary);
+        m_subsystemAudio = Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+        m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+        m_subsystemFireBlockBehavior = Project.FindSubsystem<SubsystemFireBlockBehavior>(throwOnError: true);
+        m_subsystemExplosivesBlockBehavior = Project.FindSubsystem<SubsystemExplosivesBlockBehavior>(throwOnError: true);
+    }
 }

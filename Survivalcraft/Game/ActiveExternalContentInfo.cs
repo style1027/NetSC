@@ -1,11 +1,10 @@
-namespace Game
+namespace Game;
+
+public class ActiveExternalContentInfo
 {
-	public class ActiveExternalContentInfo
-	{
-		public string Address;
+    public string Address;
 
-		public string DisplayName;
+    public string DisplayName;
 
-		public ExternalContentType Type;
-	}
+    public ExternalContentType Type;
 }

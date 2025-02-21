@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class SemiconductorBlock : CubeBlock
 {
-	public class SemiconductorBlock : CubeBlock
-	{
-		public const int Index = 231;
-	}
+    public const int Index = 231;
 }

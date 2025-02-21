@@ -1,17 +1,16 @@
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public struct VertexPositionColor
 {
-	public struct VertexPositionColor
-	{
-		public static readonly VertexDeclaration VertexDeclaration = new VertexDeclaration(new VertexElement(0, VertexElementFormat.Vector3, "POSITION"), new VertexElement(12, VertexElementFormat.NormalizedByte4, "COLOR"));
+    public static readonly VertexDeclaration VertexDeclaration = new VertexDeclaration(new VertexElement(0, VertexElementFormat.Vector3, "POSITION"), new VertexElement(12, VertexElementFormat.NormalizedByte4, "COLOR"));
 
-		public Vector3 Position;
+    public Vector3 Position;
 
-		public Color Color;
+    public Color Color;
 
-		public VertexPositionColor(Vector3 position, Color color)
-		{
-			Position = position;
-			Color = color;
-		}
-	}
+    public VertexPositionColor(Vector3 position, Color color)
+    {
+        Position = position;
+        Color = color;
+    }
 }

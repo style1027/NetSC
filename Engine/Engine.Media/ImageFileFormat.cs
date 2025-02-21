@@ -1,9 +1,8 @@
-namespace Engine.Media
+namespace Engine.Media;
+
+public enum ImageFileFormat
 {
-	public enum ImageFileFormat
-	{
-		Bmp,
-		Png,
-		Jpg
-	}
+    Bmp,
+    Png,
+    Jpg
 }

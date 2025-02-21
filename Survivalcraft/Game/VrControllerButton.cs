@@ -1,15 +1,14 @@
-namespace Game
+namespace Game;
+
+public enum VrControllerButton
 {
-	public enum VrControllerButton
-	{
-		Trigger,
-		Grip,
-		Menu,
-		Touchpad,
-		TouchpadCenter,
-		TouchpadLeft,
-		TouchpadRight,
-		TouchpadUp,
-		TouchpadDown
-	}
+    Trigger,
+    Grip,
+    Menu,
+    Touchpad,
+    TouchpadCenter,
+    TouchpadLeft,
+    TouchpadRight,
+    TouchpadUp,
+    TouchpadDown
 }

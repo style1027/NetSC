@@ -1,9 +1,8 @@
-namespace Engine.Input
+namespace Engine.Input;
+
+public enum MouseButton
 {
-	public enum MouseButton
-	{
-		Left,
-		Right,
-		Middle
-	}
+    Left,
+    Right,
+    Middle
 }

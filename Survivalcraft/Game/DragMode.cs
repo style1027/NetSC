@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum DragMode
 {
-	public enum DragMode
-	{
-		AllItems,
-		SingleItem
-	}
+    AllItems,
+    SingleItem
 }

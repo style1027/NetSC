@@ -6,202 +6,201 @@ using System.Collections.Generic;
 using System.Linq;
 using TemplatesDatabase;
 
-namespace Game
+namespace Game;
+
+public class SubsystemGameWidgets : Subsystem, IUpdateable
 {
-	public class SubsystemGameWidgets : Subsystem, IUpdateable
-	{
-		public const int MaxMassageCount = 200;
+    public const int MaxMassageCount = 200;
 
-		public SubsystemPlayers m_subsystemPlayers;
+    public SubsystemPlayers m_subsystemPlayers;
 
-		public List<GameWidget> m_gameWidgets = new List<GameWidget>();
+    public List<GameWidget> m_gameWidgets = new List<GameWidget>();
 
-		public GameWidget mainPlayerWidget;
+    public GameWidget mainPlayerWidget;
 
-		public GamesWidget GamesWidget
-		{
-			get;
-			set;
-		}
+    public GamesWidget GamesWidget
+    {
+        get;
+        set;
+    }
 
-		public ReadOnlyList<GameWidget> GameWidgets
-		{
-			get
-			{
-				return new ReadOnlyList<GameWidget>(m_gameWidgets);
-			}
-		}
+    public ReadOnlyList<GameWidget> GameWidgets
+    {
+        get
+        {
+            return new ReadOnlyList<GameWidget>(m_gameWidgets);
+        }
+    }
 
-		public SubsystemTerrain SubsystemTerrain
-		{
-			get;
-			set;
-		}
+    public SubsystemTerrain SubsystemTerrain
+    {
+        get;
+        set;
+    }
 
-		public UpdateOrder UpdateOrder => UpdateOrder.Views;
+    public UpdateOrder UpdateOrder => UpdateOrder.Views;
 
-		private Queue<string> m_playerMessages = new Queue<string>();
+    private Queue<string> m_playerMessages = new Queue<string>();
 
-		public List<string> PlayerMessages => new List<string>(m_playerMessages);
+    public List<string> PlayerMessages => new List<string>(m_playerMessages);
 
-		public event Action<string> OnMessageRecieved;
+    public event Action<string> OnMessageRecieved;
 
-		public PlayerData MainPlayerData = null;
+    public PlayerData MainPlayerData = null;
 
-		public void AddMessage(string msg, string playerName = null, byte type = 0, List<byte> toClients = null)
-		{
-            var arr = Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.KeywordBlocking.Split(new char[] { ';' }, StringSplitOptions.None);
-            foreach (var block in arr)
+    public void AddMessage(string msg, string playerName = null, byte type = 0, List<byte> toClients = null)
+    {
+        var arr = Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.KeywordBlocking.Split(new char[] { ';' }, StringSplitOptions.None);
+        foreach (var block in arr)
+        {
+            if (!string.IsNullOrEmpty(block))
             {
-                if (!string.IsNullOrEmpty(block))
+                msg = msg.Replace(block, "*");
+            }
+        }
+        CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(playerName, msg, type, toClients));
+        //本地加入自己的
+        if (toClients != null && CommonLib.MainPlayer != null && CommonLib.MainPlayer.PlayerData.ClientId.HasValue) toClients.Add(CommonLib.MainPlayer.PlayerData.ClientId.Value);
+        AddNetMessage(msg, playerName, type, toClients);
+    }
+
+    public void AddNetMessage(string msg, string playerName = null, byte type = 0, List<byte> toClients = null, bool external = false)
+    {
+        string typeStr = "";
+        switch (type)
+        {
+            case 1: typeStr = "<c=blue>[队]</c>"; break;
+            case 2: typeStr = "<c=Violet>[私]</c>"; break;
+        }
+        string message = string.Format("{0}{1}{2}", typeStr, playerName == null ? "<c=red>[系统]</c>" : ("[" + playerName + "]"), msg);
+        if (toClients != null && toClients.Count > 0 && toClients.Contains(CommonLib.Net.Self.ID))
+        {
+            insert(message, type, external);
+        }
+        else if (type == 0) insert(message, 0, external);
+    }
+
+    public void insert(string msg, byte type = 0, bool external = false)
+    {
+        //只保留全服消息
+        if (type == 0)
+        {
+            while (m_playerMessages.Count >= MaxMassageCount) m_playerMessages.Dequeue();
+            m_playerMessages.Enqueue(msg);
+        }
+        if (!external)
+        {
+            Log.Information(msg);
+        }
+        OnMessageRecieved?.Invoke(msg);
+    }
+
+    public float CalculateSquaredDistanceFromNearestView(Vector3 p)
+    {
+        float num = float.MaxValue;
+        foreach (GameWidget gameWidget in m_gameWidgets)
+        {
+            float num2 = Vector3.DistanceSquared(p, gameWidget.ActiveCamera.ViewPosition);
+            if (num2 < num)
+            {
+                num = num2;
+            }
+        }
+        return num;
+    }
+
+    public float CalculateDistanceFromNearestView(Vector3 p)
+    {
+        return MathUtils.Sqrt(CalculateSquaredDistanceFromNearestView(p));
+    }
+
+    public void Update(float dt)
+    {
+        foreach (GameWidget gameWidget in GameWidgets)
+        {
+            gameWidget.ActiveCamera.Update(Time.FrameDuration);
+        }
+    }
+
+    public override void Load(ValuesDictionary valuesDictionary)
+    {
+        m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
+        SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
+        m_subsystemPlayers.PlayerAdded += delegate(PlayerData playerData)
+        {
+            AddGameWidgetForPlayer(playerData);
+        };
+        m_subsystemPlayers.PlayerRemoved += delegate(PlayerData playerData)
+        {
+            if (playerData.GameWidget != null)
+            {
+                RemoveGameWidget(playerData.GameWidget);
+            }
+        };
+        if (CommonLib.MainPlayer != null)
+        {
+            MainPlayerData = CommonLib.MainPlayer.PlayerData;
+        }
+        GamesWidget = valuesDictionary.GetValue<GamesWidget>("GamesWidget");
+        foreach (PlayerData playersDatum in m_subsystemPlayers.PlayersData)
+        {
+#if DEBUG
+            Console.WriteLine("Widget load : "+ playersDatum.Name);
+#endif
+            AddGameWidgetForPlayer(playersDatum);
+        }
+        /*
+        var listDict = valuesDictionary.GetValue<ValuesDictionary>("Messages", null);
+        if (CommonLib.WorkType == WorkType.Client && listDict != null)
+        {
+            foreach (var pair in listDict)
+            {
+                if (pair.Value is string msg)
                 {
-                    msg = msg.Replace(block, "*");
+                    insert(msg);
                 }
             }
-            CommonLib.Net.QueuePackage(new NetWork.Packages.MessagePackage(playerName, msg, type, toClients));
-			//本地加入自己的
-			if (toClients != null && CommonLib.MainPlayer != null && CommonLib.MainPlayer.PlayerData.ClientId.HasValue) toClients.Add(CommonLib.MainPlayer.PlayerData.ClientId.Value);
-			AddNetMessage(msg, playerName, type, toClients);
-		}
-
-		public void AddNetMessage(string msg, string playerName = null, byte type = 0, List<byte> toClients = null, bool external = false)
-		{
-			string typeStr = "";
-			switch (type)
-			{
-				case 1: typeStr = "<c=blue>[队]</c>"; break;
-				case 2: typeStr = "<c=Violet>[私]</c>"; break;
-			}
-			string message = string.Format("{0}{1}{2}", typeStr, playerName == null ? "<c=red>[系统]</c>" : ("[" + playerName + "]"), msg);
-			if (toClients != null && toClients.Count > 0 && toClients.Contains(CommonLib.Net.Self.ID))
-			{
-				insert(message, type, external);
-			}
-			else if (type == 0) insert(message, 0, external);
-		}
-
-		public void insert(string msg, byte type = 0, bool external = false)
-		{
-			//只保留全服消息
-			if (type == 0)
-			{
-				while (m_playerMessages.Count >= MaxMassageCount) m_playerMessages.Dequeue();
-				m_playerMessages.Enqueue(msg);
-			}
-			if (!external)
-			{
-                Log.Information(msg);
-            }
-			OnMessageRecieved?.Invoke(msg);
-		}
-
-		public float CalculateSquaredDistanceFromNearestView(Vector3 p)
-		{
-			float num = float.MaxValue;
-			foreach (GameWidget gameWidget in m_gameWidgets)
-			{
-				float num2 = Vector3.DistanceSquared(p, gameWidget.ActiveCamera.ViewPosition);
-				if (num2 < num)
-				{
-					num = num2;
-				}
-			}
-			return num;
-		}
-
-		public float CalculateDistanceFromNearestView(Vector3 p)
-		{
-			return MathUtils.Sqrt(CalculateSquaredDistanceFromNearestView(p));
-		}
-
-		public void Update(float dt)
-		{
-			foreach (GameWidget gameWidget in GameWidgets)
-			{
-				gameWidget.ActiveCamera.Update(Time.FrameDuration);
-			}
-		}
-
-		public override void Load(ValuesDictionary valuesDictionary)
-		{
-			m_subsystemPlayers = Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
-			SubsystemTerrain = Project.FindSubsystem<SubsystemTerrain>(throwOnError: true);
-			m_subsystemPlayers.PlayerAdded += delegate(PlayerData playerData)
-			{
-				AddGameWidgetForPlayer(playerData);
-			};
-			m_subsystemPlayers.PlayerRemoved += delegate(PlayerData playerData)
-			{
-				if (playerData.GameWidget != null)
-				{
-					RemoveGameWidget(playerData.GameWidget);
-				}
-			};
-			if (CommonLib.MainPlayer != null)
-			{
-				MainPlayerData = CommonLib.MainPlayer.PlayerData;
-			}
-			GamesWidget = valuesDictionary.GetValue<GamesWidget>("GamesWidget");
-			foreach (PlayerData playersDatum in m_subsystemPlayers.PlayersData)
-			{
-#if DEBUG
-				Console.WriteLine("Widget load : "+ playersDatum.Name);
-#endif
-				AddGameWidgetForPlayer(playersDatum);
-			}
-			/*
-			var listDict = valuesDictionary.GetValue<ValuesDictionary>("Messages", null);
-			if (CommonLib.WorkType == WorkType.Client && listDict != null)
-            {
-				foreach (var pair in listDict)
-                {
-					if (pair.Value is string msg)
-                    {
-						insert(msg);
-					}
-				}
-            }
-			*/
-		}
-
-        public override void Save(ValuesDictionary valuesDictionary)
-        {
-			/*
-			if (CommonLib.WorkType == WorkType.Server)
-			{
-				var listDict = new ValuesDictionary();
-				var msgs = PlayerMessages;
-				for (int i = 0; i < msgs.Count; i++)
-				{
-					listDict.Add(i.ToString(), msgs[i]);
-				}
-				valuesDictionary.Add("Messages", listDict);
-			}
-			*/
         }
+        */
+    }
 
-        public override void Dispose()
-		{
-			GameWidget[] array = GameWidgets.ToArray();
-			foreach (GameWidget gameWidget in array)
-			{
-				RemoveGameWidget(gameWidget);
-				gameWidget.Dispose();
-			}
-		}
+    public override void Save(ValuesDictionary valuesDictionary)
+    {
+        /*
+        if (CommonLib.WorkType == WorkType.Server)
+        {
+            var listDict = new ValuesDictionary();
+            var msgs = PlayerMessages;
+            for (int i = 0; i < msgs.Count; i++)
+            {
+                listDict.Add(i.ToString(), msgs[i]);
+            }
+            valuesDictionary.Add("Messages", listDict);
+        }
+        */
+    }
 
-		public void AddGameWidgetForPlayer(PlayerData playerData)
-		{
-			var gameWidget = new GameWidget(playerData, playerData.PlayerIndex);
-			m_gameWidgets.Add(gameWidget);
-			GamesWidget.Children.Add(gameWidget);
-			playerData.GameWidget = gameWidget;
-		}
+    public override void Dispose()
+    {
+        GameWidget[] array = GameWidgets.ToArray();
+        foreach (GameWidget gameWidget in array)
+        {
+            RemoveGameWidget(gameWidget);
+            gameWidget.Dispose();
+        }
+    }
 
-		public void RemoveGameWidget(GameWidget gameWidget)
-		{
-			m_gameWidgets.Remove(gameWidget);
-			GamesWidget.Children.Remove(gameWidget);
-		}
-	}
+    public void AddGameWidgetForPlayer(PlayerData playerData)
+    {
+        var gameWidget = new GameWidget(playerData, playerData.PlayerIndex);
+        m_gameWidgets.Add(gameWidget);
+        GamesWidget.Children.Add(gameWidget);
+        playerData.GameWidget = gameWidget;
+    }
+
+    public void RemoveGameWidget(GameWidget gameWidget)
+    {
+        m_gameWidgets.Remove(gameWidget);
+        GamesWidget.Children.Remove(gameWidget);
+    }
 }

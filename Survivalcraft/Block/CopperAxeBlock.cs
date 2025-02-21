@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class CopperAxeBlock : AxeBlock
-	{
-		public const int Index = 165;
+namespace Game;
 
-		public CopperAxeBlock()
-			: base(47, 79)
-		{
-		}
-	}
+public class CopperAxeBlock : AxeBlock
+{
+    public const int Index = 165;
+
+    public CopperAxeBlock()
+        : base(47, 79)
+    {
+    }
 }

@@ -1,11 +1,10 @@
-namespace Engine
+namespace Engine;
+
+public enum LogType
 {
-	public enum LogType
-	{
-		Debug,
-		Verbose,
-		Information,
-		Warning,
-		Error
-	}
+    Debug,
+    Verbose,
+    Information,
+    Warning,
+    Error
 }

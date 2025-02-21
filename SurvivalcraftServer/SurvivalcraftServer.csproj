@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <AssemblyName>Survivalcraft</AssemblyName>
+        <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+        <TargetFramework>net472</TargetFramework>
+        <OutputType>Exe</OutputType>
+        <UseWindowsForms>true</UseWindowsForms>
+        <ApplicationIcon>icon.ico</ApplicationIcon>
+        <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
+        <Platforms>AnyCPU</Platforms>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="..\Survivalcraft\Block\**\*.cs" LinkBase="Block"/>
+        <Compile Include="..\Survivalcraft\Compare\**\*.cs" LinkBase="Compare"/>
+        <Compile Include="..\Survivalcraft\Component\**\*.cs" LinkBase="Component"/>
+        <Compile Include="..\Survivalcraft\ContentProvider\**\*.cs" LinkBase="ContentProvider"/>
+        <Compile Include="..\Survivalcraft\Dialog\**\*.cs" LinkBase="Dialog"/>
+        <Compile Include="..\Survivalcraft\Game\**\*.cs" LinkBase="Game"/>
+        <Compile Include="..\Survivalcraft\IContentReader\**\*.cs" LinkBase="IContentReader"/>
+        <Compile Include="..\Survivalcraft\Managers\**\*.cs" LinkBase="Managers"/>
+        <Compile Include="..\Survivalcraft\ModsManager\**\*.cs" LinkBase="ModsManager"/>
+        <Compile Include="..\Survivalcraft\NetWork\**\*.cs" LinkBase="NetWork"/>
+        <Compile Include="..\Survivalcraft\Screen\**\*.cs" LinkBase="Screen"/>
+        <Compile Include="..\Survivalcraft\Server\**\*.cs" LinkBase="Server"/>
+        <Compile Include="..\Survivalcraft\SimpleJson\**\*.cs" LinkBase="SimpleJson"/>
+        <Compile Include="..\Survivalcraft\SimpleJson.Reflection\**\*.cs" LinkBase="SimpleJson.Reflection"/>
+        <Compile Include="..\Survivalcraft\Subsystem\**\*.cs" LinkBase="Subsystem"/>
+        <Compile Include="..\Survivalcraft\TerrainSerializer\**\*.cs" LinkBase="TerrainSerializer"/>
+        <Compile Include="..\Survivalcraft\VersionConvert\**\*.cs" LinkBase="VersionConvert"/>
+        <Compile Include="..\Survivalcraft\Widget\**\*.cs" LinkBase="Widget"/>
+        <Compile Include="..\Survivalcraft\ZipArchive\**\*.cs" LinkBase="ZipArchive"/>
+    </ItemGroup>
+    <ItemGroup>
+        <None Include="..\Survivalcraft\OpenAL\**\*.*" LinkBase="OpenAL"/>
+        <None Include="..\Survivalcraft\Content.scpak">
+          <Link>Content.scpak</Link>
+          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+    <ItemGroup>
+        <None Update="OpenAL\x64\openal32.dll">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+        <None Update="OpenAL\x86\openal32.dll">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+        <None Update="Content.scpak">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="LiteNetLib" Version="0.9.5.2"/>
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.3"/>
+        <PackageReference Include="System.Net.Http" Version="4.3.4"/>
+    </ItemGroup>
+    <PropertyGroup>
+        <LangVersion>12.0</LangVersion>
+        <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    </PropertyGroup>
+    <ItemGroup>
+      <ProjectReference Include="..\EngineServer\EngineServer.csproj" />
+      <ProjectReference Include="..\EntitySystemServer\EntitySystemServer.csproj" />
+    </ItemGroup>
+</Project>

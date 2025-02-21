@@ -1,10 +1,9 @@
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public enum PrimitiveType
 {
-	public enum PrimitiveType
-	{
-		LineList,
-		LineStrip,
-		TriangleList,
-		TriangleStrip
-	}
+    LineList,
+    LineStrip,
+    TriangleList,
+    TriangleStrip
 }

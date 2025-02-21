@@ -1,9 +1,8 @@
-namespace Game
-{
-	public class FurnitureSet
-	{
-		public string Name;
+namespace Game;
 
-		public string ImportedFrom;
-	}
+public class FurnitureSet
+{
+    public string Name;
+
+    public string ImportedFrom;
 }

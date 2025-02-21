@@ -1,12 +1,11 @@
-namespace Game
+namespace Game;
+
+public enum GameMode
 {
-	public enum GameMode
-	{
-		Creative,
-		Harmless,
-        Survival,
-        Challenging,
-		Cruel,
-		Adventure
-	}
+    Creative,
+    Harmless,
+    Survival,
+    Challenging,
+    Cruel,
+    Adventure
 }

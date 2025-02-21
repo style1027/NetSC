@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class CanvasBlock : FlatBlock
 {
-	public class CanvasBlock : FlatBlock
-	{
-		public const int Index = 206;
-	}
+    public const int Index = 206;
 }

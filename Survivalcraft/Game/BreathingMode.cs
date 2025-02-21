@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum BreathingMode
 {
-	public enum BreathingMode
-	{
-		Air,
-		Water
-	}
+    Air,
+    Water
 }

@@ -1,9 +1,8 @@
 using System.Diagnostics;
 
-namespace Game
+namespace Game;
+
+[Conditional("DEBUG")]
+public class AverageCountDebugItemAttribute : DebugItemAttribute
 {
-	[Conditional("DEBUG")]
-	public class AverageCountDebugItemAttribute : DebugItemAttribute
-	{
-	}
 }

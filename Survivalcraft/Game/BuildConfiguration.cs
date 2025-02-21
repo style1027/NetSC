@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum BuildConfiguration
 {
-	public enum BuildConfiguration
-	{
-		Debug,
-		Release
-	}
+    Debug,
+    Release
 }

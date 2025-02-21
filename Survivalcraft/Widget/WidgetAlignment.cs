@@ -1,10 +1,9 @@
-namespace Game
+namespace Game;
+
+public enum WidgetAlignment
 {
-	public enum WidgetAlignment
-	{
-		Near,
-		Center,
-		Far,
-		Stretch
-	}
+    Near,
+    Center,
+    Far,
+    Stretch
 }

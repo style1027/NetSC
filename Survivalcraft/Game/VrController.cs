@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum VrController
 {
-	public enum VrController
-	{
-		Left,
-		Right
-	}
+    Left,
+    Right
 }

@@ -1,4 +1,3 @@
-// Game.ModsManager
 using Engine;
 using Engine.Graphics;
 using Engine.Media;
@@ -14,52 +13,61 @@ using System.Text;
 using System.Xml.Linq;
 using XmlUtilities;
 using static Game.NetPlayScreen;
+using ZipArchive = Game.ZipArchive;
+
+namespace Game;
 
 public static class ModsManager
 {
     public const string APIVersion = "1.42";
+
     public const string SCVersion = "2.4.40.6";
+
     //1为api1.33 2为api1.4
     public const int Apiv = 3;
 
-#if DESKTOP
+#if DESKTOP || SERVER
     public const string ExternelPath = "app:",
-                         UserDataPath = ExternelPath + "/UserId.dat",
-                         CharacterSkinsDirectoryName = ExternelPath + "/CharacterSkins",
-                         FurniturePacksDirectoryName = ExternelPath + "/FurniturePacks",
-                         BlockTexturesDirectoryName = ExternelPath + "/TexturePacks",
-                         WorldsDirectoryName = ExternelPath + "/Worlds",
-                         CommunityContentCachePath = ExternelPath + "CommunityContentCache.xml",
-                         ModsSetPath = ExternelPath + "/ModSettings.xml",
-                         SettingPath = ExternelPath + "/Settings.xml",
-                         ModCachePath = ExternelPath + "/ModsCache",
-                         LogPath = ExternelPath + "/Bugs";
+        UserDataPath = ExternelPath + "/UserId.dat",
+        CharacterSkinsDirectoryName = ExternelPath + "/CharacterSkins",
+        FurniturePacksDirectoryName = ExternelPath + "/FurniturePacks",
+        BlockTexturesDirectoryName = ExternelPath + "/TexturePacks",
+        WorldsDirectoryName = ExternelPath + "/Worlds",
+        CommunityContentCachePath = ExternelPath + "CommunityContentCache.xml",
+        ModsSetPath = ExternelPath + "/ModSettings.xml",
+        SettingPath = ExternelPath + "/Settings.xml",
+        ModCachePath = ExternelPath + "/ModsCache",
+        LogPath = ExternelPath + "/Bugs";
+
     public const bool IsAndroid = false;
 
 #endif
 #if ANDROID
     public static string ExternelPath = EngineActivity.BasePath,
-                         ScreenCapturePath = ExternelPath + "/ScreenCapture",
-                         UserDataPath = "config:/UserId.dat",
-                         FurniturePacksDirectoryName = "config:/FurniturePacks",
-                         CharacterSkinsDirectoryName = "config:/CharacterSkins",
-                         BlockTexturesDirectoryName = "config:/TexturePacks",
-                         WorldsDirectoryName = "config:/Worlds",
-                         CommunityContentCachePath = "config:/CommunityContentCache.xml",
-                         ModsSetPath = "config:/ModSettings.xml",
-                         SettingPath = "config:/Settings.xml",
-                         ModCachePath = ExternelPath + "/ModsCache",
-                         LogPath = ExternelPath + "/Bugs";
+        ScreenCapturePath = ExternelPath + "/ScreenCapture",
+        UserDataPath = "config:/UserId.dat",
+        FurniturePacksDirectoryName = "config:/FurniturePacks",
+        CharacterSkinsDirectoryName = "config:/CharacterSkins",
+        BlockTexturesDirectoryName = "config:/TexturePacks",
+        WorldsDirectoryName = "config:/Worlds",
+        CommunityContentCachePath = "config:/CommunityContentCache.xml",
+        ModsSetPath = "config:/ModSettings.xml",
+        SettingPath = "config:/Settings.xml",
+        ModCachePath = ExternelPath + "/ModsCache",
+        LogPath = ExternelPath + "/Bugs";
+
     public const bool IsAndroid = true;
 
 #endif
     public static string ModsPath = ExternelPath + "/NetMods",
-                         path;//移动端mods数据文件夹
+        path; //移动端mods数据文件夹
+
     internal static ModEntity SurvivalCraftModEntity;
     internal static bool ConfigLoaded = false;
     public static List<Connect> SaveConnects = new List<Connect>();
     public static List<Connect> CollectConnects = new List<Connect>();
     public static List<Connect> OnlineConnects = new List<Connect>();
+
     public class ModSettings
     {
         public string languageType;
@@ -70,6 +78,7 @@ public static class ModsManager
         public string HookName;
         public Dictionary<ModLoader, bool> Loaders = new Dictionary<ModLoader, bool>();
         public Dictionary<ModLoader, string> DisableReason = new Dictionary<ModLoader, string>();
+
         public ModHook(string name)
         {
             HookName = name;
@@ -125,6 +134,7 @@ public static class ModsManager
     {
         return AllowContinue;
     }
+
     internal static void Reboot()
     {
         SettingsManager.SaveSettings();
@@ -133,8 +143,10 @@ public static class ModsManager
         {
             mod.Dispose();
         }
+
         ScreensManager.SwitchScreen("Loading");
     }
+
     /// <summary>
     /// 执行Hook
     /// </summary>
@@ -163,6 +175,7 @@ public static class ModsManager
             modHook = new ModHook(HookName);
             ModHooks.Add(HookName, modHook);
         }
+
         modHook.Add(modLoader);
     }
 
@@ -258,12 +271,15 @@ public static class ModsManager
                                             f.SetValue(o, v);
                                         }
                                     }
+
                                     methodInfo.Invoke(list1, new object[] { o });
                                 }
+
                                 break;
                         }
                     }
                 }
+
                 if (list1 != null)
                 {
                     field.SetValue(outobj, list1);
@@ -274,19 +290,23 @@ public static class ModsManager
                 field.SetValue(outobj, c.Value);
             }
         }
+
         return outobj;
     }
+
     public static void SaveModSettings(XElement xElement)
     {
         foreach (ModEntity modEntity in ModList)
         {
             modEntity.SaveSettings(xElement);
         }
+
         using (Stream stream = Storage.OpenFile(ModsSetPath, OpenFileMode.Create))
         {
             XmlUtils.SaveXmlToStream(xElement, stream, null, throwOnError: true);
         }
     }
+
     public static void SaveSettings(XElement xElement)
     {
         XElement element = new XElement("Configs");
@@ -294,6 +314,7 @@ public static class ModsManager
         {
             element.SetAttributeValue(c.Key, c.Value);
         }
+
         xElement.Add(element);
 
         XElement saveConnects = new XElement("SaveConnects");
@@ -304,6 +325,7 @@ public static class ModsManager
             lc.SetAttributeValue("Name", connect.name);
             lc.SetAttributeValue("Pass", connect.savedPassword);
         }
+
         xElement.Add(saveConnects);
 
         XElement collectConnects = new XElement("CollectConnects");
@@ -314,8 +336,10 @@ public static class ModsManager
             lc.SetAttributeValue("Name", connect.name);
             lc.SetAttributeValue("Pass", connect.savedPassword);
         }
+
         xElement.Add(collectConnects);
     }
+
     public static void LoadSettings(XElement xElement)
     {
         SaveConnects.Clear();
@@ -327,6 +351,7 @@ public static class ModsManager
             {
                 if (!Configs.ContainsKey(c.Name.LocalName)) SetConfig(c.Name.LocalName, c.Value);
             }
+
             ConfigLoaded = true;
         }
 
@@ -378,17 +403,20 @@ public static class ModsManager
             path = Storage.CombinePaths(ModCachePath, name + "(" + num + ").netmod");
             num++;
         }
+
         using (Stream fileStream = Storage.OpenFile(path, OpenFileMode.CreateOrOpen))
         {
             stream.CopyTo(fileStream);
         }
-        DialogsManager.ShowDialog(null, new MessageDialog("Mod下载成功", "请到Mod管理器中进行手动安装，是否跳转", "前往", "返回", delegate (MessageDialogButton result)
-        {
-            if (result == MessageDialogButton.Button1)
+
+        DialogsManager.ShowDialog(null, new MessageDialog("Mod下载成功", "请到Mod管理器中进行手动安装，是否跳转", "前往", "返回",
+            delegate(MessageDialogButton result)
             {
-                ScreensManager.SwitchScreen("ModsManageContent");
-            }
-        }));
+                if (result == MessageDialogButton.Button1)
+                {
+                    ScreensManager.SwitchScreen("ModsManageContent");
+                }
+            }));
         return "Mod下载成功";
     }
 
@@ -422,13 +450,16 @@ public static class ModsManager
             {
                 LoadingScreen.Info($"[{modEntity1.ModFilePath}]缺少ModInfo文件，忽略加载");
             }
+
             ModInfo disabledmod = ToDisable.Find(l => l.PackageName == modInfo.PackageName);
-            if (disabledmod != null && disabledmod.PackageName != SurvivalCraftModEntity.modInfo.PackageName && disabledmod.PackageName != FastDebug.modInfo.PackageName)
+            if (disabledmod != null && disabledmod.PackageName != SurvivalCraftModEntity.modInfo.PackageName &&
+                disabledmod.PackageName != FastDebug.modInfo.PackageName)
             {
                 ToDisable.Add(modInfo);
                 ToRemove.Add(modEntity1);
                 continue;
             }
+
             //float.TryParse(modInfo.ApiVersion, out float curr);
             //if (curr < api)
             //{//api版本检测
@@ -439,17 +470,21 @@ public static class ModsManager
             List<ModEntity> modEntities = ModListAll.FindAll(px => px.modInfo.PackageName == modInfo.PackageName);
             if (modEntities.Count > 1) AddException(new Exception($"Multiple installed [{modInfo.PackageName}]"));
         }
+
         DisabledMods.Clear();
         foreach (var item in ToDisable)
         {
             DisabledMods.Add(item);
         }
+
         foreach (var item in ToRemove)
         {
             ModListAll.Remove(item);
         }
+
         AppDomain.CurrentDomain.AssemblyResolve += new ResolveEventHandler(CurrentDomain_AssemblyResolve);
     }
+
     static Assembly CurrentDomain_AssemblyResolve(object sender, ResolveEventArgs args)
     {
         try
@@ -458,6 +493,7 @@ public static class ModsManager
             {
                 return dll;
             }
+
             return null;
         }
         catch (Exception e)
@@ -502,6 +538,7 @@ public static class ModsManager
                 }
             }
         }
+
         foreach (string dir in Storage.ListDirectoryNames(path))
         {
             GetScmods(Storage.CombinePaths(path, dir));
@@ -583,6 +620,7 @@ public static class ModsManager
         {
             sBuilder.Append(data[i].ToString("x2"));
         }
+
         return sBuilder.ToString();
     }
 
@@ -595,12 +633,14 @@ public static class ModsManager
                 elementout = element;
                 return true;
             }
+
             if (FindElement(element, func, out XElement element1))
             {
                 elementout = element1;
                 return true;
             }
         }
+
         elementout = null;
         return false;
     }
@@ -617,12 +657,14 @@ public static class ModsManager
                     return true;
                 }
             }
+
             if (FindElementByGuid(element, guid, out XElement element1))
             {
                 elementout = element1;
                 return true;
             }
         }
+
         elementout = null;
         return false;
     }
@@ -637,6 +679,7 @@ public static class ModsManager
                 return true;
             }
         }
+
         xAttributeout = null;
         return false;
     }
@@ -650,9 +693,11 @@ public static class ModsManager
             {
                 if (HasAttribute(element, (name) => { return name == "Index"; }, out XAttribute xAttribute))
                 {
-                    if (FindElement(xElement, (ele) => { return element.Attribute("Index").Value == xAttribute.Value; }, out XElement element1))
+                    if (FindElement(xElement, (ele) => { return element.Attribute("Index").Value == xAttribute.Value; },
+                            out XElement element1))
                     {
-                        string[] px = attribute.Name.ToString().Split(new string[] { "new-" }, StringSplitOptions.RemoveEmptyEntries);
+                        string[] px = attribute.Name.ToString()
+                            .Split(new string[] { "new-" }, StringSplitOptions.RemoveEmptyEntries);
                         if (px.Length == 1)
                         {
                             element1.SetAttributeValue(px[0], attribute.Value);
@@ -664,16 +709,19 @@ public static class ModsManager
             {
                 if (HasAttribute(element, (name) => { return name == "Index"; }, out XAttribute xAttribute))
                 {
-                    if (FindElement(xElement, (ele) => { return element.Attribute("Index").Value == xAttribute.Value; }, out XElement element1))
+                    if (FindElement(xElement, (ele) => { return element.Attribute("Index").Value == xAttribute.Value; },
+                            out XElement element1))
                     {
                         element1.Remove();
                         element.Remove();
                     }
                 }
             }
+
             xElement.Add(MergeXml);
         }
     }
+
     public static void CombineCr(XElement xElement, Stream cloorcr)
     {
         XElement MergeXml = XmlUtils.LoadXmlFromStream(cloorcr, Encoding.UTF8, true);
@@ -688,21 +736,29 @@ public static class ModsManager
             {
                 if (HasAttribute(element, (name) => { return name.StartsWith("new-"); }, out XAttribute attribute))
                 {
-                    string[] px = attribute.Name.ToString().Split(new string[] { "new-" }, StringSplitOptions.RemoveEmptyEntries);
+                    string[] px = attribute.Name.ToString()
+                        .Split(new string[] { "new-" }, StringSplitOptions.RemoveEmptyEntries);
                     string editName = "";
                     if (px.Length == 1)
                     {
                         editName = px[0];
                     }
+
                     if (FindElement(xElement, (ele) =>
-                    {//原始标签
-                        foreach (XAttribute xAttribute in element.Attributes())//待修改的标签
                         {
-                            if (xAttribute.Name == attribute.Name) continue;
-                            if (!HasAttribute(ele, (tname) => { return tname == xAttribute.Name; }, out XAttribute attribute1)) { return false; }
-                        }
-                        return true;
-                    }, out XElement element1))
+                            //原始标签
+                            foreach (XAttribute xAttribute in element.Attributes()) //待修改的标签
+                            {
+                                if (xAttribute.Name == attribute.Name) continue;
+                                if (!HasAttribute(ele, (tname) => { return tname == xAttribute.Name; },
+                                        out XAttribute attribute1))
+                                {
+                                    return false;
+                                }
+                            }
+
+                            return true;
+                        }, out XElement element1))
                     {
                         if (px.Length == 1)
                         {
@@ -711,16 +767,24 @@ public static class ModsManager
                         }
                     }
                 }
-                else if (HasAttribute(element, (name) => { return name.StartsWith("r-"); }, out XAttribute attribute1)) {
+                else if (HasAttribute(element, (name) => { return name.StartsWith("r-"); }, out XAttribute attribute1))
+                {
                     if (FindElement(xElement, (ele) =>
-                    {//原始标签
-                        foreach (XAttribute xAttribute in element.Attributes())//待修改的标签
                         {
-                            if (xAttribute.Name == attribute1.Name) continue;
-                            if (!HasAttribute(ele, (tname) => { return tname == xAttribute.Name; }, out XAttribute attribute2)) { return false; }
-                        }
-                        return true;
-                    }, out XElement element1)) {
+                            //原始标签
+                            foreach (XAttribute xAttribute in element.Attributes()) //待修改的标签
+                            {
+                                if (xAttribute.Name == attribute1.Name) continue;
+                                if (!HasAttribute(ele, (tname) => { return tname == xAttribute.Name; },
+                                        out XAttribute attribute2))
+                                {
+                                    return false;
+                                }
+                            }
+
+                            return true;
+                        }, out XElement element1))
+                    {
                         element1.Remove();
                         element.Remove();
                     }
@@ -730,14 +794,21 @@ public static class ModsManager
                     xElement.Add(element);
                 }
             }
+
             CombineCrLogic(xElement, element);
         }
     }
 
     public static void Modify(XElement source, XElement change)
     {
-        if (FindElement(source, (item) => { if (item.Name.LocalName == change.Name.LocalName && item.Attribute("Guid") != null && change.Attribute("Guid") != null && item.Attribute("Guid").Value == change.Attribute("Guid").Value) return true; return false; }, out XElement xElement1))
-        {            
+        if (FindElement(source, (item) =>
+            {
+                if (item.Name.LocalName == change.Name.LocalName && item.Attribute("Guid") != null &&
+                    change.Attribute("Guid") != null &&
+                    item.Attribute("Guid").Value == change.Attribute("Guid").Value) return true;
+                return false;
+            }, out XElement xElement1))
+        {
             foreach (XElement xElement in change.Elements())
             {
                 Modify(xElement1, xElement);
@@ -747,7 +818,12 @@ public static class ModsManager
         {
             if (change.Name.LocalName.StartsWith("Parameter") || change.Name.LocalName == "MemberComponentTemplate")
             {
-                if (FindElement(source, (item) => { if (item.Name.LocalName == change.Name.LocalName && item.Attribute("Name").Name == change.Attribute("Name").Name) return true; return false; }, out var x))
+                if (FindElement(source, (item) =>
+                    {
+                        if (item.Name.LocalName == change.Name.LocalName &&
+                            item.Attribute("Name").Name == change.Attribute("Name").Name) return true;
+                        return false;
+                    }, out var x))
                 {
                     Console.WriteLine($"重复的参数{x.Name.LocalName}:{x.Attribute("Name").Value}设置");
                 }
@@ -773,7 +849,8 @@ public static class ModsManager
                 {
                     if (FindElementByGuid(DataObjects, attribute1.Value, out XElement xElement))
                     {
-                        string[] px = attribute.Name.ToString().Split(new string[] { "new-" }, StringSplitOptions.RemoveEmptyEntries);
+                        string[] px = attribute.Name.ToString()
+                            .Split(new string[] { "new-" }, StringSplitOptions.RemoveEmptyEntries);
                         if (px.Length == 1)
                         {
                             xElement.SetAttributeValue(px[0], attribute.Value);
@@ -781,6 +858,7 @@ public static class ModsManager
                     }
                 }
             }
+
             Modify(DataObjects, element);
         }
     }
@@ -802,6 +880,7 @@ public static class ModsManager
                 break;
             }
         }
+
         byte[] hc2 = Encoding.UTF8.GetBytes(HeadingCode2);
         bool decipher2 = true;
         for (int i = 0; i < hc2.Length; i++)
@@ -812,6 +891,7 @@ public static class ModsManager
                 break;
             }
         }
+
         if (decipher)
         {
             byte[] buff2 = new byte[buff.Length - hc.Length];
@@ -819,6 +899,7 @@ public static class ModsManager
             {
                 buff2[i] = buff[buff.Length - 1 - i];
             }
+
             keepOpenStream.Write(buff2, 0, buff2.Length);
             keepOpenStream.Flush();
         }
@@ -841,6 +922,7 @@ public static class ModsManager
                     t++;
                 }
             }
+
             keepOpenStream.Write(buff2, 0, buff2.Length);
             keepOpenStream.Flush();
         }
@@ -849,6 +931,7 @@ public static class ModsManager
             stream.Position = 0L;
             stream.CopyTo(keepOpenStream);
         }
+
         stream.Dispose();
         keepOpenStream.Position = 0L;
         return keepOpenStream;
@@ -867,7 +950,7 @@ public static class ModsManager
     public static string ObjectsToStr<T>(T[] arr) {
         if (arr == null) return string.Empty;
         var stringBuilder = new StringBuilder();
-        for (int i=0;i<arr.Length;i++) 
+        for (int i = 0;i<arr.Length;i++)
             stringBuilder.Append(arr[i]+" ");
         string res = stringBuilder.ToString();
         return res.Substring(0,res.Length-1);

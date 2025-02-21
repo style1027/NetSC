@@ -1,129 +1,128 @@
 using System.Xml.Linq;
 
-namespace Game
+namespace Game;
+
+public class CancellableBusyDialog : Dialog
 {
-    public class CancellableBusyDialog : Dialog
+    public LabelWidget m_largeLabelWidget;
+
+    public LabelWidget m_smallLabelWidget;
+
+    public ButtonWidget m_cancelButtonWidget;
+
+    public ButtonWidget m_hideButtonWidget;
+
+    public bool m_autoHideOnCancel;
+
+    public CancellableProgress Progress
     {
-        public LabelWidget m_largeLabelWidget;
+        get;
+        set;
+    }
 
-        public LabelWidget m_smallLabelWidget;
-
-        public ButtonWidget m_cancelButtonWidget;
-
-        public ButtonWidget m_hideButtonWidget;
-
-        public bool m_autoHideOnCancel;
-
-        public CancellableProgress Progress
+    public string LargeMessage
+    {
+        get
         {
-            get;
-            set;
+            return m_largeLabelWidget.Text;
         }
-
-        public string LargeMessage
+        set
         {
-            get
-            {
-                return m_largeLabelWidget.Text;
-            }
-            set
-            {
-                m_largeLabelWidget.Text = (value ?? string.Empty);
-                m_largeLabelWidget.IsVisible = !string.IsNullOrEmpty(value);
-            }
+            m_largeLabelWidget.Text = (value ?? string.Empty);
+            m_largeLabelWidget.IsVisible = !string.IsNullOrEmpty(value);
         }
+    }
 
-        public string SmallMessage
+    public string SmallMessage
+    {
+        get
         {
-            get
-            {
-                return m_smallLabelWidget.Text;
-            }
-            set
-            {
-                m_smallLabelWidget.Text = (value ?? string.Empty);
-            }
+            return m_smallLabelWidget.Text;
         }
-
-        public bool IsCancelButtonEnabled
+        set
         {
-            get
-            {
-                return m_cancelButtonWidget.IsEnabled;
-            }
-            set
-            {
-                m_cancelButtonWidget.IsEnabled = value;
-            }
+            m_smallLabelWidget.Text = (value ?? string.Empty);
         }
+    }
 
-        public bool ShowProgressMessage
+    public bool IsCancelButtonEnabled
+    {
+        get
         {
-            get;
-            set;
+            return m_cancelButtonWidget.IsEnabled;
         }
-
-        public CancellableBusyDialog(string largeMessage, bool autoHideOnCancel, bool CanHideDialog = false)
+        set
         {
-            XElement node = ContentManager.Get<XElement>("Dialogs/CancellableBusyDialog");
-            LoadContents(this, node);
-            m_largeLabelWidget = Children.Find<LabelWidget>("CancellableBusyDialog.LargeLabel");
-            m_smallLabelWidget = Children.Find<LabelWidget>("CancellableBusyDialog.SmallLabel");
-            m_cancelButtonWidget = Children.Find<ButtonWidget>("CancellableBusyDialog.CancelButton");
-            m_hideButtonWidget = Children.Find<ButtonWidget>("CancellableBusyDialog.HideButton");
-            m_hideButtonWidget.IsVisible = false;
-            if (CanHideDialog)
-            {
-                m_hideButtonWidget.IsVisible = true;
-                m_cancelButtonWidget.Size = new Engine.Vector2(160, 60);
-                m_hideButtonWidget.Size = new Engine.Vector2(160, 60);
-            }
-            Progress = new CancellableProgress();
-            m_autoHideOnCancel = autoHideOnCancel;
-            LargeMessage = largeMessage;
-            ShowProgressMessage = true;
+            m_cancelButtonWidget.IsEnabled = value;
         }
+    }
 
-        public CancellableBusyDialog(string largeMessage, string hideButtonName, bool autoHideOnCancel)
+    public bool ShowProgressMessage
+    {
+        get;
+        set;
+    }
+
+    public CancellableBusyDialog(string largeMessage, bool autoHideOnCancel, bool CanHideDialog = false)
+    {
+        XElement node = ContentManager.Get<XElement>("Dialogs/CancellableBusyDialog");
+        LoadContents(this, node);
+        m_largeLabelWidget = Children.Find<LabelWidget>("CancellableBusyDialog.LargeLabel");
+        m_smallLabelWidget = Children.Find<LabelWidget>("CancellableBusyDialog.SmallLabel");
+        m_cancelButtonWidget = Children.Find<ButtonWidget>("CancellableBusyDialog.CancelButton");
+        m_hideButtonWidget = Children.Find<ButtonWidget>("CancellableBusyDialog.HideButton");
+        m_hideButtonWidget.IsVisible = false;
+        if (CanHideDialog)
         {
-            XElement node = ContentManager.Get<XElement>("Dialogs/CancellableBusyDialog");
-            LoadContents(this, node);
-            m_largeLabelWidget = Children.Find<LabelWidget>("CancellableBusyDialog.LargeLabel");
-            m_smallLabelWidget = Children.Find<LabelWidget>("CancellableBusyDialog.SmallLabel");
-            m_cancelButtonWidget = Children.Find<ButtonWidget>("CancellableBusyDialog.CancelButton");
-            m_hideButtonWidget = Children.Find<ButtonWidget>("CancellableBusyDialog.HideButton");
             m_hideButtonWidget.IsVisible = true;
-            m_hideButtonWidget.Text = hideButtonName;
             m_cancelButtonWidget.Size = new Engine.Vector2(160, 60);
             m_hideButtonWidget.Size = new Engine.Vector2(160, 60);
-            Progress = new CancellableProgress();
-            m_autoHideOnCancel = autoHideOnCancel;
-            LargeMessage = largeMessage;
-            ShowProgressMessage = true;
         }
+        Progress = new CancellableProgress();
+        m_autoHideOnCancel = autoHideOnCancel;
+        LargeMessage = largeMessage;
+        ShowProgressMessage = true;
+    }
 
-        public override void Update()
+    public CancellableBusyDialog(string largeMessage, string hideButtonName, bool autoHideOnCancel)
+    {
+        XElement node = ContentManager.Get<XElement>("Dialogs/CancellableBusyDialog");
+        LoadContents(this, node);
+        m_largeLabelWidget = Children.Find<LabelWidget>("CancellableBusyDialog.LargeLabel");
+        m_smallLabelWidget = Children.Find<LabelWidget>("CancellableBusyDialog.SmallLabel");
+        m_cancelButtonWidget = Children.Find<ButtonWidget>("CancellableBusyDialog.CancelButton");
+        m_hideButtonWidget = Children.Find<ButtonWidget>("CancellableBusyDialog.HideButton");
+        m_hideButtonWidget.IsVisible = true;
+        m_hideButtonWidget.Text = hideButtonName;
+        m_cancelButtonWidget.Size = new Engine.Vector2(160, 60);
+        m_hideButtonWidget.Size = new Engine.Vector2(160, 60);
+        Progress = new CancellableProgress();
+        m_autoHideOnCancel = autoHideOnCancel;
+        LargeMessage = largeMessage;
+        ShowProgressMessage = true;
+    }
+
+    public override void Update()
+    {
+        if (ShowProgressMessage)
         {
-            if (ShowProgressMessage)
-            {
-                SmallMessage = Progress.Completed > 0f && Progress.Total > 0f ? $"{Progress.Completed / Progress.Total * 100f:0}%" : string.Empty;
-            }
-            if (m_cancelButtonWidget.IsClicked)
-            {
-                Progress.Cancel();
-                if (m_autoHideOnCancel)
-                {
-                    DialogsManager.HideDialog(this);
-                }
-            }
-            if (m_hideButtonWidget.IsClicked)
+            SmallMessage = Progress.Completed > 0f && Progress.Total > 0f ? $"{Progress.Completed / Progress.Total * 100f:0}%" : string.Empty;
+        }
+        if (m_cancelButtonWidget.IsClicked)
+        {
+            Progress.Cancel();
+            if (m_autoHideOnCancel)
             {
                 DialogsManager.HideDialog(this);
             }
-            if (Input.Cancel)
-            {
-                Input.Clear();
-            }
+        }
+        if (m_hideButtonWidget.IsClicked)
+        {
+            DialogsManager.HideDialog(this);
+        }
+        if (Input.Cancel)
+        {
+            Input.Clear();
         }
     }
 }

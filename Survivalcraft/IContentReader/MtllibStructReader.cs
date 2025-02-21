@@ -1,15 +1,14 @@
 
 using System.IO;
 
-namespace Game.IContentReader
+namespace Game.IContentReader;
+
+public class MtllibStructReader:IContentReader
 {
-    public class MtllibStructReader:IContentReader
+    public override string Type => "Game.MtllibStruct";
+    public override string[] DefaultSuffix => new string[] { "mtl" };
+    public override object Get(ContentInfo[] contents)
     {
-        public override string Type => "Game.MtllibStruct";
-        public override string[] DefaultSuffix => new string[] { "mtl" };
-        public override object Get(ContentInfo[] contents)
-        {
-            return MtllibStruct.Load(contents[0].Duplicate());
-        }
+        return MtllibStruct.Load(contents[0].Duplicate());
     }
 }

@@ -1,103 +1,102 @@
 using Engine;
 using System;
 
-namespace Game
+namespace Game;
+
+public class DragHostWidget : ContainerWidget
 {
-	public class DragHostWidget : ContainerWidget
-	{
-		public Widget m_dragWidget;
+    public Widget m_dragWidget;
 
-		public object m_dragData;
+    public object m_dragData;
 
-		public Action m_dragEndedHandler;
+    public Action m_dragEndedHandler;
 
-		public Vector2 m_dragPosition;
+    public Vector2 m_dragPosition;
 
-		public bool IsDragInProgress => m_dragWidget != null;
+    public bool IsDragInProgress => m_dragWidget != null;
 
-		public DragHostWidget()
-		{
-			IsHitTestVisible = false;
-		}
+    public DragHostWidget()
+    {
+        IsHitTestVisible = false;
+    }
 
-		public void BeginDrag(Widget dragWidget, object dragData, Action dragEndedHandler)
-		{
-			if (m_dragWidget == null)
-			{
-				m_dragWidget = dragWidget;
-				m_dragData = dragData;
-				m_dragEndedHandler = dragEndedHandler;
-				Children.Add(m_dragWidget);
-				UpdateDragPosition();
-			}
-		}
+    public void BeginDrag(Widget dragWidget, object dragData, Action dragEndedHandler)
+    {
+        if (m_dragWidget == null)
+        {
+            m_dragWidget = dragWidget;
+            m_dragData = dragData;
+            m_dragEndedHandler = dragEndedHandler;
+            Children.Add(m_dragWidget);
+            UpdateDragPosition();
+        }
+    }
 
-		public void EndDrag()
-		{
-			if (m_dragWidget != null)
-			{
-				Children.Remove(m_dragWidget);
-				m_dragWidget = null;
-				m_dragData = null;
-				if (m_dragEndedHandler != null)
-				{
-					m_dragEndedHandler();
-					m_dragEndedHandler = null;
-				}
-			}
-		}
-		
-		private IDragTargetWidget LastDragHitWidget;
+    public void EndDrag()
+    {
+        if (m_dragWidget != null)
+        {
+            Children.Remove(m_dragWidget);
+            m_dragWidget = null;
+            m_dragData = null;
+            if (m_dragEndedHandler != null)
+            {
+                m_dragEndedHandler();
+                m_dragEndedHandler = null;
+            }
+        }
+    }
+    
+    private IDragTargetWidget LastDragHitWidget;
 
-		public override void Update()
-		{
-			if (m_dragWidget != null)
-			{
-				UpdateDragPosition();
-				var dragTargetWidget = HitTestGlobal(m_dragPosition, (Widget w) => w is IDragTargetWidget) as IDragTargetWidget;
-                if (LastDragHitWidget != dragTargetWidget)
+    public override void Update()
+    {
+        if (m_dragWidget != null)
+        {
+            UpdateDragPosition();
+            var dragTargetWidget = HitTestGlobal(m_dragPosition, (Widget w) => w is IDragTargetWidget) as IDragTargetWidget;
+            if (LastDragHitWidget != dragTargetWidget)
+            {
+                LastDragHitWidget?.DragOut(m_dragWidget, m_dragData);
+                LastDragHitWidget = dragTargetWidget;
+                dragTargetWidget?.DragIn(m_dragWidget, m_dragData);
+            }
+            if (Input.Drag.HasValue)
+            {
+                dragTargetWidget?.DragOver(m_dragWidget, m_dragData);
+            }
+            else
+            {
+                try
                 {
-                    LastDragHitWidget?.DragOut(m_dragWidget, m_dragData);
-                    LastDragHitWidget = dragTargetWidget;
-                    dragTargetWidget?.DragIn(m_dragWidget, m_dragData);
+                    dragTargetWidget?.DragDrop(m_dragWidget, m_dragData);
                 }
-                if (Input.Drag.HasValue)
-				{
-					dragTargetWidget?.DragOver(m_dragWidget, m_dragData);
-				}
-				else
-				{
-					try
-					{
-						dragTargetWidget?.DragDrop(m_dragWidget, m_dragData);
-					}
-					finally
-					{
-						EndDrag();
-					}
-				}
-			}
-		}
+                finally
+                {
+                    EndDrag();
+                }
+            }
+        }
+    }
 
-		public override void ArrangeOverride()
-		{
-			foreach (Widget child in Children)
-			{
-				Vector2 parentDesiredSize = child.ParentDesiredSize;
-				parentDesiredSize.X = MathUtils.Min(parentDesiredSize.X, ActualSize.X);
-				parentDesiredSize.Y = MathUtils.Min(parentDesiredSize.Y, ActualSize.Y);
-				child.Arrange(ScreenToWidget(m_dragPosition) - 0.5f * parentDesiredSize, parentDesiredSize);
-			}
-		}
+    public override void ArrangeOverride()
+    {
+        foreach (Widget child in Children)
+        {
+            Vector2 parentDesiredSize = child.ParentDesiredSize;
+            parentDesiredSize.X = MathUtils.Min(parentDesiredSize.X, ActualSize.X);
+            parentDesiredSize.Y = MathUtils.Min(parentDesiredSize.Y, ActualSize.Y);
+            child.Arrange(ScreenToWidget(m_dragPosition) - 0.5f * parentDesiredSize, parentDesiredSize);
+        }
+    }
 
-		public void UpdateDragPosition()
-		{
-			if (Input.Drag.HasValue)
-			{
-				m_dragPosition = Input.Drag.Value;
-				m_dragPosition.X = MathUtils.Clamp(m_dragPosition.X, GlobalBounds.Min.X, GlobalBounds.Max.X - 1f);
-				m_dragPosition.Y = MathUtils.Clamp(m_dragPosition.Y, GlobalBounds.Min.Y, GlobalBounds.Max.Y - 1f);
-			}
-		}
-	}
+    public void UpdateDragPosition()
+    {
+        if (Input.Drag.HasValue)
+        {
+            m_dragPosition = Input.Drag.Value;
+            m_dragPosition.X = MathUtils.Clamp(m_dragPosition.X, GlobalBounds.Min.X, GlobalBounds.Max.X - 1f);
+            m_dragPosition.Y = MathUtils.Clamp(m_dragPosition.Y, GlobalBounds.Min.Y, GlobalBounds.Max.Y - 1f);
+        }
+    }
 }

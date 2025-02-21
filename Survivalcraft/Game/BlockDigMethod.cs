@@ -1,10 +1,9 @@
-namespace Game
+namespace Game;
+
+public enum BlockDigMethod
 {
-	public enum BlockDigMethod
-	{
-		None,
-		Shovel,
-		Quarry,
-		Hack
-	}
+    None,
+    Shovel,
+    Quarry,
+    Hack
 }

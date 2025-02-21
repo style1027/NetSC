@@ -1,10 +1,9 @@
-namespace Game
+namespace Game;
+
+public enum ModelRenderingMode
 {
-	public enum ModelRenderingMode
-	{
-		Solid,
-		AlphaThreshold,
-		TransparentBeforeWater,
-		TransparentAfterWater
-	}
+    Solid,
+    AlphaThreshold,
+    TransparentBeforeWater,
+    TransparentAfterWater
 }

@@ -1,9 +1,8 @@
 using Engine;
 
-namespace Game
+namespace Game;
+
+public interface INoiseListener
 {
-	public interface INoiseListener
-	{
-		void HearNoise(ComponentBody sourceBody, Vector3 sourcePosition, float loudness);
-	}
+    void HearNoise(ComponentBody sourceBody, Vector3 sourcePosition, float loudness);
 }

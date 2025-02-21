@@ -1,36 +1,35 @@
 using GameEntitySystem;
 using TemplatesDatabase;
 
-namespace Game
+namespace Game;
+
+public abstract class ComponentBehavior : Component
 {
-	public abstract class ComponentBehavior : Component
-	{
-		public bool m_active;
+    public bool m_active;
 
-		public abstract float ImportanceLevel
-		{
-			get;
-		}
+    public abstract float ImportanceLevel
+    {
+        get;
+    }
 
-		public StateMachine m_stateMachine = new StateMachine();
+    public StateMachine m_stateMachine = new StateMachine();
 
-        public virtual bool IsActive
+    public virtual bool IsActive
+    {
+        get
         {
-            get
-            {
-                return m_active;
-            }
-            set
-            {
-                m_active = value;
-            }
+            return m_active;
         }
-
-        public virtual string DebugInfo => string.Empty;
-
-		public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+        set
         {
-            base.Load(valuesDictionary, idToEntityMap);
-		}
-	}
+            m_active = value;
+        }
+    }
+
+    public virtual string DebugInfo => string.Empty;
+
+    public override void Load(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+    {
+        base.Load(valuesDictionary, idToEntityMap);
+    }
 }

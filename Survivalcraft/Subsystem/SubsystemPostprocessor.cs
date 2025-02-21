@@ -1,8 +1,7 @@
 using GameEntitySystem;
 
-namespace Game
+namespace Game;
+
+public class SubsystemPostprocessor : Subsystem
 {
-	public class SubsystemPostprocessor : Subsystem
-	{
-	}
 }

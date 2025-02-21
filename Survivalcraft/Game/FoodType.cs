@@ -1,12 +1,11 @@
-namespace Game
+namespace Game;
+
+public enum FoodType
 {
-	public enum FoodType
-	{
-		None,
-		Meat,
-		Fish,
-		Fruit,
-		Grass,
-		Bread
-	}
+    None,
+    Meat,
+    Fish,
+    Fruit,
+    Grass,
+    Bread
 }

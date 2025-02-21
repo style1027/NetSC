@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum RaycastMode
 {
-	public enum RaycastMode
-	{
-		Digging,
-		Interaction,
-		Gathering
-	}
+    Digging,
+    Interaction,
+    Gathering
 }

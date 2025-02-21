@@ -1,10 +1,9 @@
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public enum ColorFormat
 {
-	public enum ColorFormat
-	{
-		Rgba8888,
-		Rgba5551,
-		Rgb565,
-		R8
-	}
+    Rgba8888,
+    Rgba5551,
+    Rgb565,
+    R8
 }

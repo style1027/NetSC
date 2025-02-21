@@ -1,4 +1,4 @@
-#if NOGUI
+#if SERVER
 
 using Engine;
 using System;
@@ -7,70 +7,69 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Game.Server.Event
+namespace Game.Server.Event;
+
+public interface ICreatureHealthEventHandle
 {
-    public interface ICreatureHealthEventHandle
+    // 优先等级，暂时未实现
+    byte FirstLevel { get; }
+
+    bool Heal(ComponentHealth componentHealth, float amount);
+
+    bool Injure(ComponentHealth componentHealth, float amount, ComponentCreature attacker, string cause);
+}
+public static class CreatureHealthEventManager
+{
+    private static List<ICreatureHealthEventHandle> HandleList = new List<ICreatureHealthEventHandle>();
+
+    public static void AddObject(ICreatureHealthEventHandle handleObject)
     {
-        // 优先等级，暂时未实现
-        byte FirstLevel { get; }
-
-        bool Heal(ComponentHealth componentHealth, float amount);
-
-        bool Injure(ComponentHealth componentHealth, float amount, ComponentCreature attacker, string cause);
+        if (HandleList.Contains(handleObject) == false)
+        {
+            HandleList.Add(handleObject);
+        }
     }
-    public static class CreatureHealthEventManager
+
+    public static void RemoveObject(ICreatureHealthEventHandle handleObject)
     {
-        private static List<ICreatureHealthEventHandle> HandleList = new List<ICreatureHealthEventHandle>();
-
-        public static void AddObject(ICreatureHealthEventHandle handleObject)
+        if (HandleList.Contains(handleObject) == true)
         {
-            if (HandleList.Contains(handleObject) == false)
+            HandleList.Remove(handleObject);
+        }
+    }
+
+    public static bool Heal(ComponentHealth componentHealth, float amount)
+    {
+        bool pass = true;
+        foreach (var handler in HandleList)
+        {
+            try
             {
-                HandleList.Add(handleObject);
+                pass &= handler.Heal(componentHealth, amount);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("CreatureHealthEventManager.Heal:" + e.Message);
             }
         }
+        return pass;
+    }
 
-        public static void RemoveObject(ICreatureHealthEventHandle handleObject)
+    public static bool Injure(ComponentHealth componentHealth, float amount, ComponentCreature attacker, string cause)
+    {
+        bool pass = true;
+        foreach (var handler in HandleList)
         {
-            if (HandleList.Contains(handleObject) == true)
+            try
             {
-                HandleList.Remove(handleObject);
+                pass &= handler.Injure(componentHealth, amount, attacker, cause);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("CreatureHealthEventManager.Injure:" + e.Message);
             }
         }
-
-        public static bool Heal(ComponentHealth componentHealth, float amount)
-        {
-            bool pass = true;
-            foreach (var handler in HandleList)
-            {
-                try
-                {
-                    pass &= handler.Heal(componentHealth, amount);
-                }
-                catch (Exception e)
-                {
-                    Log.Warning("CreatureHealthEventManager.Heal:" + e.Message);
-                }
-            }
-            return pass;
-        }
-
-        public static bool Injure(ComponentHealth componentHealth, float amount, ComponentCreature attacker, string cause)
-        {
-            bool pass = true;
-            foreach (var handler in HandleList)
-            {
-                try
-                {
-                    pass &= handler.Injure(componentHealth, amount, attacker, cause);
-                }
-                catch (Exception e)
-                {
-                    Log.Warning("CreatureHealthEventManager.Injure:" + e.Message);
-                }
-            }
-            return pass;
-        }
+        return pass;
     }
 }
 #endif

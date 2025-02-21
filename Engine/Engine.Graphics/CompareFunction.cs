@@ -1,14 +1,13 @@
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public enum CompareFunction
 {
-	public enum CompareFunction
-	{
-		Always,
-		Never,
-		Less,
-		LessEqual,
-		Equal,
-		GreaterEqual,
-		Greater,
-		NotEqual
-	}
+    Always,
+    Never,
+    Less,
+    LessEqual,
+    Equal,
+    GreaterEqual,
+    Greater,
+    NotEqual
 }

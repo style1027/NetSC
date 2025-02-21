@@ -1,10 +1,9 @@
-namespace Game
+namespace Game;
+
+public enum GlowPointType
 {
-	public enum GlowPointType
-	{
-		Round,
-		Square,
-		HorizontalRectangle,
-		VerticalRectangle
-	}
+    Round,
+    Square,
+    HorizontalRectangle,
+    VerticalRectangle
 }

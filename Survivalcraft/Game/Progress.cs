@@ -1,9 +1,8 @@
-namespace Game
-{
-	public class Progress
-	{
-		public float Completed;
+namespace Game;
 
-		public float Total;
-	}
+public class Progress
+{
+    public float Completed;
+
+    public float Total;
 }

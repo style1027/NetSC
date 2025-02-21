@@ -1,11 +1,10 @@
-namespace Game
+namespace Game;
+
+public interface IAStarStorage<T>
 {
-	public interface IAStarStorage<T>
-	{
-		void Clear();
+    void Clear();
 
-		object Get(T p);
+    object Get(T p);
 
-		void Set(T p, object data);
-	}
+    void Set(T p, object data);
 }

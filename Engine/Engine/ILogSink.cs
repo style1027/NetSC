@@ -1,7 +1,6 @@
-namespace Engine
+namespace Engine;
+
+public interface ILogSink
 {
-	public interface ILogSink
-	{
-		void Log(LogType type, string message);
-	}
+    void Log(LogType type, string message);
 }

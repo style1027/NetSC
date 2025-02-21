@@ -1,7 +1,6 @@
-namespace Engine.Input
+namespace Engine.Input;
+
+public struct MouseEvent
 {
-	public struct MouseEvent
-	{
-		public Point2 Position;
-	}
+    public Point2 Position;
 }

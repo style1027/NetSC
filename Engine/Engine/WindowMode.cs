@@ -1,10 +1,9 @@
-namespace Engine
+namespace Engine;
+
+public enum WindowMode
 {
-	public enum WindowMode
-	{
-		Resizable,
-		Fixed,
-		Borderless,
-		Fullscreen
-	}
+    Resizable,
+    Fixed,
+    Borderless,
+    Fullscreen
 }

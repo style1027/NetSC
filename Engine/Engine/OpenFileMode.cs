@@ -1,10 +1,9 @@
-namespace Engine
+namespace Engine;
+
+public enum OpenFileMode
 {
-	public enum OpenFileMode
-	{
-		Read,
-		ReadWrite,
-		Create,
-		CreateOrOpen
-	}
+    Read,
+    ReadWrite,
+    Create,
+    CreateOrOpen
 }

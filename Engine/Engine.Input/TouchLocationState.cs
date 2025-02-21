@@ -1,9 +1,8 @@
-namespace Engine.Input
+namespace Engine.Input;
+
+public enum TouchLocationState
 {
-	public enum TouchLocationState
-	{
-		Pressed,
-		Moved,
-		Released
-	}
+    Pressed,
+    Moved,
+    Released
 }

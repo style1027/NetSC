@@ -1,15 +1,14 @@
-namespace Engine.Serialization
-{
-	internal class BooleanSerializer : ISerializer<bool>
-	{
-		public void Serialize(InputArchive archive, ref bool value)
-		{
-			archive.Serialize(null, ref value);
-		}
+namespace Engine.Serialization;
 
-		public void Serialize(OutputArchive archive, bool value)
-		{
-			archive.Serialize(null, value);
-		}
-	}
+internal class BooleanSerializer : ISerializer<bool>
+{
+    public void Serialize(InputArchive archive, ref bool value)
+    {
+        archive.Serialize(null, ref value);
+    }
+
+    public void Serialize(OutputArchive archive, bool value)
+    {
+        archive.Serialize(null, value);
+    }
 }

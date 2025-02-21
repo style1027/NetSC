@@ -1,31 +1,30 @@
 using Engine;
 
-namespace Game
+namespace Game;
+
+public class DrawBlockEnvironmentData
 {
-    public class DrawBlockEnvironmentData
+    public DrawBlockMode DrawBlockMode;
+
+    public SubsystemTerrain SubsystemTerrain;
+
+    public Matrix InWorldMatrix;
+
+    public Matrix? ViewProjectionMatrix;
+
+    public Vector3? BillboardDirection;
+
+    public int Humidity;
+
+    public int Temperature;
+
+    public int Light;
+
+    public DrawBlockEnvironmentData()
     {
-        public DrawBlockMode DrawBlockMode;
-
-        public SubsystemTerrain SubsystemTerrain;
-
-        public Matrix InWorldMatrix;
-
-        public Matrix? ViewProjectionMatrix;
-
-        public Vector3? BillboardDirection;
-
-        public int Humidity;
-
-        public int Temperature;
-
-        public int Light;
-
-        public DrawBlockEnvironmentData()
-        {
-            InWorldMatrix = Matrix.Identity;
-            Humidity = 15;
-            Temperature = 8;
-            Light = 15;
-        }
+        InWorldMatrix = Matrix.Identity;
+        Humidity = 15;
+        Temperature = 8;
+        Light = 15;
     }
 }

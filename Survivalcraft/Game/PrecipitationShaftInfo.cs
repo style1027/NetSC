@@ -1,11 +1,10 @@
-namespace Game
+namespace Game;
+
+public struct PrecipitationShaftInfo
 {
-	public struct PrecipitationShaftInfo
-	{
-		public PrecipitationType Type;
+    public PrecipitationType Type;
 
-		public float Intensity;
+    public float Intensity;
 
-		public int YLimit;
-	}
+    public int YLimit;
 }

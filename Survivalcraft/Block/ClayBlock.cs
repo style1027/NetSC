@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class ClayBlock : PaintedCubeBlock
-	{
-		public const int Index = 72;
+namespace Game;
 
-		public ClayBlock()
-			: base(15)
-		{
-		}
-	}
+public class ClayBlock : PaintedCubeBlock
+{
+    public const int Index = 72;
+
+    public ClayBlock()
+        : base(15)
+    {
+    }
 }

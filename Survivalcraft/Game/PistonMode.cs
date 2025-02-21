@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum PistonMode
 {
-	public enum PistonMode
-	{
-		Pushing,
-		Pulling,
-		StrictPulling
-	}
+    Pushing,
+    Pulling,
+    StrictPulling
 }

@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class DiamondRakeBlock : RakeBlock
-	{
-		public const int Index = 172;
+namespace Game;
 
-		public DiamondRakeBlock()
-			: base(47, 182)
-		{
-		}
-	}
+public class DiamondRakeBlock : RakeBlock
+{
+    public const int Index = 172;
+
+    public DiamondRakeBlock()
+        : base(47, 182)
+    {
+    }
 }

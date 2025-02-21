@@ -1,19 +1,18 @@
 using System;
 using System.Globalization;
 
-namespace Engine.Serialization
-{
-	[HumanReadableConverter(typeof(ushort))]
-	internal class UInt16HumanReadableConverter : IHumanReadableConverter
-	{
-		public string ConvertToString(object value)
-		{
-			return ((ushort)value).ToString(CultureInfo.InvariantCulture);
-		}
+namespace Engine.Serialization;
 
-		public object ConvertFromString(Type type, string data)
-		{
-			return ushort.Parse(data, CultureInfo.InvariantCulture);
-		}
-	}
+[HumanReadableConverter(typeof(ushort))]
+internal class UInt16HumanReadableConverter : IHumanReadableConverter
+{
+    public string ConvertToString(object value)
+    {
+        return ((ushort)value).ToString(CultureInfo.InvariantCulture);
+    }
+
+    public object ConvertFromString(Type type, string data)
+    {
+        return ushort.Parse(data, CultureInfo.InvariantCulture);
+    }
 }

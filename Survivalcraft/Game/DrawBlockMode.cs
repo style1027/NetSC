@@ -1,10 +1,9 @@
-namespace Game
+namespace Game;
+
+public enum DrawBlockMode
 {
-	public enum DrawBlockMode
-	{
-		World,
-		FirstPerson,
-		ThirdPerson,
-		UI
-	}
+    World,
+    FirstPerson,
+    ThirdPerson,
+    UI
 }

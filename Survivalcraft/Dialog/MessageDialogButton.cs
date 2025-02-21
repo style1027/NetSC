@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum MessageDialogButton
 {
-	public enum MessageDialogButton
-	{
-		Button1,
-		Button2
-	}
+    Button1,
+    Button2
 }

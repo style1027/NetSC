@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum ElectricConnectorType
 {
-	public enum ElectricConnectorType
-	{
-		Input,
-		Output,
-		InputOutput
-	}
+    Input,
+    Output,
+    InputOutput
 }

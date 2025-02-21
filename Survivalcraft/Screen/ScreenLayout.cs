@@ -1,16 +1,15 @@
-namespace Game
+namespace Game;
+
+public enum ScreenLayout
 {
-	public enum ScreenLayout
-	{
-		Single,
-		DoubleVertical,
-		DoubleHorizontal,
-		DoubleOpposite,
-		TripleVertical,
-		TripleHorizontal,
-		TripleEven,
-		TripleOpposite,
-		Quadruple,
-		QuadrupleOpposite
-	}
+    Single,
+    DoubleVertical,
+    DoubleHorizontal,
+    DoubleOpposite,
+    TripleVertical,
+    TripleHorizontal,
+    TripleEven,
+    TripleOpposite,
+    Quadruple,
+    QuadrupleOpposite
 }

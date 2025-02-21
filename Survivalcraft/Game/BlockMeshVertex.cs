@@ -1,17 +1,16 @@
 using Engine;
 
-namespace Game
+namespace Game;
+
+public struct BlockMeshVertex
 {
-	public struct BlockMeshVertex
-	{
-		public Vector3 Position;
+    public Vector3 Position;
 
-		public Vector2 TextureCoordinates;
+    public Vector2 TextureCoordinates;
 
-		public Color Color;
+    public Color Color;
 
-		public byte Face;
+    public byte Face;
 
-		public bool IsEmissive;
-	}
+    public bool IsEmissive;
 }

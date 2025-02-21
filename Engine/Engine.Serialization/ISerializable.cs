@@ -1,9 +1,8 @@
-namespace Engine.Serialization
-{
-	public interface ISerializable
-	{
-		void Serialize(InputArchive archive);
+namespace Engine.Serialization;
 
-		void Serialize(OutputArchive archive);
-	}
+public interface ISerializable
+{
+    void Serialize(InputArchive archive);
+
+    void Serialize(OutputArchive archive);
 }

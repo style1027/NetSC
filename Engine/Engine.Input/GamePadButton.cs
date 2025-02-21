@@ -1,20 +1,19 @@
-namespace Engine.Input
+namespace Engine.Input;
+
+public enum GamePadButton
 {
-	public enum GamePadButton
-	{
-		A,
-		B,
-		X,
-		Y,
-		Back,
-		Start,
-		LeftThumb,
-		RightThumb,
-		LeftShoulder,
-		RightShoulder,
-		DPadLeft,
-		DPadUp,
-		DPadRight,
-		DPadDown
-	}
+    A,
+    B,
+    X,
+    Y,
+    Back,
+    Start,
+    LeftThumb,
+    RightThumb,
+    LeftShoulder,
+    RightShoulder,
+    DPadLeft,
+    DPadUp,
+    DPadRight,
+    DPadDown
 }

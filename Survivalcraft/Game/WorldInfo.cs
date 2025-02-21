@@ -1,22 +1,21 @@
 using System;
 using System.Collections.Generic;
 
-namespace Game
+namespace Game;
+
+public class WorldInfo
 {
-	public class WorldInfo
-	{
-		public string DirectoryName = string.Empty;
+    public string DirectoryName = string.Empty;
 
-		public long Size;
+    public long Size;
 
-		public DateTime LastSaveTime;
+    public DateTime LastSaveTime;
 
-		public string SerializationVersion = string.Empty;
+    public string SerializationVersion = string.Empty;
 
-		public WorldSettings WorldSettings = new WorldSettings();
+    public WorldSettings WorldSettings = new WorldSettings();
 
-		public List<PlayerInfo> PlayerInfos = new List<PlayerInfo>();
+    public List<PlayerInfo> PlayerInfos = new List<PlayerInfo>();
 
-		public bool IsNetProject;
-	}
+    public bool IsNetProject;
 }

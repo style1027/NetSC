@@ -1,272 +1,271 @@
 using System;
 using System.Collections.Generic;
 
-namespace Engine
+namespace Engine;
+
+public struct BoundingBox : IEquatable<BoundingBox>
 {
-    public struct BoundingBox : IEquatable<BoundingBox>
+    private Vector3 _max;
+
+    public Vector3 Max
     {
-        private Vector3 _max;
-
-        public Vector3 Max
+        get
         {
-            get
-            {
-                return _max;
-            }
-            set
-            {
-                if (float.IsNaN(value.X) || float.IsNaN(value.Y) || float.IsNaN(value.Z))
-                {
-                    throw new Exception("NaN");
-                }
-                _max = value;
-            }
+            return _max;
         }
-
-        private Vector3 _min;
-
-        public Vector3 Min
+        set
         {
-            get
-            {
-                return _min;
-            }
-            set
-            {
-                if (float.IsNaN(value.X) || float.IsNaN(value.Y) || float.IsNaN(value.Z))
-                {
-                    throw new Exception("NaN");
-                }
-                _min = value;
-            }
-        }
-
-
-        public BoundingBox(float x1, float y1, float z1, float x2, float y2, float z2)
-        {
-            _min = new Vector3(x1, y1, z1);
-            _max = new Vector3(x2, y2, z2);
-            if (float.IsNaN(_min.X) || float.IsNaN(_min.Y) || float.IsNaN(_min.Z) || float.IsNaN(_max.X) || float.IsNaN(_max.Y) || float.IsNaN(_max.Z))
+            if (float.IsNaN(value.X) || float.IsNaN(value.Y) || float.IsNaN(value.Z))
             {
                 throw new Exception("NaN");
             }
+            _max = value;
         }
+    }
 
-        public BoundingBox(Vector3 min, Vector3 max)
+    private Vector3 _min;
+
+    public Vector3 Min
+    {
+        get
         {
-            _min = min;
-            _max = max;
-            if (float.IsNaN(_min.X) || float.IsNaN(_min.Y) || float.IsNaN(_min.Z) || float.IsNaN(_max.X) || float.IsNaN(_max.Y) || float.IsNaN(_max.Z))
+            return _min;
+        }
+        set
+        {
+            if (float.IsNaN(value.X) || float.IsNaN(value.Y) || float.IsNaN(value.Z))
             {
                 throw new Exception("NaN");
             }
+            _min = value;
         }
+    }
 
-        public BoundingBox(IEnumerable<Vector3> points)
+
+    public BoundingBox(float x1, float y1, float z1, float x2, float y2, float z2)
+    {
+        _min = new Vector3(x1, y1, z1);
+        _max = new Vector3(x2, y2, z2);
+        if (float.IsNaN(_min.X) || float.IsNaN(_min.Y) || float.IsNaN(_min.Z) || float.IsNaN(_max.X) || float.IsNaN(_max.Y) || float.IsNaN(_max.Z))
         {
-            if (points == null)
-            {
-                throw new ArgumentNullException("points");
-            }
-            _min = new Vector3(float.MaxValue);
-            _max = new Vector3(float.MinValue);
-            if (float.IsNaN(_min.X) || float.IsNaN(_min.Y) || float.IsNaN(_min.Z) || float.IsNaN(_max.X) || float.IsNaN(_max.Y) || float.IsNaN(_max.Z))
-            {
-                throw new Exception("NaN");
-            }
-            foreach (Vector3 point in points)
-            {
-                Vector3 currentMin = Min;
-                Vector3 currentMax = Max;
-
-                currentMin.X = MathUtils.Min(currentMin.X, point.X);
-                currentMin.Y = MathUtils.Min(currentMin.Y, point.Y);
-                currentMin.Z = MathUtils.Min(currentMin.Z, point.Z);
-
-                currentMax.X = MathUtils.Max(currentMax.X, point.X);
-                currentMax.Y = MathUtils.Max(currentMax.Y, point.Y);
-                currentMax.Z = MathUtils.Max(currentMax.Z, point.Z);
-
-                Min = currentMin;
-                Max = currentMax;
-
-            }
-            if (Min.X == float.MaxValue)
-            {
-                throw new ArgumentException("points");
-            }
+            throw new Exception("NaN");
         }
+    }
 
-        public static implicit operator BoundingBox((float X1, float Y1, float Z1, float X2, float Y2, float Z2) v)
+    public BoundingBox(Vector3 min, Vector3 max)
+    {
+        _min = min;
+        _max = max;
+        if (float.IsNaN(_min.X) || float.IsNaN(_min.Y) || float.IsNaN(_min.Z) || float.IsNaN(_max.X) || float.IsNaN(_max.Y) || float.IsNaN(_max.Z))
         {
-            return new BoundingBox(v.X1, v.Y1, v.Z1, v.X2, v.Y2, v.Z2);
+            throw new Exception("NaN");
         }
+    }
 
-        public override bool Equals(object obj)
+    public BoundingBox(IEnumerable<Vector3> points)
+    {
+        if (points == null)
         {
-            if (!(obj is BoundingBox))
-            {
-                return false;
-            }
-            return Equals((BoundingBox)obj);
+            throw new ArgumentNullException("points");
         }
-
-        public override int GetHashCode()
+        _min = new Vector3(float.MaxValue);
+        _max = new Vector3(float.MinValue);
+        if (float.IsNaN(_min.X) || float.IsNaN(_min.Y) || float.IsNaN(_min.Z) || float.IsNaN(_max.X) || float.IsNaN(_max.Y) || float.IsNaN(_max.Z))
         {
-            return Min.GetHashCode() + Max.GetHashCode();
+            throw new Exception("NaN");
         }
-
-        public override string ToString()
+        foreach (Vector3 point in points)
         {
-            return $"{Min},{Max}";
+            Vector3 currentMin = Min;
+            Vector3 currentMax = Max;
+
+            currentMin.X = MathUtils.Min(currentMin.X, point.X);
+            currentMin.Y = MathUtils.Min(currentMin.Y, point.Y);
+            currentMin.Z = MathUtils.Min(currentMin.Z, point.Z);
+
+            currentMax.X = MathUtils.Max(currentMax.X, point.X);
+            currentMax.Y = MathUtils.Max(currentMax.Y, point.Y);
+            currentMax.Z = MathUtils.Max(currentMax.Z, point.Z);
+
+            Min = currentMin;
+            Max = currentMax;
+
         }
-
-        public bool Equals(BoundingBox other)
+        if (Min.X == float.MaxValue)
         {
-            if (Min == other.Min)
-            {
-                return Max == other.Max;
-            }
+            throw new ArgumentException("points");
+        }
+    }
+
+    public static implicit operator BoundingBox((float X1, float Y1, float Z1, float X2, float Y2, float Z2) v)
+    {
+        return new BoundingBox(v.X1, v.Y1, v.Z1, v.X2, v.Y2, v.Z2);
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (!(obj is BoundingBox))
+        {
             return false;
         }
+        return Equals((BoundingBox)obj);
+    }
 
-        public Vector3 Center()
-        {
-            return new Vector3(0.5f * (Min.X + Max.X), 0.5f * (Min.Y + Max.Y), 0.5f * (Min.Z + Max.Z));
-        }
+    public override int GetHashCode()
+    {
+        return Min.GetHashCode() + Max.GetHashCode();
+    }
 
-        public Vector3 Size()
-        {
-            return Max - Min;
-        }
+    public override string ToString()
+    {
+        return $"{Min},{Max}";
+    }
 
-        public float Volume()
+    public bool Equals(BoundingBox other)
+    {
+        if (Min == other.Min)
         {
-            Vector3 vector = Size();
-            return vector.X * vector.Y * vector.Z;
+            return Max == other.Max;
         }
+        return false;
+    }
 
-        public bool Contains(Vector3 p)
-        {
-            if (p.X >= Min.X && p.X <= Max.X && p.Y >= Min.Y && p.Y <= Max.Y && p.Z >= Min.Z)
-            {
-                return p.Z <= Max.Z;
-            }
-            return false;
-        }
+    public Vector3 Center()
+    {
+        return new Vector3(0.5f * (Min.X + Max.X), 0.5f * (Min.Y + Max.Y), 0.5f * (Min.Z + Max.Z));
+    }
 
-        public bool Intersection(BoundingBox box)
-        {
-            if (box.Max.X >= Min.X && box.Min.X <= Max.X && box.Max.Y >= Min.Y && box.Min.Y <= Max.Y && box.Max.Z >= Min.Z)
-            {
-                return box.Min.Z <= Max.Z;
-            }
-            return false;
-        }
+    public Vector3 Size()
+    {
+        return Max - Min;
+    }
 
-        public bool Intersection(BoundingSphere sphere)
-        {
-            if (sphere.Center.X - Min.X > sphere.Radius && sphere.Center.Y - Min.Y > sphere.Radius && sphere.Center.Z - Min.Z > sphere.Radius && Max.X - sphere.Center.X > sphere.Radius && Max.Y - sphere.Center.Y > sphere.Radius && Max.Z - sphere.Center.Z > sphere.Radius)
-            {
-                return true;
-            }
-            float num = 0f;
-            if (sphere.Center.X - Min.X <= sphere.Radius)
-            {
-                num += (sphere.Center.X - Min.X) * (sphere.Center.X - Min.X);
-            }
-            else if (Max.X - sphere.Center.X <= sphere.Radius)
-            {
-                num += (sphere.Center.X - Max.X) * (sphere.Center.X - Max.X);
-            }
-            if (sphere.Center.Y - Min.Y <= sphere.Radius)
-            {
-                num += (sphere.Center.Y - Min.Y) * (sphere.Center.Y - Min.Y);
-            }
-            else if (Max.Y - sphere.Center.Y <= sphere.Radius)
-            {
-                num += (sphere.Center.Y - Max.Y) * (sphere.Center.Y - Max.Y);
-            }
-            if (sphere.Center.Z - Min.Z <= sphere.Radius)
-            {
-                num += (sphere.Center.Z - Min.Z) * (sphere.Center.Z - Min.Z);
-            }
-            else if (Max.Z - sphere.Center.Z <= sphere.Radius)
-            {
-                num += (sphere.Center.Z - Max.Z) * (sphere.Center.Z - Max.Z);
-            }
-            if (num <= sphere.Radius * sphere.Radius)
-            {
-                return true;
-            }
-            return false;
-        }
+    public float Volume()
+    {
+        Vector3 vector = Size();
+        return vector.X * vector.Y * vector.Z;
+    }
 
-        public static BoundingBox Intersection(BoundingBox b1, BoundingBox b2)
+    public bool Contains(Vector3 p)
+    {
+        if (p.X >= Min.X && p.X <= Max.X && p.Y >= Min.Y && p.Y <= Max.Y && p.Z >= Min.Z)
         {
-            Vector3 min = Vector3.Max(b1.Min, b2.Min);
-            Vector3 max = Vector3.Min(b1.Max, b2.Max);
-            if (!(max.X > min.X) || !(max.Y > min.Y) || !(max.Z > min.Z))
-            {
-                return default(BoundingBox);
-            }
-            return new BoundingBox(min, max);
+            return p.Z <= Max.Z;
         }
+        return false;
+    }
 
-        public static BoundingBox Union(BoundingBox b1, BoundingBox b2)
+    public bool Intersection(BoundingBox box)
+    {
+        if (box.Max.X >= Min.X && box.Min.X <= Max.X && box.Max.Y >= Min.Y && box.Min.Y <= Max.Y && box.Max.Z >= Min.Z)
         {
-            Vector3 min = Vector3.Min(b1.Min, b2.Min);
-            Vector3 max = Vector3.Max(b1.Max, b2.Max);
-            return new BoundingBox(min, max);
+            return box.Min.Z <= Max.Z;
         }
+        return false;
+    }
 
-        public static BoundingBox Union(BoundingBox b, Vector3 p)
+    public bool Intersection(BoundingSphere sphere)
+    {
+        if (sphere.Center.X - Min.X > sphere.Radius && sphere.Center.Y - Min.Y > sphere.Radius && sphere.Center.Z - Min.Z > sphere.Radius && Max.X - sphere.Center.X > sphere.Radius && Max.Y - sphere.Center.Y > sphere.Radius && Max.Z - sphere.Center.Z > sphere.Radius)
         {
-            Vector3 min = Vector3.Min(b.Min, p);
-            Vector3 max = Vector3.Max(b.Max, p);
-            return new BoundingBox(min, max);
+            return true;
         }
+        float num = 0f;
+        if (sphere.Center.X - Min.X <= sphere.Radius)
+        {
+            num += (sphere.Center.X - Min.X) * (sphere.Center.X - Min.X);
+        }
+        else if (Max.X - sphere.Center.X <= sphere.Radius)
+        {
+            num += (sphere.Center.X - Max.X) * (sphere.Center.X - Max.X);
+        }
+        if (sphere.Center.Y - Min.Y <= sphere.Radius)
+        {
+            num += (sphere.Center.Y - Min.Y) * (sphere.Center.Y - Min.Y);
+        }
+        else if (Max.Y - sphere.Center.Y <= sphere.Radius)
+        {
+            num += (sphere.Center.Y - Max.Y) * (sphere.Center.Y - Max.Y);
+        }
+        if (sphere.Center.Z - Min.Z <= sphere.Radius)
+        {
+            num += (sphere.Center.Z - Min.Z) * (sphere.Center.Z - Min.Z);
+        }
+        else if (Max.Z - sphere.Center.Z <= sphere.Radius)
+        {
+            num += (sphere.Center.Z - Max.Z) * (sphere.Center.Z - Max.Z);
+        }
+        if (num <= sphere.Radius * sphere.Radius)
+        {
+            return true;
+        }
+        return false;
+    }
 
-        public static float Distance(BoundingBox b, Vector3 p)
+    public static BoundingBox Intersection(BoundingBox b1, BoundingBox b2)
+    {
+        Vector3 min = Vector3.Max(b1.Min, b2.Min);
+        Vector3 max = Vector3.Min(b1.Max, b2.Max);
+        if (!(max.X > min.X) || !(max.Y > min.Y) || !(max.Z > min.Z))
         {
-            float num = MathUtils.Max(b.Min.X - p.X, 0f, p.X - b.Max.X);
-            float num2 = MathUtils.Max(b.Min.Y - p.Y, 0f, p.Y - b.Max.Y);
-            float num3 = MathUtils.Max(b.Min.Z - p.Z, 0f, p.Z - b.Max.Z);
-            return MathUtils.Sqrt(num * num + num2 * num2 + num3 * num3);
+            return default(BoundingBox);
         }
+        return new BoundingBox(min, max);
+    }
 
-        public static BoundingBox Transform(BoundingBox b, Matrix m)
-        {
-            Transform(ref b, ref m, out BoundingBox result);
-            return result;
-        }
+    public static BoundingBox Union(BoundingBox b1, BoundingBox b2)
+    {
+        Vector3 min = Vector3.Min(b1.Min, b2.Min);
+        Vector3 max = Vector3.Max(b1.Max, b2.Max);
+        return new BoundingBox(min, max);
+    }
 
-        public static void Transform(ref BoundingBox b, ref Matrix m, out BoundingBox result)
-        {
-            Vector3[] sourceArray = new Vector3[8]
-            {
-                new Vector3(b.Min.X, b.Min.Y, b.Min.Z),
-                new Vector3(b.Max.X, b.Min.Y, b.Min.Z),
-                new Vector3(b.Min.X, b.Max.Y, b.Min.Z),
-                new Vector3(b.Max.X, b.Max.Y, b.Min.Z),
-                new Vector3(b.Min.X, b.Min.Y, b.Max.Z),
-                new Vector3(b.Max.X, b.Min.Y, b.Max.Z),
-                new Vector3(b.Min.X, b.Max.Y, b.Max.Z),
-                new Vector3(b.Max.X, b.Max.Y, b.Max.Z)
-            };
-            Vector3[] array = new Vector3[8];
-            Vector3.Transform(sourceArray, 0, ref m, array, 0, 8);
-            result = new BoundingBox(array);
-        }
+    public static BoundingBox Union(BoundingBox b, Vector3 p)
+    {
+        Vector3 min = Vector3.Min(b.Min, p);
+        Vector3 max = Vector3.Max(b.Max, p);
+        return new BoundingBox(min, max);
+    }
 
-        public static bool operator ==(BoundingBox a, BoundingBox b)
-        {
-            return a.Equals(b);
-        }
+    public static float Distance(BoundingBox b, Vector3 p)
+    {
+        float num = MathUtils.Max(b.Min.X - p.X, 0f, p.X - b.Max.X);
+        float num2 = MathUtils.Max(b.Min.Y - p.Y, 0f, p.Y - b.Max.Y);
+        float num3 = MathUtils.Max(b.Min.Z - p.Z, 0f, p.Z - b.Max.Z);
+        return MathUtils.Sqrt(num * num + num2 * num2 + num3 * num3);
+    }
 
-        public static bool operator !=(BoundingBox a, BoundingBox b)
+    public static BoundingBox Transform(BoundingBox b, Matrix m)
+    {
+        Transform(ref b, ref m, out BoundingBox result);
+        return result;
+    }
+
+    public static void Transform(ref BoundingBox b, ref Matrix m, out BoundingBox result)
+    {
+        Vector3[] sourceArray = new Vector3[8]
         {
-            return !a.Equals(b);
-        }
+            new Vector3(b.Min.X, b.Min.Y, b.Min.Z),
+            new Vector3(b.Max.X, b.Min.Y, b.Min.Z),
+            new Vector3(b.Min.X, b.Max.Y, b.Min.Z),
+            new Vector3(b.Max.X, b.Max.Y, b.Min.Z),
+            new Vector3(b.Min.X, b.Min.Y, b.Max.Z),
+            new Vector3(b.Max.X, b.Min.Y, b.Max.Z),
+            new Vector3(b.Min.X, b.Max.Y, b.Max.Z),
+            new Vector3(b.Max.X, b.Max.Y, b.Max.Z)
+        };
+        Vector3[] array = new Vector3[8];
+        Vector3.Transform(sourceArray, 0, ref m, array, 0, 8);
+        result = new BoundingBox(array);
+    }
+
+    public static bool operator ==(BoundingBox a, BoundingBox b)
+    {
+        return a.Equals(b);
+    }
+
+    public static bool operator !=(BoundingBox a, BoundingBox b)
+    {
+        return !a.Equals(b);
     }
 }

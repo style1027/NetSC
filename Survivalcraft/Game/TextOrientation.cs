@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum TextOrientation
 {
-	public enum TextOrientation
-	{
-		Horizontal,
-		VerticalLeft
-	}
+    Horizontal,
+    VerticalLeft
 }

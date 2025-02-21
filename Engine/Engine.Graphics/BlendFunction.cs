@@ -1,9 +1,8 @@
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public enum BlendFunction
 {
-	public enum BlendFunction
-	{
-		Add,
-		Subtract,
-		ReverseSubtract
-	}
+    Add,
+    Subtract,
+    ReverseSubtract
 }

@@ -1,8 +1,7 @@
-namespace Engine.Media
+namespace Engine.Media;
+
+public enum SoundFileFormat
 {
-	public enum SoundFileFormat
-	{
-		Wav,
-		Ogg
-	}
+    Wav,
+    Ogg
 }

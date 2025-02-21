@@ -1,15 +1,14 @@
 using Engine;
 
-namespace Game
+namespace Game;
+
+public interface IAStarWorld<T>
 {
-	public interface IAStarWorld<T>
-	{
-		float Cost(T p1, T p2);
+    float Cost(T p1, T p2);
 
-		void Neighbors(T p, DynamicArray<T> neighbors);
+    void Neighbors(T p, DynamicArray<T> neighbors);
 
-		float Heuristic(T p1, T p2);
+    float Heuristic(T p1, T p2);
 
-		bool IsGoal(T p);
-	}
+    bool IsGoal(T p);
 }

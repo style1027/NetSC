@@ -1,11 +1,10 @@
-namespace Game
+namespace Game;
+
+public enum TimeOfDayMode
 {
-	public enum TimeOfDayMode
-	{
-		Changing,
-		Day,
-		Night,
-		Sunrise,
-		Sunset
-	}
+    Changing,
+    Day,
+    Night,
+    Sunrise,
+    Sunset
 }

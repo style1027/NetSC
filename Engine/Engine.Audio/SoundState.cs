@@ -1,10 +1,9 @@
-namespace Engine.Audio
+namespace Engine.Audio;
+
+public enum SoundState
 {
-	public enum SoundState
-	{
-		Stopped,
-		Playing,
-		Paused,
-		Disposed
-	}
+    Stopped,
+    Playing,
+    Paused,
+    Disposed
 }

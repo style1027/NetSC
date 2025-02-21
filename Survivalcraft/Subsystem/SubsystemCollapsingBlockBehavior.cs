@@ -5,164 +5,163 @@ using TemplatesDatabase;
 
 using Game.NetWork;
 
-namespace Game
+namespace Game;
+
+public class SubsystemCollapsingBlockBehavior : SubsystemBlockBehavior
 {
-	public class SubsystemCollapsingBlockBehavior : SubsystemBlockBehavior
-	{
-		public const string IdString = "CollapsingBlock";
+    public const string IdString = "CollapsingBlock";
 
-		public SubsystemGameInfo m_subsystemGameInfo;
+    public SubsystemGameInfo m_subsystemGameInfo;
 
-		public SubsystemSoundMaterials m_subsystemSoundMaterials;
+    public SubsystemSoundMaterials m_subsystemSoundMaterials;
 
-		public SubsystemMovingBlocks m_subsystemMovingBlocks;
+    public SubsystemMovingBlocks m_subsystemMovingBlocks;
 
-		public static int[] m_handledBlocks = new int[2]
-		{
-			7,
-			6
-		};
+    public static int[] m_handledBlocks = new int[2]
+    {
+        7,
+        6
+    };
 
-		public override int[] HandledBlocks => m_handledBlocks;
+    public override int[] HandledBlocks => m_handledBlocks;
 
-		public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
-		{
-			if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
-			{
-				TryCollapseColumn(new Point3(x, y, z));
-			}
-		}
-
-		public override void Load(ValuesDictionary valuesDictionary)
-		{
-			base.Load(valuesDictionary);
-			m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
-			m_subsystemSoundMaterials = Project.FindSubsystem<SubsystemSoundMaterials>(throwOnError: true);
-			m_subsystemMovingBlocks = Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true);
-			m_subsystemMovingBlocks.Stopped += MovingBlocksStopped;
-			m_subsystemMovingBlocks.CollidedWithTerrain += MovingBlocksCollidedWithTerrain;
-		}
-
-		public void MovingBlocksCollidedWithTerrain(IMovingBlockSet movingBlockSet, Point3 p)
-		{
-			if (movingBlockSet.Id == IdString)
-			{
-				int cellValue = SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z);
-				if (IsCollapseSupportBlock(cellValue))
-				{
-					movingBlockSet.Stop();
-				}
-				else if (IsCollapseDestructibleBlock(cellValue))
-				{
-					SubsystemTerrain.DestroyCell(0, p.X, p.Y, p.Z, 0, noDrop: false, noParticleSystem: false);
-				}
-			}
-		}
-
-        public void MovingBlocksStopped(IMovingBlockSet movingBlockSet)
+    public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
+    {
+        if (m_subsystemGameInfo.WorldSettings.EnvironmentBehaviorMode == EnvironmentBehaviorMode.Living)
         {
-            if (movingBlockSet.Id == IdString)
+            TryCollapseColumn(new Point3(x, y, z));
+        }
+    }
+
+    public override void Load(ValuesDictionary valuesDictionary)
+    {
+        base.Load(valuesDictionary);
+        m_subsystemGameInfo = Project.FindSubsystem<SubsystemGameInfo>(throwOnError: true);
+        m_subsystemSoundMaterials = Project.FindSubsystem<SubsystemSoundMaterials>(throwOnError: true);
+        m_subsystemMovingBlocks = Project.FindSubsystem<SubsystemMovingBlocks>(throwOnError: true);
+        m_subsystemMovingBlocks.Stopped += MovingBlocksStopped;
+        m_subsystemMovingBlocks.CollidedWithTerrain += MovingBlocksCollidedWithTerrain;
+    }
+
+    public void MovingBlocksCollidedWithTerrain(IMovingBlockSet movingBlockSet, Point3 p)
+    {
+        if (movingBlockSet.Id == IdString)
+        {
+            int cellValue = SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z);
+            if (IsCollapseSupportBlock(cellValue))
             {
-                Point3 p = Terrain.ToCell(MathUtils.Round(movingBlockSet.Position.X), MathUtils.Round(movingBlockSet.Position.Y), MathUtils.Round(movingBlockSet.Position.Z));
-                foreach (MovingBlock block in movingBlockSet.Blocks)
-                {
-                    Point3 point = p + block.Offset;
-                    SubsystemTerrain.DestroyCell(0, point.X, point.Y, point.Z, block.Value, noDrop: false, noParticleSystem: false);
-                }
-                m_subsystemMovingBlocks.RemoveMovingBlockSet(movingBlockSet);
-                if (movingBlockSet.Blocks.Count > 0)
-                {
-                    m_subsystemSoundMaterials.PlayImpactSound(movingBlockSet.Blocks[0].Value, movingBlockSet.Position, 1f);
-                }
+                movingBlockSet.Stop();
+            }
+            else if (IsCollapseDestructibleBlock(cellValue))
+            {
+                SubsystemTerrain.DestroyCell(0, p.X, p.Y, p.Z, 0, noDrop: false, noParticleSystem: false);
             }
         }
+    }
 
-        public void TryCollapseColumn(Point3 p)
-		{
-			if (CommonLib.WorkType == WorkType.Client) return;
-			if (p.Y <= 0)
-			{
-				return;
-			}
-			int cellValue = SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y - 1, p.Z);
-			if (IsCollapseSupportBlock(cellValue))
-			{
-				return;
-			}
-			var list = new List<MovingBlock>();
-			for (int i = p.Y; i < 512; i++)
-			{
-				int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(p.X, i, p.Z);
-				if (!IsCollapsibleBlock(cellValue2))
-				{
-					break;
-				}
-				list.Add(new MovingBlock
-				{
-					Value = cellValue2,
-					Offset = new Point3(0, i - p.Y, 0)
-				});
-			}
-			if (list.Count != 0 && m_subsystemMovingBlocks.AddMovingBlockSet(new Vector3(p), new Vector3(p.X, -list.Count - 1, p.Z), 0f, 10f, 0.7f, new Vector2(0f), list, IdString, null, testCollision: true) != null)
-			{
-				foreach (MovingBlock item in list)
-				{
-					Point3 point = p + item.Offset;
-					SubsystemTerrain.ChangeCell(point.X, point.Y, point.Z, 0);
-				}
-			}
-		}
+    public void MovingBlocksStopped(IMovingBlockSet movingBlockSet)
+    {
+        if (movingBlockSet.Id == IdString)
+        {
+            Point3 p = Terrain.ToCell(MathUtils.Round(movingBlockSet.Position.X), MathUtils.Round(movingBlockSet.Position.Y), MathUtils.Round(movingBlockSet.Position.Z));
+            foreach (MovingBlock block in movingBlockSet.Blocks)
+            {
+                Point3 point = p + block.Offset;
+                SubsystemTerrain.DestroyCell(0, point.X, point.Y, point.Z, block.Value, noDrop: false, noParticleSystem: false);
+            }
+            m_subsystemMovingBlocks.RemoveMovingBlockSet(movingBlockSet);
+            if (movingBlockSet.Blocks.Count > 0)
+            {
+                m_subsystemSoundMaterials.PlayImpactSound(movingBlockSet.Blocks[0].Value, movingBlockSet.Position, 1f);
+            }
+        }
+    }
 
-		public static bool IsCollapsibleBlock(int value)
-		{
-			return m_handledBlocks.Contains(Terrain.ExtractContents(value));
-		}
+    public void TryCollapseColumn(Point3 p)
+    {
+        if (CommonLib.WorkType == WorkType.Client) return;
+        if (p.Y <= 0)
+        {
+            return;
+        }
+        int cellValue = SubsystemTerrain.Terrain.GetCellValue(p.X, p.Y - 1, p.Z);
+        if (IsCollapseSupportBlock(cellValue))
+        {
+            return;
+        }
+        var list = new List<MovingBlock>();
+        for (int i = p.Y; i < 512; i++)
+        {
+            int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(p.X, i, p.Z);
+            if (!IsCollapsibleBlock(cellValue2))
+            {
+                break;
+            }
+            list.Add(new MovingBlock
+            {
+                Value = cellValue2,
+                Offset = new Point3(0, i - p.Y, 0)
+            });
+        }
+        if (list.Count != 0 && m_subsystemMovingBlocks.AddMovingBlockSet(new Vector3(p), new Vector3(p.X, -list.Count - 1, p.Z), 0f, 10f, 0.7f, new Vector2(0f), list, IdString, null, testCollision: true) != null)
+        {
+            foreach (MovingBlock item in list)
+            {
+                Point3 point = p + item.Offset;
+                SubsystemTerrain.ChangeCell(point.X, point.Y, point.Z, 0);
+            }
+        }
+    }
 
-		public bool IsCollapseSupportBlock(int value)
-		{
-			int num = Terrain.ExtractContents(value);
-			if (num != 0)
-			{
-				int data = Terrain.ExtractData(value);
-				Block block = BlocksManager.Blocks[num];
-				if (block is TrapdoorBlock)
-				{
-					if (TrapdoorBlock.GetUpsideDown(data))
-					{
-						return !TrapdoorBlock.GetOpen(data);
-					}
-					return false;
-				}
-				if (block.BlockIndex == PistonHeadBlock.Index)
-				{
-					return true;
-				}
-				if (block.IsFaceTransparent(SubsystemTerrain, 4, value))
-				{
-					return block is SoilBlock;
-				}
-				return true;
-			}
-			return false;
-		}
+    public static bool IsCollapsibleBlock(int value)
+    {
+        return m_handledBlocks.Contains(Terrain.ExtractContents(value));
+    }
 
-		public static bool IsCollapseDestructibleBlock(int value)
-		{
-			int num = Terrain.ExtractContents(value);
-			Block block = BlocksManager.Blocks[num];
-			if (block is TrapdoorBlock)
-			{
-				int data = Terrain.ExtractData(value);
-				if (TrapdoorBlock.GetUpsideDown(data) && TrapdoorBlock.GetOpen(data))
-				{
-					return false;
-				}
-			}
-			else if (block is FluidBlock)
-			{
-				return false;
-			}
-			return true;
-		}
-	}
+    public bool IsCollapseSupportBlock(int value)
+    {
+        int num = Terrain.ExtractContents(value);
+        if (num != 0)
+        {
+            int data = Terrain.ExtractData(value);
+            Block block = BlocksManager.Blocks[num];
+            if (block is TrapdoorBlock)
+            {
+                if (TrapdoorBlock.GetUpsideDown(data))
+                {
+                    return !TrapdoorBlock.GetOpen(data);
+                }
+                return false;
+            }
+            if (block.BlockIndex == PistonHeadBlock.Index)
+            {
+                return true;
+            }
+            if (block.IsFaceTransparent(SubsystemTerrain, 4, value))
+            {
+                return block is SoilBlock;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public static bool IsCollapseDestructibleBlock(int value)
+    {
+        int num = Terrain.ExtractContents(value);
+        Block block = BlocksManager.Blocks[num];
+        if (block is TrapdoorBlock)
+        {
+            int data = Terrain.ExtractData(value);
+            if (TrapdoorBlock.GetUpsideDown(data) && TrapdoorBlock.GetOpen(data))
+            {
+                return false;
+            }
+        }
+        else if (block is FluidBlock)
+        {
+            return false;
+        }
+        return true;
+    }
 }

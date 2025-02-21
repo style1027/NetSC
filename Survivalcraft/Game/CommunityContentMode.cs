@@ -1,10 +1,9 @@
-namespace Game
+namespace Game;
+
+public enum CommunityContentMode
 {
-	public enum CommunityContentMode
-	{
-		Disabled,
-		Strict,
-		Normal,
-		ShowAll
-	}
+    Disabled,
+    Strict,
+    Normal,
+    ShowAll
 }

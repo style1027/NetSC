@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum TouchInputType
 {
-	public enum TouchInputType
-	{
-		Tap,
-		Hold,
-		Move
-	}
+    Tap,
+    Hold,
+    Move
 }

@@ -1,148 +1,147 @@
 using System;
 
-namespace Engine
+namespace Engine;
+
+public struct Ray2 : IEquatable<Ray2>
 {
-    public struct Ray2 : IEquatable<Ray2>
+    public Vector2 Position;
+
+    public Vector2 Direction;
+
+    public Ray2(Vector2 position, Vector2 direction)
     {
-        public Vector2 Position;
+        Position = position;
+        Direction = direction;
+    }
 
-        public Vector2 Direction;
-
-        public Ray2(Vector2 position, Vector2 direction)
+    public override bool Equals(object obj)
+    {
+        if (!(obj is Ray2))
         {
-            Position = position;
-            Direction = direction;
+            return false;
         }
+        return Equals((Ray2)obj);
+    }
 
-        public override bool Equals(object obj)
+    public float? Intersection(BoundingRectangle rectangle)
+    {
+        float num = 0f;
+        if (Direction.X == 0f)
         {
-            if (!(obj is Ray2))
-            {
-                return false;
-            }
-            return Equals((Ray2)obj);
-        }
-
-        public float? Intersection(BoundingRectangle rectangle)
-        {
-            float num = 0f;
-            if (Direction.X == 0f)
-            {
-                if (Position.X < rectangle.Min.X || Position.X > rectangle.Max.X)
-                {
-                    return null;
-                }
-            }
-            else
-            {
-                float num2 = 1f / Direction.X;
-                float num3 = (rectangle.Min.X - Position.X) * num2;
-                float num4 = (rectangle.Max.X - Position.X) * num2;
-                if (num3 > num4)
-                {
-                    float num5 = num3;
-                    num3 = num4;
-                    num4 = num5;
-                }
-                num = MathUtils.Max(num3, num);
-                if (num > num4)
-                {
-                    return null;
-                }
-            }
-            if (Direction.Y == 0f)
-            {
-                if (Position.Y < rectangle.Min.Y || Position.Y > rectangle.Max.Y)
-                {
-                    return null;
-                }
-            }
-            else
-            {
-                float num6 = 1f / Direction.Y;
-                float num7 = (rectangle.Min.Y - Position.Y) * num6;
-                float num8 = (rectangle.Max.Y - Position.Y) * num6;
-                if (num7 > num8)
-                {
-                    float num9 = num7;
-                    num7 = num8;
-                    num8 = num9;
-                }
-                num = MathUtils.Max(num7, num);
-                if (num > num8)
-                {
-                    return null;
-                }
-            }
-            return num;
-        }
-
-        public float? Intersection(BoundingCircle circle)
-        {
-            Vector2 v = circle.Center - Position;
-            float num = v.LengthSquared();
-            float num2 = circle.Radius * circle.Radius;
-            if (num < num2)
-            {
-                return 0f;
-            }
-            float num3 = Vector2.Dot(Direction, v);
-            if (num3 < 0f)
+            if (Position.X < rectangle.Min.X || Position.X > rectangle.Max.X)
             {
                 return null;
             }
-            float num4 = num2 + num3 * num3 - num;
-            if (!(num4 < 0f))
+        }
+        else
+        {
+            float num2 = 1f / Direction.X;
+            float num3 = (rectangle.Min.X - Position.X) * num2;
+            float num4 = (rectangle.Max.X - Position.X) * num2;
+            if (num3 > num4)
             {
-                return num3 - MathUtils.Sqrt(num4);
+                float num5 = num3;
+                num3 = num4;
+                num4 = num5;
             }
+            num = MathUtils.Max(num3, num);
+            if (num > num4)
+            {
+                return null;
+            }
+        }
+        if (Direction.Y == 0f)
+        {
+            if (Position.Y < rectangle.Min.Y || Position.Y > rectangle.Max.Y)
+            {
+                return null;
+            }
+        }
+        else
+        {
+            float num6 = 1f / Direction.Y;
+            float num7 = (rectangle.Min.Y - Position.Y) * num6;
+            float num8 = (rectangle.Max.Y - Position.Y) * num6;
+            if (num7 > num8)
+            {
+                float num9 = num7;
+                num7 = num8;
+                num8 = num9;
+            }
+            num = MathUtils.Max(num7, num);
+            if (num > num8)
+            {
+                return null;
+            }
+        }
+        return num;
+    }
+
+    public float? Intersection(BoundingCircle circle)
+    {
+        Vector2 v = circle.Center - Position;
+        float num = v.LengthSquared();
+        float num2 = circle.Radius * circle.Radius;
+        if (num < num2)
+        {
+            return 0f;
+        }
+        float num3 = Vector2.Dot(Direction, v);
+        if (num3 < 0f)
+        {
             return null;
         }
-
-        public Vector2 Sample(float distance)
+        float num4 = num2 + num3 * num3 - num;
+        if (!(num4 < 0f))
         {
-            return Position + Direction * distance;
+            return num3 - MathUtils.Sqrt(num4);
         }
+        return null;
+    }
 
-        public static Ray2 Transform(Ray2 r, Matrix m)
-        {
-            Transform(ref r, ref m, out var result);
-            return result;
-        }
+    public Vector2 Sample(float distance)
+    {
+        return Position + Direction * distance;
+    }
 
-        public static void Transform(ref Ray2 r, ref Matrix m, out Ray2 result)
-        {
-            Vector2.Transform(ref r.Position, ref m, out result.Position);
-            Vector2.TransformNormal(ref r.Direction, ref m, out result.Direction);
-        }
+    public static Ray2 Transform(Ray2 r, Matrix m)
+    {
+        Transform(ref r, ref m, out var result);
+        return result;
+    }
 
-        public override int GetHashCode()
-        {
-            return Position.GetHashCode() + Direction.GetHashCode();
-        }
+    public static void Transform(ref Ray2 r, ref Matrix m, out Ray2 result)
+    {
+        Vector2.Transform(ref r.Position, ref m, out result.Position);
+        Vector2.TransformNormal(ref r.Direction, ref m, out result.Direction);
+    }
 
-        public override string ToString()
-        {
-            return $"{Position.ToString()},{Direction.ToString()}";
-        }
+    public override int GetHashCode()
+    {
+        return Position.GetHashCode() + Direction.GetHashCode();
+    }
 
-        public bool Equals(Ray2 other)
-        {
-            if (Position == other.Position)
-            {
-                return Direction == other.Direction;
-            }
-            return false;
-        }
+    public override string ToString()
+    {
+        return $"{Position.ToString()},{Direction.ToString()}";
+    }
 
-        public static bool operator ==(Ray2 a, Ray2 b)
+    public bool Equals(Ray2 other)
+    {
+        if (Position == other.Position)
         {
-            return a.Equals(b);
+            return Direction == other.Direction;
         }
+        return false;
+    }
 
-        public static bool operator !=(Ray2 a, Ray2 b)
-        {
-            return !a.Equals(b);
-        }
+    public static bool operator ==(Ray2 a, Ray2 b)
+    {
+        return a.Equals(b);
+    }
+
+    public static bool operator !=(Ray2 a, Ray2 b)
+    {
+        return !a.Equals(b);
     }
 }

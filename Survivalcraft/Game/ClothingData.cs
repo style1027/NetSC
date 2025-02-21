@@ -1,41 +1,40 @@
 using Engine.Graphics;
 
-namespace Game
+namespace Game;
+
+public class ClothingData
 {
-	public class ClothingData
-	{
-		public int Index;
+    public int Index;
 
-		public int DisplayIndex;
+    public int DisplayIndex;
 
-		public ClothingSlot Slot;
+    public ClothingSlot Slot;
 
-		public float ArmorProtection;
+    public float ArmorProtection;
 
-		public float Sturdiness;
+    public float Sturdiness;
 
-		public float Insulation;
+    public float Insulation;
 
-		public float MovementSpeedFactor;
+    public float MovementSpeedFactor;
 
-		public float SteedMovementSpeedFactor;
+    public float SteedMovementSpeedFactor;
 
-		public float DensityModifier;
+    public float DensityModifier;
 
-		public Texture2D Texture;
+    public Texture2D Texture;
 
-		public string DisplayName;
+    public string DisplayName;
 
-		public string Description;
+    public string Description;
 
-		public string ImpactSoundsFolder;
+    public string ImpactSoundsFolder;
 
-		public bool IsOuter;
+    public bool IsOuter;
 
-		public bool CanBeDyed;
+    public bool CanBeDyed;
 
-		public int Layer;
+    public int Layer;
 
-		public int PlayerLevelRequired;
-	}
+    public int PlayerLevelRequired;
 }

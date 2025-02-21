@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class WireThroughBricksBlock : WireThroughBlock
-	{
-		public const int Index = 223;
+namespace Game;
 
-		public WireThroughBricksBlock()
-			: base(152, 70)
-		{
-		}
-	}
+public class WireThroughBricksBlock : WireThroughBlock
+{
+    public const int Index = 223;
+
+    public WireThroughBricksBlock()
+        : base(152, 70)
+    {
+    }
 }

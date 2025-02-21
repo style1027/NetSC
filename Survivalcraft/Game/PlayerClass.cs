@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum PlayerClass
 {
-	public enum PlayerClass
-	{
-		Male,
-		Female
-	}
+    Male,
+    Female
 }

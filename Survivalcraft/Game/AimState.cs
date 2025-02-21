@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum AimState
 {
-	public enum AimState
-	{
-		InProgress,
-		Cancelled,
-		Completed
-	}
+    InProgress,
+    Cancelled,
+    Completed
 }

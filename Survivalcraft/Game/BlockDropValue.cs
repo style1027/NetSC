@@ -1,9 +1,8 @@
-namespace Game
-{
-	public struct BlockDropValue
-	{
-		public int Value;
+namespace Game;
 
-		public int Count;
-	}
+public struct BlockDropValue
+{
+    public int Value;
+
+    public int Count;
 }

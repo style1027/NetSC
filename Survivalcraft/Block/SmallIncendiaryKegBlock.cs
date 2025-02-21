@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class SmallIncendiaryKegBlock : GunpowderKegBlock
-	{
-		public const int Index = 234;
+namespace Game;
 
-		public SmallIncendiaryKegBlock()
-			: base("Models/SmallGunpowderKeg", isIncendiary: true)
-		{
-		}
-	}
+public class SmallIncendiaryKegBlock : GunpowderKegBlock
+{
+    public const int Index = 234;
+
+    public SmallIncendiaryKegBlock()
+        : base("Models/SmallGunpowderKeg", isIncendiary: true)
+    {
+    }
 }

@@ -2,468 +2,467 @@ using Engine;
 using System.Collections.Generic;
 using TemplatesDatabase;
 
-namespace Game
+namespace Game;
+
+public class SubsystemFireBlockBehavior : SubsystemBlockBehavior, IUpdateable
 {
-	public class SubsystemFireBlockBehavior : SubsystemBlockBehavior, IUpdateable
-	{
-		private class FireData
-		{
-			public Point3 Point;
+    private class FireData
+    {
+        public Point3 Point;
 
-			public float Time0;
+        public float Time0;
 
-			public float Time1;
+        public float Time1;
 
-			public float Time2;
+        public float Time2;
 
-			public float Time3;
+        public float Time3;
 
-			public float Time5;
+        public float Time5;
 
-			public float FireExpandability;
-		}
+        public float FireExpandability;
+    }
 
-		private SubsystemTime m_subsystemTime;
+    private SubsystemTime m_subsystemTime;
 
-		private SubsystemGameWidgets m_subsystemViews;
+    private SubsystemGameWidgets m_subsystemViews;
 
-		private SubsystemParticles m_subsystemParticles;
+    private SubsystemParticles m_subsystemParticles;
 
-		private SubsystemAudio m_subsystemAudio;
+    private SubsystemAudio m_subsystemAudio;
 
-		private SubsystemAmbientSounds m_subsystemAmbientSounds;
+    private SubsystemAmbientSounds m_subsystemAmbientSounds;
 
-		private Dictionary<Point3, float> m_expansionProbabilities = new Dictionary<Point3, float>();
+    private Dictionary<Point3, float> m_expansionProbabilities = new Dictionary<Point3, float>();
 
-		private Dictionary<Point3, FireData> m_fireData = new Dictionary<Point3, FireData>();
+    private Dictionary<Point3, FireData> m_fireData = new Dictionary<Point3, FireData>();
 
-		private DynamicArray<Point3> m_firePointsCopy = new DynamicArray<Point3>();
+    private DynamicArray<Point3> m_firePointsCopy = new DynamicArray<Point3>();
 
-		private Dictionary<Point3, float> m_toBurnAway = new Dictionary<Point3, float>();
+    private Dictionary<Point3, float> m_toBurnAway = new Dictionary<Point3, float>();
 
-		private Dictionary<Point3, float> m_toExpand = new Dictionary<Point3, float>();
+    private Dictionary<Point3, float> m_toExpand = new Dictionary<Point3, float>();
 
-		private int m_copyIndex;
+    private int m_copyIndex;
 
-		private float m_remainderToScan;
+    private float m_remainderToScan;
 
-		private double m_lastScanTime;
+    private double m_lastScanTime;
 
-		private float m_lastScanDuration;
+    private float m_lastScanDuration;
 
-		private Random m_random = new Random();
+    private Random m_random = new Random();
 
-		private float m_fireSoundVolume;
+    private float m_fireSoundVolume;
 
-		private float m_fireSoundIntensity;
+    private float m_fireSoundIntensity;
 
-		public UpdateOrder UpdateOrder => UpdateOrder.Default;
+    public UpdateOrder UpdateOrder => UpdateOrder.Default;
 
-		public override int[] HandledBlocks => new int[1]
-		{
-			104
-		};
+    public override int[] HandledBlocks => new int[1]
+    {
+        104
+    };
 
-		public bool IsCellOnFire(int x, int y, int z)
-		{
-			for (int i = 0; i < 4; i++)
-			{
-				Point3 point = CellFace.FaceToPoint3(i);
-				int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
-				if (Terrain.ExtractContents(cellValue) == 104)
-				{
-					int num = Terrain.ExtractData(cellValue);
-					int num2 = CellFace.OppositeFace(i);
-					if ((num & (1 << num2)) != 0)
-					{
-						return true;
-					}
-				}
-			}
-			int cellValue2 = base.SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
-			if (Terrain.ExtractContents(cellValue2) == 104 && Terrain.ExtractData(cellValue2) == 0)
-			{
-				return true;
-			}
-			return false;
-		}
-
-		public bool SetCellOnFire(int x, int y, int z, float fireExpandability, ComponentMiner miner = null)
-		{
-            //在领地范围
-            if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
+    public bool IsCellOnFire(int x, int y, int z)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            Point3 point = CellFace.FaceToPoint3(i);
+            int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
+            if (Terrain.ExtractContents(cellValue) == 104)
             {
-                if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
+                int num = Terrain.ExtractData(cellValue);
+                int num2 = CellFace.OppositeFace(i);
+                if ((num & (1 << num2)) != 0)
                 {
-                    miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("领地范围内不可点火", Color.Yellow, false, true);
-                    return false;
+                    return true;
                 }
             }
-            int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(x, y, z);
-			int num = Terrain.ExtractContents(cellValue);
-			if (BlocksManager.Blocks[num].FireDuration == 0f)
-			{
-				return false;
-			}
-			bool result = false;
-			for (int i = 0; i < 5; i++)
-			{
-				Point3 point = CellFace.FaceToPoint3(i);
-				int cellValue2 = base.SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
-				int num2 = Terrain.ExtractContents(cellValue2);
-				if (num2 == 0 || num2 == 104 || num2 == 61)
-				{
-					int num3 = (num2 == 104) ? Terrain.ExtractData(cellValue2) : 0;
-					int num4 = CellFace.OppositeFace(i);
-					num3 |= ((1 << num4) & 0xF);
-					cellValue = Terrain.ReplaceData(Terrain.ReplaceContents(0, 104), num3);
-					AddFire(x + point.X, y + point.Y, z + point.Z, fireExpandability);
-					base.SubsystemTerrain.ChangeCell(x + point.X, y + point.Y, z + point.Z, cellValue);
-					result = true;
-				}
-			}
-			return result;
-		}
-
-		public void Update(float dt)
-		{
-			if (m_firePointsCopy.Count == 0)
-			{
-				m_firePointsCopy.Count += m_fireData.Count;
-				m_fireData.Keys.CopyTo(m_firePointsCopy.Array, 0);
-				m_copyIndex = 0;
-				m_lastScanDuration = (float)(m_subsystemTime.GameTime - m_lastScanTime);
-				m_lastScanTime = m_subsystemTime.GameTime;
-				if (m_firePointsCopy.Count == 0)
-				{
-					m_fireSoundVolume = 0f;
-				}
-			}
-			if (m_firePointsCopy.Count > 0)
-			{
-				float num = MathUtils.Min(1f * dt * (float)m_firePointsCopy.Count + m_remainderToScan, 50f);
-				int num2 = (int)num;
-				m_remainderToScan = num - (float)num2;
-				int num3 = MathUtils.Min(m_copyIndex + num2, m_firePointsCopy.Count);
-				while (m_copyIndex < num3)
-				{
-					if (m_fireData.TryGetValue(m_firePointsCopy.Array[m_copyIndex], out FireData value))
-					{
-						int x = value.Point.X;
-						int y = value.Point.Y;
-						int z = value.Point.Z;
-						int num4 = Terrain.ExtractData(base.SubsystemTerrain.Terrain.GetCellValue(x, y, z));
-						m_fireSoundIntensity += 1f / (m_subsystemAudio.CalculateListenerDistanceSquared(new Vector3(x, y, z)) + 0.01f);
-						if ((num4 & 1) != 0)
-						{
-							value.Time0 -= m_lastScanDuration;
-							if (value.Time0 <= 0f)
-							{
-								QueueBurnAway(x, y, z + 1, value.FireExpandability * 0.85f);
-							}
-							foreach (KeyValuePair<Point3, float> expansionProbability in m_expansionProbabilities)
-							{
-								if (m_random.Float(0f, 1f) < expansionProbability.Value * m_lastScanDuration * value.FireExpandability)
-								{
-									m_toExpand[new Point3(x + expansionProbability.Key.X, y + expansionProbability.Key.Y, z + 1 + expansionProbability.Key.Z)] = value.FireExpandability * 0.85f;
-								}
-							}
-						}
-						if ((num4 & 2) != 0)
-						{
-							value.Time1 -= m_lastScanDuration;
-							if (value.Time1 <= 0f)
-							{
-								QueueBurnAway(x + 1, y, z, value.FireExpandability * 0.85f);
-							}
-							foreach (KeyValuePair<Point3, float> expansionProbability2 in m_expansionProbabilities)
-							{
-								if (m_random.Float(0f, 1f) < expansionProbability2.Value * m_lastScanDuration * value.FireExpandability)
-								{
-									m_toExpand[new Point3(x + 1 + expansionProbability2.Key.X, y + expansionProbability2.Key.Y, z + expansionProbability2.Key.Z)] = value.FireExpandability * 0.85f;
-								}
-							}
-						}
-						if ((num4 & 4) != 0)
-						{
-							value.Time2 -= m_lastScanDuration;
-							if (value.Time2 <= 0f)
-							{
-								QueueBurnAway(x, y, z - 1, value.FireExpandability * 0.85f);
-							}
-							foreach (KeyValuePair<Point3, float> expansionProbability3 in m_expansionProbabilities)
-							{
-								if (m_random.Float(0f, 1f) < expansionProbability3.Value * m_lastScanDuration * value.FireExpandability)
-								{
-									m_toExpand[new Point3(x + expansionProbability3.Key.X, y + expansionProbability3.Key.Y, z - 1 + expansionProbability3.Key.Z)] = value.FireExpandability * 0.85f;
-								}
-							}
-						}
-						if ((num4 & 8) != 0)
-						{
-							value.Time3 -= m_lastScanDuration;
-							if (value.Time3 <= 0f)
-							{
-								QueueBurnAway(x - 1, y, z, value.FireExpandability * 0.85f);
-							}
-							foreach (KeyValuePair<Point3, float> expansionProbability4 in m_expansionProbabilities)
-							{
-								if (m_random.Float(0f, 1f) < expansionProbability4.Value * m_lastScanDuration * value.FireExpandability)
-								{
-									m_toExpand[new Point3(x - 1 + expansionProbability4.Key.X, y + expansionProbability4.Key.Y, z + expansionProbability4.Key.Z)] = value.FireExpandability * 0.85f;
-								}
-							}
-						}
-						if (num4 == 0)
-						{
-							value.Time5 -= m_lastScanDuration;
-							if (value.Time5 <= 0f)
-							{
-								QueueBurnAway(x, y - 1, z, value.FireExpandability * 0.85f);
-							}
-						}
-					}
-					m_copyIndex++;
-				}
-				if (m_copyIndex >= m_firePointsCopy.Count)
-				{
-					m_fireSoundVolume = 0.75f * m_fireSoundIntensity;
-					m_firePointsCopy.Clear();
-					m_fireSoundIntensity = 0f;
-				}
-			}
-			if (m_subsystemTime.PeriodicGameTimeEvent(5.0, 0.0))
-			{
-				int num5 = 0;
-				int num6 = 0;
-				foreach (KeyValuePair<Point3, float> item in m_toBurnAway)
-				{
-					Point3 key = item.Key;
-					float value2 = item.Value;
-					SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, Terrain.ReplaceContents(0, 0));
-					if (value2 > 0.25f)
-					{
-						for (int i = 0; i < 5; i++)
-						{
-							Point3 point = CellFace.FaceToPoint3(i);
-							SetCellOnFire(key.X + point.X, key.Y + point.Y, key.Z + point.Z, value2);
-						}
-					}
-					float num7 = m_subsystemViews.CalculateDistanceFromNearestView(new Vector3(key));
-					if (num5 < 15 && num7 < 24f)
-					{
-						m_subsystemParticles.AddParticleSystem(new BurntDebrisParticleSystem(base.SubsystemTerrain, key.X, key.Y, key.Z));
-						num5++;
-					}
-					if (num6 < 4 && num7 < 16f)
-					{
-						m_subsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.25f, 0.25f), new Vector3(key.X, key.Y, key.Z), 3f, autoDelay: true);
-						num6++;
-					}
-				}
-				foreach (KeyValuePair<Point3, float> item2 in m_toExpand)
-				{
-					SetCellOnFire(item2.Key.X, item2.Key.Y, item2.Key.Z, item2.Value);
-				}
-				m_toBurnAway.Clear();
-				m_toExpand.Clear();
-			}
-			m_subsystemAmbientSounds.FireSoundVolume = MathUtils.Max(m_subsystemAmbientSounds.FireSoundVolume, m_fireSoundVolume);
-		}
-
-		public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
-		{
-			int num = Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z));
-			if ((num & 1) != 0 && BlocksManager.Blocks[base.SubsystemTerrain.Terrain.GetCellContents(x, y, z + 1)].FireDuration == 0f)
-			{
-				num &= -2;
-			}
-			if ((num & 2) != 0 && BlocksManager.Blocks[base.SubsystemTerrain.Terrain.GetCellContents(x + 1, y, z)].FireDuration == 0f)
-			{
-				num &= -3;
-			}
-			if ((num & 4) != 0 && BlocksManager.Blocks[base.SubsystemTerrain.Terrain.GetCellContents(x, y, z - 1)].FireDuration == 0f)
-			{
-				num &= -5;
-			}
-			if ((num & 8) != 0 && BlocksManager.Blocks[base.SubsystemTerrain.Terrain.GetCellContents(x - 1, y, z)].FireDuration == 0f)
-			{
-				num &= -9;
-			}
-			if (m_fireData.TryGetValue(new Point3(x, y, z), out FireData value))
-			{
-				if ((num & 1) != 0 && neighborX == x && neighborY == y && neighborZ == z + 1)
-				{
-					InitializeFireDataTime(value, 0);
-				}
-				if ((num & 2) != 0 && neighborX == x + 1 && neighborY == y && neighborZ == z)
-				{
-					InitializeFireDataTime(value, 1);
-				}
-				if ((num & 4) != 0 && neighborX == x && neighborY == y && neighborZ == z - 1)
-				{
-					InitializeFireDataTime(value, 2);
-				}
-				if ((num & 8) != 0 && neighborX == x - 1 && neighborY == y && neighborZ == z)
-				{
-					InitializeFireDataTime(value, 3);
-				}
-				if (num == 0 && neighborX == x && neighborY == y - 1 && neighborZ == z)
-				{
-					InitializeFireDataTime(value, 5);
-				}
-			}
-			int contents = 104;
-			if (num == 0 && BlocksManager.Blocks[base.SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z)].FireDuration == 0f)
-			{
-				contents = 0;
-			}
-			int value2 = Terrain.ReplaceData(Terrain.ReplaceContents(0, contents), num);
-			SubsystemTerrain.ChangeCell(x, y, z, value2);
-		}
-
-		public override void OnBlockAdded(int value, int oldValue, int x, int y, int z)
-		{
-			AddFire(x, y, z, 1f);
-		}
-
-		public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
-		{
-			RemoveFire(x, y, z);
-		}
-
-		public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded)
-		{
-			AddFire(x, y, z, 1f);
-		}
-
-		public override void OnChunkDiscarding(TerrainChunk chunk)
-		{
-			List<Point3> list = new List<Point3>();
-			foreach (Point3 key in m_fireData.Keys)
-			{
-				if (key.X >= chunk.Origin.X && key.X < chunk.Origin.X + 16 && key.Z >= chunk.Origin.Y && key.Z < chunk.Origin.Y + 16)
-				{
-					list.Add(key);
-				}
-			}
-			foreach (Point3 item in list)
-			{
-				RemoveFire(item.X, item.Y, item.Z);
-			}
-		}
-
-		public override void Load(ValuesDictionary valuesDictionary)
-		{
-			base.Load(valuesDictionary);
-			m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
-			m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
-			m_subsystemViews = base.Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
-			m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
-			m_subsystemAmbientSounds = base.Project.FindSubsystem<SubsystemAmbientSounds>(throwOnError: true);
-			for (int i = -2; i <= 2; i++)
-			{
-				for (int j = -1; j <= 2; j++)
-				{
-					for (int k = -2; k <= 2; k++)
-					{
-						if (i != 0 || j != 0 || k != 0)
-						{
-							float num = (j < 0) ? 1.5f : 2.5f;
-							if (MathUtils.Sqrt(i * i + j * j + k * k) <= num)
-							{
-								float num2 = MathUtils.Sqrt(i * i + k * k);
-								float num3 = (j > 0) ? (0.5f * (float)j) : ((float)(-j));
-								m_expansionProbabilities[new Point3(i, j, k)] = 0.02f / (num2 + num3);
-							}
-						}
-					}
-				}
-			}
-		}
-
-		private void AddFire(int x, int y, int z, float expandability)
-		{
-			if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
-			{
-				NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentOnFirePackage(x, y, z, expandability));
-                AddFireNet(x, y, z, expandability);
-            }
         }
-		public void AddFireNet(int x, int y, int z, float expandability)
-		{
-			Point3 point = new Point3(x, y, z);
-			if (!m_fireData.ContainsKey(point))
-			{
-				FireData fireData = new FireData();
-				fireData.Point = point;
-				fireData.FireExpandability = expandability;
-				InitializeFireDataTimes(fireData);
-				m_fireData[point] = fireData;
-			}
-		}
+        int cellValue2 = base.SubsystemTerrain.Terrain.GetCellValue(x, y + 1, z);
+        if (Terrain.ExtractContents(cellValue2) == 104 && Terrain.ExtractData(cellValue2) == 0)
+        {
+            return true;
+        }
+        return false;
+    }
 
-		private void RemoveFire(int x, int y, int z)
-		{
-            if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+    public bool SetCellOnFire(int x, int y, int z, float fireExpandability, ComponentMiner miner = null)
+    {
+        //在领地范围
+        if (SubsystemBedrockBlockBehavior.CheckIsInTerritoriy(x, z, out Territoriy territoriy))
+        {
+            if (miner == null || !SubsystemBedrockBlockBehavior.AllowPlayerAction(miner.ComponentPlayer, territoriy))
             {
-                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentOnFirePackage(x, y, z));
-                RemoveFireNet(x, y, z);
+                miner?.ComponentPlayer.ComponentGui.DisplaySmallMessage("领地范围内不可点火", Color.Yellow, false, true);
+                return false;
             }
         }
+        int cellValue = base.SubsystemTerrain.Terrain.GetCellValue(x, y, z);
+        int num = Terrain.ExtractContents(cellValue);
+        if (BlocksManager.Blocks[num].FireDuration == 0f)
+        {
+            return false;
+        }
+        bool result = false;
+        for (int i = 0; i < 5; i++)
+        {
+            Point3 point = CellFace.FaceToPoint3(i);
+            int cellValue2 = base.SubsystemTerrain.Terrain.GetCellValue(x + point.X, y + point.Y, z + point.Z);
+            int num2 = Terrain.ExtractContents(cellValue2);
+            if (num2 == 0 || num2 == 104 || num2 == 61)
+            {
+                int num3 = (num2 == 104) ? Terrain.ExtractData(cellValue2) : 0;
+                int num4 = CellFace.OppositeFace(i);
+                num3 |= ((1 << num4) & 0xF);
+                cellValue = Terrain.ReplaceData(Terrain.ReplaceContents(0, 104), num3);
+                AddFire(x + point.X, y + point.Y, z + point.Z, fireExpandability);
+                base.SubsystemTerrain.ChangeCell(x + point.X, y + point.Y, z + point.Z, cellValue);
+                result = true;
+            }
+        }
+        return result;
+    }
 
-		public void RemoveFireNet(int x, int y, int z)
-		{
-			Point3 key = new Point3(x, y, z);
-			m_fireData.Remove(key);
-		}
+    public void Update(float dt)
+    {
+        if (m_firePointsCopy.Count == 0)
+        {
+            m_firePointsCopy.Count += m_fireData.Count;
+            m_fireData.Keys.CopyTo(m_firePointsCopy.Array, 0);
+            m_copyIndex = 0;
+            m_lastScanDuration = (float)(m_subsystemTime.GameTime - m_lastScanTime);
+            m_lastScanTime = m_subsystemTime.GameTime;
+            if (m_firePointsCopy.Count == 0)
+            {
+                m_fireSoundVolume = 0f;
+            }
+        }
+        if (m_firePointsCopy.Count > 0)
+        {
+            float num = MathUtils.Min(1f * dt * (float)m_firePointsCopy.Count + m_remainderToScan, 50f);
+            int num2 = (int)num;
+            m_remainderToScan = num - (float)num2;
+            int num3 = MathUtils.Min(m_copyIndex + num2, m_firePointsCopy.Count);
+            while (m_copyIndex < num3)
+            {
+                if (m_fireData.TryGetValue(m_firePointsCopy.Array[m_copyIndex], out FireData value))
+                {
+                    int x = value.Point.X;
+                    int y = value.Point.Y;
+                    int z = value.Point.Z;
+                    int num4 = Terrain.ExtractData(base.SubsystemTerrain.Terrain.GetCellValue(x, y, z));
+                    m_fireSoundIntensity += 1f / (m_subsystemAudio.CalculateListenerDistanceSquared(new Vector3(x, y, z)) + 0.01f);
+                    if ((num4 & 1) != 0)
+                    {
+                        value.Time0 -= m_lastScanDuration;
+                        if (value.Time0 <= 0f)
+                        {
+                            QueueBurnAway(x, y, z + 1, value.FireExpandability * 0.85f);
+                        }
+                        foreach (KeyValuePair<Point3, float> expansionProbability in m_expansionProbabilities)
+                        {
+                            if (m_random.Float(0f, 1f) < expansionProbability.Value * m_lastScanDuration * value.FireExpandability)
+                            {
+                                m_toExpand[new Point3(x + expansionProbability.Key.X, y + expansionProbability.Key.Y, z + 1 + expansionProbability.Key.Z)] = value.FireExpandability * 0.85f;
+                            }
+                        }
+                    }
+                    if ((num4 & 2) != 0)
+                    {
+                        value.Time1 -= m_lastScanDuration;
+                        if (value.Time1 <= 0f)
+                        {
+                            QueueBurnAway(x + 1, y, z, value.FireExpandability * 0.85f);
+                        }
+                        foreach (KeyValuePair<Point3, float> expansionProbability2 in m_expansionProbabilities)
+                        {
+                            if (m_random.Float(0f, 1f) < expansionProbability2.Value * m_lastScanDuration * value.FireExpandability)
+                            {
+                                m_toExpand[new Point3(x + 1 + expansionProbability2.Key.X, y + expansionProbability2.Key.Y, z + expansionProbability2.Key.Z)] = value.FireExpandability * 0.85f;
+                            }
+                        }
+                    }
+                    if ((num4 & 4) != 0)
+                    {
+                        value.Time2 -= m_lastScanDuration;
+                        if (value.Time2 <= 0f)
+                        {
+                            QueueBurnAway(x, y, z - 1, value.FireExpandability * 0.85f);
+                        }
+                        foreach (KeyValuePair<Point3, float> expansionProbability3 in m_expansionProbabilities)
+                        {
+                            if (m_random.Float(0f, 1f) < expansionProbability3.Value * m_lastScanDuration * value.FireExpandability)
+                            {
+                                m_toExpand[new Point3(x + expansionProbability3.Key.X, y + expansionProbability3.Key.Y, z - 1 + expansionProbability3.Key.Z)] = value.FireExpandability * 0.85f;
+                            }
+                        }
+                    }
+                    if ((num4 & 8) != 0)
+                    {
+                        value.Time3 -= m_lastScanDuration;
+                        if (value.Time3 <= 0f)
+                        {
+                            QueueBurnAway(x - 1, y, z, value.FireExpandability * 0.85f);
+                        }
+                        foreach (KeyValuePair<Point3, float> expansionProbability4 in m_expansionProbabilities)
+                        {
+                            if (m_random.Float(0f, 1f) < expansionProbability4.Value * m_lastScanDuration * value.FireExpandability)
+                            {
+                                m_toExpand[new Point3(x - 1 + expansionProbability4.Key.X, y + expansionProbability4.Key.Y, z + expansionProbability4.Key.Z)] = value.FireExpandability * 0.85f;
+                            }
+                        }
+                    }
+                    if (num4 == 0)
+                    {
+                        value.Time5 -= m_lastScanDuration;
+                        if (value.Time5 <= 0f)
+                        {
+                            QueueBurnAway(x, y - 1, z, value.FireExpandability * 0.85f);
+                        }
+                    }
+                }
+                m_copyIndex++;
+            }
+            if (m_copyIndex >= m_firePointsCopy.Count)
+            {
+                m_fireSoundVolume = 0.75f * m_fireSoundIntensity;
+                m_firePointsCopy.Clear();
+                m_fireSoundIntensity = 0f;
+            }
+        }
+        if (m_subsystemTime.PeriodicGameTimeEvent(5.0, 0.0))
+        {
+            int num5 = 0;
+            int num6 = 0;
+            foreach (KeyValuePair<Point3, float> item in m_toBurnAway)
+            {
+                Point3 key = item.Key;
+                float value2 = item.Value;
+                SubsystemTerrain.ChangeCell(key.X, key.Y, key.Z, Terrain.ReplaceContents(0, 0));
+                if (value2 > 0.25f)
+                {
+                    for (int i = 0; i < 5; i++)
+                    {
+                        Point3 point = CellFace.FaceToPoint3(i);
+                        SetCellOnFire(key.X + point.X, key.Y + point.Y, key.Z + point.Z, value2);
+                    }
+                }
+                float num7 = m_subsystemViews.CalculateDistanceFromNearestView(new Vector3(key));
+                if (num5 < 15 && num7 < 24f)
+                {
+                    m_subsystemParticles.AddParticleSystem(new BurntDebrisParticleSystem(base.SubsystemTerrain, key.X, key.Y, key.Z));
+                    num5++;
+                }
+                if (num6 < 4 && num7 < 16f)
+                {
+                    m_subsystemAudio.PlayRandomSound("Audio/Sizzles", 1f, m_random.Float(-0.25f, 0.25f), new Vector3(key.X, key.Y, key.Z), 3f, autoDelay: true);
+                    num6++;
+                }
+            }
+            foreach (KeyValuePair<Point3, float> item2 in m_toExpand)
+            {
+                SetCellOnFire(item2.Key.X, item2.Key.Y, item2.Key.Z, item2.Value);
+            }
+            m_toBurnAway.Clear();
+            m_toExpand.Clear();
+        }
+        m_subsystemAmbientSounds.FireSoundVolume = MathUtils.Max(m_subsystemAmbientSounds.FireSoundVolume, m_fireSoundVolume);
+    }
 
-		private void InitializeFireDataTimes(FireData fireData)
-		{
-			InitializeFireDataTime(fireData, 0);
-			InitializeFireDataTime(fireData, 1);
-			InitializeFireDataTime(fireData, 2);
-			InitializeFireDataTime(fireData, 3);
-			InitializeFireDataTime(fireData, 5);
-		}
+    public override void OnNeighborBlockChanged(int x, int y, int z, int neighborX, int neighborY, int neighborZ)
+    {
+        int num = Terrain.ExtractData(SubsystemTerrain.Terrain.GetCellValue(x, y, z));
+        if ((num & 1) != 0 && BlocksManager.Blocks[base.SubsystemTerrain.Terrain.GetCellContents(x, y, z + 1)].FireDuration == 0f)
+        {
+            num &= -2;
+        }
+        if ((num & 2) != 0 && BlocksManager.Blocks[base.SubsystemTerrain.Terrain.GetCellContents(x + 1, y, z)].FireDuration == 0f)
+        {
+            num &= -3;
+        }
+        if ((num & 4) != 0 && BlocksManager.Blocks[base.SubsystemTerrain.Terrain.GetCellContents(x, y, z - 1)].FireDuration == 0f)
+        {
+            num &= -5;
+        }
+        if ((num & 8) != 0 && BlocksManager.Blocks[base.SubsystemTerrain.Terrain.GetCellContents(x - 1, y, z)].FireDuration == 0f)
+        {
+            num &= -9;
+        }
+        if (m_fireData.TryGetValue(new Point3(x, y, z), out FireData value))
+        {
+            if ((num & 1) != 0 && neighborX == x && neighborY == y && neighborZ == z + 1)
+            {
+                InitializeFireDataTime(value, 0);
+            }
+            if ((num & 2) != 0 && neighborX == x + 1 && neighborY == y && neighborZ == z)
+            {
+                InitializeFireDataTime(value, 1);
+            }
+            if ((num & 4) != 0 && neighborX == x && neighborY == y && neighborZ == z - 1)
+            {
+                InitializeFireDataTime(value, 2);
+            }
+            if ((num & 8) != 0 && neighborX == x - 1 && neighborY == y && neighborZ == z)
+            {
+                InitializeFireDataTime(value, 3);
+            }
+            if (num == 0 && neighborX == x && neighborY == y - 1 && neighborZ == z)
+            {
+                InitializeFireDataTime(value, 5);
+            }
+        }
+        int contents = 104;
+        if (num == 0 && BlocksManager.Blocks[base.SubsystemTerrain.Terrain.GetCellContents(x, y - 1, z)].FireDuration == 0f)
+        {
+            contents = 0;
+        }
+        int value2 = Terrain.ReplaceData(Terrain.ReplaceContents(0, contents), num);
+        SubsystemTerrain.ChangeCell(x, y, z, value2);
+    }
 
-		private void InitializeFireDataTime(FireData fireData, int face)
-		{
-			Point3 point = CellFace.FaceToPoint3(face);
-			int x = fireData.Point.X + point.X;
-			int y = fireData.Point.Y + point.Y;
-			int z = fireData.Point.Z + point.Z;
-			int cellContents = base.SubsystemTerrain.Terrain.GetCellContents(x, y, z);
-			Block block = BlocksManager.Blocks[cellContents];
-			switch (face)
-			{
-				case 4:
-					break;
-				case 0:
-					fireData.Time0 = block.FireDuration * m_random.Float(0.75f, 1.25f);
-					break;
-				case 1:
-					fireData.Time1 = block.FireDuration * m_random.Float(0.75f, 1.25f);
-					break;
-				case 2:
-					fireData.Time2 = block.FireDuration * m_random.Float(0.75f, 1.25f);
-					break;
-				case 3:
-					fireData.Time3 = block.FireDuration * m_random.Float(0.75f, 1.25f);
-					break;
-				case 5:
-					fireData.Time5 = block.FireDuration * m_random.Float(0.75f, 1.25f);
-					break;
-			}
-		}
+    public override void OnBlockAdded(int value, int oldValue, int x, int y, int z)
+    {
+        AddFire(x, y, z, 1f);
+    }
 
-		private void QueueBurnAway(int x, int y, int z, float expandability)
-		{
-			Point3 key = new Point3(x, y, z);
-			if (!m_toBurnAway.ContainsKey(key))
-			{
-				m_toBurnAway.Add(key, expandability);
-			}
-		}
-	}
+    public override void OnBlockRemoved(int value, int newValue, int x, int y, int z)
+    {
+        RemoveFire(x, y, z);
+    }
+
+    public override void OnBlockGenerated(int value, int x, int y, int z, bool isLoaded)
+    {
+        AddFire(x, y, z, 1f);
+    }
+
+    public override void OnChunkDiscarding(TerrainChunk chunk)
+    {
+        List<Point3> list = new List<Point3>();
+        foreach (Point3 key in m_fireData.Keys)
+        {
+            if (key.X >= chunk.Origin.X && key.X < chunk.Origin.X + 16 && key.Z >= chunk.Origin.Y && key.Z < chunk.Origin.Y + 16)
+            {
+                list.Add(key);
+            }
+        }
+        foreach (Point3 item in list)
+        {
+            RemoveFire(item.X, item.Y, item.Z);
+        }
+    }
+
+    public override void Load(ValuesDictionary valuesDictionary)
+    {
+        base.Load(valuesDictionary);
+        m_subsystemTime = base.Project.FindSubsystem<SubsystemTime>(throwOnError: true);
+        m_subsystemParticles = base.Project.FindSubsystem<SubsystemParticles>(throwOnError: true);
+        m_subsystemViews = base.Project.FindSubsystem<SubsystemGameWidgets>(throwOnError: true);
+        m_subsystemAudio = base.Project.FindSubsystem<SubsystemAudio>(throwOnError: true);
+        m_subsystemAmbientSounds = base.Project.FindSubsystem<SubsystemAmbientSounds>(throwOnError: true);
+        for (int i = -2; i <= 2; i++)
+        {
+            for (int j = -1; j <= 2; j++)
+            {
+                for (int k = -2; k <= 2; k++)
+                {
+                    if (i != 0 || j != 0 || k != 0)
+                    {
+                        float num = (j < 0) ? 1.5f : 2.5f;
+                        if (MathUtils.Sqrt(i * i + j * j + k * k) <= num)
+                        {
+                            float num2 = MathUtils.Sqrt(i * i + k * k);
+                            float num3 = (j > 0) ? (0.5f * (float)j) : ((float)(-j));
+                            m_expansionProbabilities[new Point3(i, j, k)] = 0.02f / (num2 + num3);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void AddFire(int x, int y, int z, float expandability)
+    {
+        if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+        {
+            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentOnFirePackage(x, y, z, expandability));
+            AddFireNet(x, y, z, expandability);
+        }
+    }
+    public void AddFireNet(int x, int y, int z, float expandability)
+    {
+        Point3 point = new Point3(x, y, z);
+        if (!m_fireData.ContainsKey(point))
+        {
+            FireData fireData = new FireData();
+            fireData.Point = point;
+            fireData.FireExpandability = expandability;
+            InitializeFireDataTimes(fireData);
+            m_fireData[point] = fireData;
+        }
+    }
+
+    private void RemoveFire(int x, int y, int z)
+    {
+        if (NetWork.CommonLib.WorkType != NetWork.WorkType.Client)
+        {
+            NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.ComponentOnFirePackage(x, y, z));
+            RemoveFireNet(x, y, z);
+        }
+    }
+
+    public void RemoveFireNet(int x, int y, int z)
+    {
+        Point3 key = new Point3(x, y, z);
+        m_fireData.Remove(key);
+    }
+
+    private void InitializeFireDataTimes(FireData fireData)
+    {
+        InitializeFireDataTime(fireData, 0);
+        InitializeFireDataTime(fireData, 1);
+        InitializeFireDataTime(fireData, 2);
+        InitializeFireDataTime(fireData, 3);
+        InitializeFireDataTime(fireData, 5);
+    }
+
+    private void InitializeFireDataTime(FireData fireData, int face)
+    {
+        Point3 point = CellFace.FaceToPoint3(face);
+        int x = fireData.Point.X + point.X;
+        int y = fireData.Point.Y + point.Y;
+        int z = fireData.Point.Z + point.Z;
+        int cellContents = base.SubsystemTerrain.Terrain.GetCellContents(x, y, z);
+        Block block = BlocksManager.Blocks[cellContents];
+        switch (face)
+        {
+            case 4:
+                break;
+            case 0:
+                fireData.Time0 = block.FireDuration * m_random.Float(0.75f, 1.25f);
+                break;
+            case 1:
+                fireData.Time1 = block.FireDuration * m_random.Float(0.75f, 1.25f);
+                break;
+            case 2:
+                fireData.Time2 = block.FireDuration * m_random.Float(0.75f, 1.25f);
+                break;
+            case 3:
+                fireData.Time3 = block.FireDuration * m_random.Float(0.75f, 1.25f);
+                break;
+            case 5:
+                fireData.Time5 = block.FireDuration * m_random.Float(0.75f, 1.25f);
+                break;
+        }
+    }
+
+    private void QueueBurnAway(int x, int y, int z, float expandability)
+    {
+        Point3 key = new Point3(x, y, z);
+        if (!m_toBurnAway.ContainsKey(key))
+        {
+            m_toBurnAway.Add(key, expandability);
+        }
+    }
 }

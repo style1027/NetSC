@@ -1,13 +1,12 @@
-namespace Engine.Input
+namespace Engine.Input;
+
+public struct TouchLocation
 {
-	public struct TouchLocation
-	{
-		public int Id;
+    public int Id;
 
-		public Vector2 Position;
+    public Vector2 Position;
 
-		public TouchLocationState State;
+    public TouchLocationState State;
 
-		internal bool ReleaseQueued;
-	}
+    internal bool ReleaseQueued;
 }

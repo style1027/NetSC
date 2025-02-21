@@ -4,68 +4,104 @@ using Game.NetWork;
 using System.Diagnostics;
 using System.Xml.Linq;
 
-namespace Game
+namespace Game;
+
+public class MainMenuScreen : Screen
 {
-	public class MainMenuScreen : Screen
-	{
-        public string m_versionString = string.Empty;
+    public string m_versionString = string.Empty;
 
-        public bool m_versionStringTrial;
+    public bool m_versionStringTrial;
 
-        public ButtonWidget m_showBulletinButton;
+    public ButtonWidget m_showBulletinButton;
 
-        public StackPanelWidget m_bulletinStackPanel;
+    public StackPanelWidget m_bulletinStackPanel;
 
-        public LabelWidget m_copyrightLabel;
-        public BitmapButtonWidget m_languageSwitchButton;
+    public LabelWidget m_copyrightLabel;
+    public BitmapButtonWidget m_languageSwitchButton;
 
-        public MainMenuScreen()
+    public MainMenuScreen()
+    {
+        XElement node = ContentManager.Get<XElement>("Screens/MainMenuScreen");
+        LoadContents(this, node);
+        m_showBulletinButton = Children.Find<ButtonWidget>("BulletinButton");
+        m_bulletinStackPanel = Children.Find<StackPanelWidget>("BulletinStackPanel");
+        m_copyrightLabel = Children.Find<LabelWidget>("CopyrightLabel");
+        m_languageSwitchButton = Children.Find<BitmapButtonWidget>("LanguageButton");
+
+        // 绑定语言切换按钮的点击事件
+        m_languageSwitchButton.m_clickableWidget.ClickAction += OnLanguageButtonClick;
+
+        // 初始化语言相关 UI 状态
+        string languageType = (!ModsManager.Configs.ContainsKey("Language")) ? "zh-CN" : ModsManager.Configs["Language"];
+        m_bulletinStackPanel.IsVisible = (languageType == "zh-CN");
+        m_copyrightLabel.IsVisible = (languageType != "zh-CN");
+
+        // 设置版本字符串
+        m_versionString = $"Version 2.4  Net_{ProjectNet.Server_Version}";
+    }
+
+    public override void Enter(object[] parameters)
+    {
+        Children.Find<MotdWidget>().Restart();
+        // 检查是否需要迁移数据
+        if (SettingsManager.IsolatedStorageMigrationCounter < 3)
         {
-            XElement node = ContentManager.Get<XElement>("Screens/MainMenuScreen");
-            LoadContents(this, node);
-            m_showBulletinButton = Children.Find<ButtonWidget>("BulletinButton");
-            m_bulletinStackPanel = Children.Find<StackPanelWidget>("BulletinStackPanel");
-            m_copyrightLabel = Children.Find<LabelWidget>("CopyrightLabel");
-            m_languageSwitchButton = Children.Find<BitmapButtonWidget>("LanguageButton");
-
-            // 绑定语言切换按钮的点击事件
-            m_languageSwitchButton.m_clickableWidget.ClickAction += OnLanguageButtonClick;
-
-            // 初始化语言相关 UI 状态
-            string languageType = (!ModsManager.Configs.ContainsKey("Language")) ? "zh-CN" : ModsManager.Configs["Language"];
-            m_bulletinStackPanel.IsVisible = (languageType == "zh-CN");
-            m_copyrightLabel.IsVisible = (languageType != "zh-CN");
-
-            // 设置版本字符串
-            m_versionString = $"Version 2.4  Net_{ProjectNet.Server_Version}";
+            SettingsManager.IsolatedStorageMigrationCounter++;
+            VersionConverter126To127.MigrateDataFromIsolatedStorageWithDialog();
         }
 
-        public override void Enter(object[] parameters)
-		{
-			Children.Find<MotdWidget>().Restart();
-            // 检查是否需要迁移数据
-            if (SettingsManager.IsolatedStorageMigrationCounter < 3)
-            {
-                SettingsManager.IsolatedStorageMigrationCounter++;
-                VersionConverter126To127.MigrateDataFromIsolatedStorageWithDialog();
-            }
-
-            // 如果当前已连接网络，则停止连接
-            if (CommonLib.Net.CurrentStage == NetNode.Stage.Connected)
-            {
-                CommonLib.Net.Stop();
-            }
-#if !NOGUI
-            // 显示公告（如果允许）
-            if (MotdManager.CanShowBulletin) MotdManager.ShowBulletin();
+        // 如果当前已连接网络，则停止连接
+        if (CommonLib.Net.CurrentStage == NetNode.Stage.Connected)
+        {
+            CommonLib.Net.Stop();
+        }
+#if !SERVER
+        // 显示公告（如果允许）
+        if (MotdManager.CanShowBulletin) MotdManager.ShowBulletin();
 #endif
-		}
+    }
 
-		public override void Leave()
-		{
-			Keyboard.BackButtonQuitsApp = false;
-		}
-        public static void OnLanguageButtonClick()
+    public override void Leave()
+    {
+        Keyboard.BackButtonQuitsApp = false;
+    }
+    public static void OnLanguageButtonClick()
+    {
+        // 显示语言选择对话框
+        DialogsManager.ShowDialog(null, new ListSelectionDialog(null, LanguageControl.LanguageTypes, 70f, (object item) => (string)item, delegate (object item)
+        {
+            // 用户选择语言后调用 ChangeLanguage 方法
+            SettingsUiScreen.ChangeLanguage((string)item);
+        }));
+    }
+    public override void Update()
+    {
+        // 更新版本号显示
+        Children.Find<LabelWidget>("Version").Text = m_versionString;
+
+        // 动态调整 Logo 大小
+        RectangleWidget rectangleWidget = Children.Find<RectangleWidget>("Logo");
+        float scale = 1f + 0.02f * MathUtils.Sin(1.5f * (float)MathUtils.Remainder(Time.FrameStartTime, 10000.0));
+        rectangleWidget.RenderTransform = Matrix.CreateTranslation((0f - rectangleWidget.ActualSize.X) / 2f, (0f - rectangleWidget.ActualSize.Y) / 2f, 0f) * Matrix.CreateScale(scale, scale, 1f) * Matrix.CreateTranslation(rectangleWidget.ActualSize.X / 2f, rectangleWidget.ActualSize.Y / 2f, 0f);
+
+        // 处理按钮点击事件
+        if (Children.Find<ButtonWidget>("Play").IsClicked)
+        {
+            ScreensManager.SwitchScreen("Play");
+        }
+        if (Children.Find<ButtonWidget>("Help").IsClicked)
+        {
+            ScreensManager.SwitchScreen("Help");
+        }
+        if (Children.Find<ButtonWidget>("Content").IsClicked)
+        {
+            ScreensManager.SwitchScreen("Content");
+        }
+        if (Children.Find<ButtonWidget>("Settings").IsClicked)
+        {
+            ScreensManager.SwitchScreen("Settings");
+        }
+        if (Children.Find<ButtonWidget>("LanguageButton").IsClicked)
         {
             // 显示语言选择对话框
             DialogsManager.ShowDialog(null, new ListSelectionDialog(null, LanguageControl.LanguageTypes, 70f, (object item) => (string)item, delegate (object item)
@@ -73,75 +109,38 @@ namespace Game
                 // 用户选择语言后调用 ChangeLanguage 方法
                 SettingsUiScreen.ChangeLanguage((string)item);
             }));
+
         }
-        public override void Update()
+        if (Children.Find<BevelledButtonWidget>("Manage").IsClicked)
         {
-            // 更新版本号显示
-            Children.Find<LabelWidget>("Version").Text = m_versionString;
+            ScreensManager.m_screens.TryGetValue("Content", out Screen screen);
+            ContentScreen contentScreen = screen as ContentScreen;
+            contentScreen.OpenManageSelectDialog();
+        }
+        if (m_showBulletinButton.IsClicked)
+        {
+            if (MotdManager.m_bulletin != null && MotdManager.m_bulletin.Title.ToLower() != "null")
+            {
+                MotdManager.ShowBulletin();
+            }
+            else
+            {
+                DialogsManager.ShowDialog(null, new MessageDialog("公告获取失败", "当前暂无发布公告，\n或者没有联网获取公告信息", LanguageControl.Ok, null, null));
+            }
+        }
+        if (Children.Find<ButtonWidget>("Online").IsClicked)
+        {
+            ScreensManager.SwitchScreen("NetPlay");
+        }
+        if (Children.Find<ButtonWidget>("PlayerID").IsClicked)
+        {
+            DialogsManager.ShowDialog(null, new ManipulateOfflineTokenDialog());
+        }
 
-            // 动态调整 Logo 大小
-            RectangleWidget rectangleWidget = Children.Find<RectangleWidget>("Logo");
-            float scale = 1f + 0.02f * MathUtils.Sin(1.5f * (float)MathUtils.Remainder(Time.FrameStartTime, 10000.0));
-            rectangleWidget.RenderTransform = Matrix.CreateTranslation((0f - rectangleWidget.ActualSize.X) / 2f, (0f - rectangleWidget.ActualSize.Y) / 2f, 0f) * Matrix.CreateScale(scale, scale, 1f) * Matrix.CreateTranslation(rectangleWidget.ActualSize.X / 2f, rectangleWidget.ActualSize.Y / 2f, 0f);
-
-            // 处理按钮点击事件
-            if (Children.Find<ButtonWidget>("Play").IsClicked)
-            {
-                ScreensManager.SwitchScreen("Play");
-            }
-            if (Children.Find<ButtonWidget>("Help").IsClicked)
-            {
-                ScreensManager.SwitchScreen("Help");
-            }
-            if (Children.Find<ButtonWidget>("Content").IsClicked)
-            {
-                ScreensManager.SwitchScreen("Content");
-            }
-            if (Children.Find<ButtonWidget>("Settings").IsClicked)
-            {
-                ScreensManager.SwitchScreen("Settings");
-            }
-            if (Children.Find<ButtonWidget>("LanguageButton").IsClicked)
-            {
-                // 显示语言选择对话框
-                DialogsManager.ShowDialog(null, new ListSelectionDialog(null, LanguageControl.LanguageTypes, 70f, (object item) => (string)item, delegate (object item)
-                {
-                    // 用户选择语言后调用 ChangeLanguage 方法
-                    SettingsUiScreen.ChangeLanguage((string)item);
-                }));
-
-            }
-            if (Children.Find<BevelledButtonWidget>("Manage").IsClicked)
-            {
-                ScreensManager.m_screens.TryGetValue("Content", out Screen screen);
-                ContentScreen contentScreen = screen as ContentScreen;
-                contentScreen.OpenManageSelectDialog();
-            }
-            if (m_showBulletinButton.IsClicked)
-            {
-                if (MotdManager.m_bulletin != null && MotdManager.m_bulletin.Title.ToLower() != "null")
-                {
-                    MotdManager.ShowBulletin();
-                }
-                else
-                {
-                    DialogsManager.ShowDialog(null, new MessageDialog("公告获取失败", "当前暂无发布公告，\n或者没有联网获取公告信息", LanguageControl.Ok, null, null));
-                }
-            }
-            if (Children.Find<ButtonWidget>("Online").IsClicked)
-            {
-                ScreensManager.SwitchScreen("NetPlay");
-            }
-            if (Children.Find<ButtonWidget>("PlayerID").IsClicked)
-            {
-                DialogsManager.ShowDialog(null, new ManipulateOfflineTokenDialog());
-            }
-
-            // 处理返回键或 ESC 键
-            if ((Input.Back && !Keyboard.BackButtonQuitsApp) || Input.IsKeyDownOnce(Key.Escape))
-            {
-                Window.Close();
-            }
+        // 处理返回键或 ESC 键
+        if ((Input.Back && !Keyboard.BackButtonQuitsApp) || Input.IsKeyDownOnce(Key.Escape))
+        {
+            Window.Close();
         }
     }
 }

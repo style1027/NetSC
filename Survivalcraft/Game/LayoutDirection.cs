@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum LayoutDirection
 {
-	public enum LayoutDirection
-	{
-		Horizontal,
-		Vertical
-	}
+    Horizontal,
+    Vertical
 }

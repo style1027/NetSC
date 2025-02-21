@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class WindowBlock : AlphaTestCubeBlock
 {
-	public class WindowBlock : AlphaTestCubeBlock
-	{
-		public const int Index = 60;
-	}
+    public const int Index = 60;
 }

@@ -1,4 +1,4 @@
-#if NOGUI
+#if SERVER
 
 using Engine;
 using GameEntitySystem;
@@ -8,117 +8,116 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Game.Server.Event
+namespace Game.Server.Event;
+
+public interface ICreatureSpawnEventHandle
 {
-    public interface ICreatureSpawnEventHandle
+    // 优先等级，暂时未实现
+    byte FirstLevel { get; }
+
+    bool Update(SubsystemCreatureSpawn subsystemCreatureSpawn, float dt);
+
+    void OnEntityAdded(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity);
+
+    void OnEntityRemoved(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity);
+
+    void OnPlayerSpawned(PlayerData playerData, Entity playerEntity, Vector3 position);
+
+    void InitCreatureTypes(SubsystemCreatureSpawn subsystemCreatureSpawn, List<SubsystemCreatureSpawn.CreatureType> creatureTypes);
+}
+public static class CreatureSpawnEventManager
+{
+    private static List<ICreatureSpawnEventHandle> HandleList = new List<ICreatureSpawnEventHandle>();
+
+    public static void AddObject(ICreatureSpawnEventHandle handleObject)
     {
-        // 优先等级，暂时未实现
-        byte FirstLevel { get; }
-
-        bool Update(SubsystemCreatureSpawn subsystemCreatureSpawn, float dt);
-
-        void OnEntityAdded(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity);
-
-        void OnEntityRemoved(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity);
-
-        void OnPlayerSpawned(PlayerData playerData, Entity playerEntity, Vector3 position);
-
-        void InitCreatureTypes(SubsystemCreatureSpawn subsystemCreatureSpawn, List<SubsystemCreatureSpawn.CreatureType> creatureTypes);
+        if (HandleList.Contains(handleObject) == false)
+        {
+            HandleList.Add(handleObject);
+        }
     }
-    public static class CreatureSpawnEventManager
+
+    public static void RemoveObject(ICreatureSpawnEventHandle handleObject)
     {
-        private static List<ICreatureSpawnEventHandle> HandleList = new List<ICreatureSpawnEventHandle>();
-
-        public static void AddObject(ICreatureSpawnEventHandle handleObject)
+        if (HandleList.Contains(handleObject) == true)
         {
-            if (HandleList.Contains(handleObject) == false)
+            HandleList.Remove(handleObject);
+        }
+    }
+
+    public static bool Update(SubsystemCreatureSpawn subsystemCreatureSpawn, float dt)
+    {
+        bool pass = true;
+        foreach (var handler in HandleList)
+        {
+            try
             {
-                HandleList.Add(handleObject);
+                pass &= handler.Update(subsystemCreatureSpawn, dt);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("CreatureSpawnEventManager.Update:" + e.Message);
             }
         }
+        return pass;
+    }
 
-        public static void RemoveObject(ICreatureSpawnEventHandle handleObject)
+    public static void OnEntityAdded(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity)
+    {
+        foreach (var handler in HandleList)
         {
-            if (HandleList.Contains(handleObject) == true)
+            try
             {
-                HandleList.Remove(handleObject);
+                handler.OnEntityAdded(subsystemCreatureSpawn, entity);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("CreatureSpawnEventManager.OnEntityAdded:" + e.Message);
             }
         }
+    }
 
-        public static bool Update(SubsystemCreatureSpawn subsystemCreatureSpawn, float dt)
+    public static void OnEntityRemoved(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity)
+    {
+        foreach (var handler in HandleList)
         {
-            bool pass = true;
-            foreach (var handler in HandleList)
+            try
             {
-                try
-                {
-                    pass &= handler.Update(subsystemCreatureSpawn, dt);
-                }
-                catch (Exception e)
-                {
-                    Log.Warning("CreatureSpawnEventManager.Update:" + e.Message);
-                }
+                handler.OnEntityRemoved(subsystemCreatureSpawn, entity);
             }
-            return pass;
-        }
-
-        public static void OnEntityAdded(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity)
-        {
-            foreach (var handler in HandleList)
+            catch (Exception e)
             {
-                try
-                {
-                    handler.OnEntityAdded(subsystemCreatureSpawn, entity);
-                }
-                catch (Exception e)
-                {
-                    Log.Warning("CreatureSpawnEventManager.OnEntityAdded:" + e.Message);
-                }
+                Log.Warning("CreatureSpawnEventManager.OnEntityRemoved:" + e.Message);
             }
         }
+    }
 
-        public static void OnEntityRemoved(SubsystemCreatureSpawn subsystemCreatureSpawn, Entity entity)
+    public static void OnPlayerSpawned(PlayerData playerData, Entity playerEntity, Vector3 position)
+    {
+        foreach (var handler in HandleList)
         {
-            foreach (var handler in HandleList)
+            try
             {
-                try
-                {
-                    handler.OnEntityRemoved(subsystemCreatureSpawn, entity);
-                }
-                catch (Exception e)
-                {
-                    Log.Warning("CreatureSpawnEventManager.OnEntityRemoved:" + e.Message);
-                }
+                handler.OnPlayerSpawned(playerData, playerEntity, position);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("CreatureSpawnEventManager.OnPlayerSpawned:" + e.Message);
             }
         }
+    }
 
-        public static void OnPlayerSpawned(PlayerData playerData, Entity playerEntity, Vector3 position)
+    public static void InitCreatureTypes(SubsystemCreatureSpawn subsystemCreatureSpawn, List<SubsystemCreatureSpawn.CreatureType> creatureTypes)
+    {
+        foreach (var handler in HandleList)
         {
-            foreach (var handler in HandleList)
+            try
             {
-                try
-                {
-                    handler.OnPlayerSpawned(playerData, playerEntity, position);
-                }
-                catch (Exception e)
-                {
-                    Log.Warning("CreatureSpawnEventManager.OnPlayerSpawned:" + e.Message);
-                }
+                handler.InitCreatureTypes(subsystemCreatureSpawn, creatureTypes);
             }
-        }
-
-        public static void InitCreatureTypes(SubsystemCreatureSpawn subsystemCreatureSpawn, List<SubsystemCreatureSpawn.CreatureType> creatureTypes)
-        {
-            foreach (var handler in HandleList)
+            catch (Exception e)
             {
-                try
-                {
-                    handler.InitCreatureTypes(subsystemCreatureSpawn, creatureTypes);
-                }
-                catch (Exception e)
-                {
-                    Log.Warning("CreatureSpawnEventManager.InitCreatureTypes:" + e.Message);
-                }
+                Log.Warning("CreatureSpawnEventManager.InitCreatureTypes:" + e.Message);
             }
         }
     }

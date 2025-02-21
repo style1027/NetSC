@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class SandBlock : CubeBlock
 {
-	public class SandBlock : CubeBlock
-	{
-		public const int Index = 7;
-	}
+    public const int Index = 7;
 }

@@ -1,15 +1,14 @@
-namespace Engine.Serialization
-{
-	internal class UInt64Serializer : ISerializer<ulong>
-	{
-		public void Serialize(InputArchive archive, ref ulong value)
-		{
-			archive.Serialize(null, ref value);
-		}
+namespace Engine.Serialization;
 
-		public void Serialize(OutputArchive archive, ulong value)
-		{
-			archive.Serialize(null, value);
-		}
-	}
+internal class UInt64Serializer : ISerializer<ulong>
+{
+    public void Serialize(InputArchive archive, ref ulong value)
+    {
+        archive.Serialize(null, ref value);
+    }
+
+    public void Serialize(OutputArchive archive, ulong value)
+    {
+        archive.Serialize(null, value);
+    }
 }

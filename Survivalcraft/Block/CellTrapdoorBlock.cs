@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class CellTrapdoorBlock : TrapdoorBlock
-	{
-		public const int Index = 84;
+namespace Game;
 
-		public CellTrapdoorBlock()
-			: base("Models/CellTrapdoor")
-		{
-		}
-	}
+public class CellTrapdoorBlock : TrapdoorBlock
+{
+    public const int Index = 84;
+
+    public CellTrapdoorBlock()
+        : base("Models/CellTrapdoor")
+    {
+    }
 }

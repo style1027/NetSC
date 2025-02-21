@@ -1,12 +1,11 @@
-namespace Game
-{
-	public interface IUpdateable
-	{
-		UpdateOrder UpdateOrder
-		{
-			get;
-		}
+namespace Game;
 
-		void Update(float dt);
-	}
+public interface IUpdateable
+{
+    UpdateOrder UpdateOrder
+    {
+        get;
+    }
+
+    void Update(float dt);
 }

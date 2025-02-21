@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class DiamondMacheteBlock : MacheteBlock
-	{
-		public const int Index = 125;
+namespace Game;
 
-		public DiamondMacheteBlock()
-			: base(47, 182)
-		{
-		}
-	}
+public class DiamondMacheteBlock : MacheteBlock
+{
+    public const int Index = 125;
+
+    public DiamondMacheteBlock()
+        : base(47, 182)
+    {
+    }
 }

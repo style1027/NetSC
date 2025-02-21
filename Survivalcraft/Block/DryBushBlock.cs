@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class DryBushBlock : CrossBlock
 {
-	public class DryBushBlock : CrossBlock
-	{
-		public const int Index = 28;
-	}
+    public const int Index = 28;
 }

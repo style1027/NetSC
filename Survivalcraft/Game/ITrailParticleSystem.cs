@@ -1,11 +1,10 @@
 using Engine;
 
-namespace Game
-{
-	public interface ITrailParticleSystem
-	{
-		Vector3 Position { get; set; }
+namespace Game;
 
-		bool IsStopped { get; set; }
-	}
+public interface ITrailParticleSystem
+{
+    Vector3 Position { get; set; }
+
+    bool IsStopped { get; set; }
 }

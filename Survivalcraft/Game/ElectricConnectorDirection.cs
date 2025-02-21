@@ -1,11 +1,10 @@
-namespace Game
+namespace Game;
+
+public enum ElectricConnectorDirection
 {
-	public enum ElectricConnectorDirection
-	{
-		Top,
-		Left,
-		Bottom,
-		Right,
-		In
-	}
+    Top,
+    Left,
+    Bottom,
+    Right,
+    In
 }

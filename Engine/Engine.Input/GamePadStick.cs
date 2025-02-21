@@ -1,8 +1,7 @@
-namespace Engine.Input
+namespace Engine.Input;
+
+public enum GamePadStick
 {
-	public enum GamePadStick
-	{
-		Left,
-		Right
-	}
+    Left,
+    Right
 }

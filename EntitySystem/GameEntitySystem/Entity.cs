@@ -7,246 +7,256 @@ using System.Linq;
 using System.Reflection;
 using TemplatesDatabase;
 
-namespace GameEntitySystem
+namespace GameEntitySystem;
+
+public class Entity : IDisposable
 {
-	public class Entity : IDisposable
-	{
-		public struct FilteredComponentsEnumerable<T> : IEnumerable<T>, IEnumerable where T : class
-		{
-			private Entity m_entity;
+    public struct FilteredComponentsEnumerable<T> : IEnumerable<T>, IEnumerable where T : class
+    {
+        private Entity m_entity;
 
-			public FilteredComponentsEnumerable(Entity entity)
-			{
-				m_entity = entity;
-			}
+        public FilteredComponentsEnumerable(Entity entity)
+        {
+            m_entity = entity;
+        }
 
-			public FilteredComponentsEnumerator<T> GetEnumerator()
-			{
-				return new FilteredComponentsEnumerator<T>(m_entity);
-			}
+        public FilteredComponentsEnumerator<T> GetEnumerator()
+        {
+            return new FilteredComponentsEnumerator<T>(m_entity);
+        }
 
-			IEnumerator<T> IEnumerable<T>.GetEnumerator()
-			{
-				return new FilteredComponentsEnumerator<T>(m_entity);
-			}
+        IEnumerator<T> IEnumerable<T>.GetEnumerator()
+        {
+            return new FilteredComponentsEnumerator<T>(m_entity);
+        }
 
-			IEnumerator IEnumerable.GetEnumerator()
-			{
-				return new FilteredComponentsEnumerator<T>(m_entity);
-			}
-		}
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return new FilteredComponentsEnumerator<T>(m_entity);
+        }
+    }
 
-		public struct FilteredComponentsEnumerator<T> : IEnumerator<T>, IDisposable, IEnumerator where T : class
-		{
-			private Entity m_entity;
+    public struct FilteredComponentsEnumerator<T> : IEnumerator<T>, IDisposable, IEnumerator where T : class
+    {
+        private Entity m_entity;
 
-			private int m_index;
+        private int m_index;
 
-			private T m_current;
+        private T? m_current;
 
-			public T Current => m_current;
+        public T? Current => m_current;
 
-			object IEnumerator.Current => m_current;
+        object? IEnumerator.Current => m_current;
 
-			public FilteredComponentsEnumerator(Entity entity)
-			{
-				m_entity = entity;
-				m_index = 0;
-				m_current = null;
-			}
+        public FilteredComponentsEnumerator(Entity entity)
+        {
+            m_entity = entity;
+            m_index = 0;
+            m_current = null;
+        }
 
-			public void Dispose()
-			{
-			}
+        public void Dispose()
+        {
+        }
 
-			public bool MoveNext()
-			{
-				while (m_index < m_entity.m_components.Count)
-				{
-					T val = m_entity.m_components[m_index++] as T;
-					if (val != null)
-					{
-						m_current = val;
-						return true;
-					}
-				}
-				m_current = null;
-				return false;
-			}
+        public bool MoveNext()
+        {
+            while (m_index < m_entity.m_components.Count)
+            {
+                T val = m_entity.m_components[m_index++] as T;
+                if (val != null)
+                {
+                    m_current = val;
+                    return true;
+                }
+            }
 
-			public void Reset()
-			{
-				m_index = 0;
-				m_current = null;
-			}
-		}
+            m_current = null;
+            return false;
+        }
 
-		private Project m_project;
+        public void Reset()
+        {
+            m_index = 0;
+            m_current = null;
+        }
+    }
 
-		private ValuesDictionary m_valuesDictionary;
+    private Project m_project;
 
-		private List<Component> m_components = new List<Component>();
+    private ValuesDictionary m_valuesDictionary;
 
-		public bool m_isAddedToProject;
+    private List<Component> m_components = new List<Component>();
 
-		public ushort EntityId { get; set; }
+    public bool m_isAddedToProject;
 
-		public Project Project => m_project;
+    public ushort EntityId { get; set; }
 
-		public ValuesDictionary ValuesDictionary => m_valuesDictionary;
+    public Project Project => m_project;
 
-		public bool IsAddedToProject => m_isAddedToProject;
+    public ValuesDictionary ValuesDictionary => m_valuesDictionary;
 
-		public ReadOnlyList<Component> Components => new ReadOnlyList<Component>(m_components);
+    public bool IsAddedToProject => m_isAddedToProject;
 
-		public event EventHandler EntityAdded;
+    public ReadOnlyList<Component> Components => new ReadOnlyList<Component>(m_components);
 
-		public event EventHandler EntityRemoved;
+    public event EventHandler EntityAdded;
 
-		public Entity(Project project, ValuesDictionary valuesDictionary)
-		{
-			if (valuesDictionary.DatabaseObject.Type != project.GameDatabase.EntityTemplateType)
-			{
-				throw new InvalidOperationException("ValuesDictionary was not created from EntityTemplate.");
-			}
-			m_project = project;
-			m_valuesDictionary = valuesDictionary;
-			List<KeyValuePair<int, Component>> list = new List<KeyValuePair<int, Component>>();
-			foreach (ValuesDictionary item in from x in valuesDictionary.Values
-				select x as ValuesDictionary into x
-				where x != null && x.DatabaseObject != null && x.DatabaseObject.Type == project.GameDatabase.MemberComponentTemplateType
-				select x)
-			{
-				bool value = item.GetValue<bool>("IsOptional");
-				string value2 = item.GetValue<string>("Class");
-				int value3 = item.GetValue<int>("LoadOrder");
-				Type type = TypeCache.FindType(value2, skipSystemAssemblies: false, !value);
-				if (type != null)
-				{
-					object obj;
-					try
-					{
-						obj = Activator.CreateInstance(type);
-					}
-					catch (TargetInvocationException ex)
-					{
-						throw ex.InnerException;
-					}
-					Component component = obj as Component;
-					if (component == null)
-					{
-						throw new InvalidOperationException($"Type \"{value2}\" cannot be used as a component because it does not inherit from Component class.");
-					}
-					component.Initialize(this, item);
-					list.Add(new KeyValuePair<int, Component>(value3, component));
-				}
-			}
-			list.Sort((KeyValuePair<int, Component> x, KeyValuePair<int, Component> y) => x.Key - y.Key);
-			m_components = new List<Component>(list.Select((KeyValuePair<int, Component> x) => x.Value));
-		}
+    public event EventHandler EntityRemoved;
 
-		public Component FindComponent(Type type, string name, bool throwOnError)
-		{
-			foreach (Component component in m_components)
-			{
-				if (type.GetTypeInfo().IsAssignableFrom(component.GetType().GetTypeInfo()) && (string.IsNullOrEmpty(name) || component.ValuesDictionary.DatabaseObject.Name == name))
-				{
-					return component;
-				}
-			}
-			if (throwOnError)
-			{
-				if (string.IsNullOrEmpty(name))
-				{
-					throw new Exception($"Required component {type.FullName} does not exist in entity.");
-				}
-				throw new Exception($"Required component {type.FullName} with name \"{name}\" does not exist in entity.");
-			}
-			return null;
-		}
+    public Entity(Project project, ValuesDictionary valuesDictionary)
+    {
+        if (valuesDictionary.DatabaseObject.Type != project.GameDatabase.EntityTemplateType)
+        {
+            throw new InvalidOperationException("ValuesDictionary was not created from EntityTemplate.");
+        }
 
-		public T FindComponent<T>() where T : class
-		{
-			return FindComponent(typeof(T), null, throwOnError: false) as T;
-		}
+        m_project = project;
+        m_valuesDictionary = valuesDictionary;
+        List<KeyValuePair<int, Component>> list = new List<KeyValuePair<int, Component>>();
+        foreach (ValuesDictionary item in from x in valuesDictionary.Values
+                 select x as ValuesDictionary
+                 into x
+                 where x != null && x.DatabaseObject != null &&
+                       x.DatabaseObject.Type == project.GameDatabase.MemberComponentTemplateType
+                 select x)
+        {
+            bool value = item.GetValue<bool>("IsOptional");
+            string value2 = item.GetValue<string>("Class");
+            int value3 = item.GetValue<int>("LoadOrder");
+            Type type = TypeCache.FindType(value2, skipSystemAssemblies: false, !value);
+            if (type != null)
+            {
+                object obj;
+                try
+                {
+                    obj = Activator.CreateInstance(type);
+                }
+                catch (TargetInvocationException ex)
+                {
+                    throw ex.InnerException;
+                }
 
-		public T FindComponent<T>(bool throwOnError) where T : class
-		{
-			return FindComponent(typeof(T), null, throwOnError) as T;
-		}
+                Component component = obj as Component;
+                if (component == null)
+                {
+                    throw new InvalidOperationException(
+                        $"Type \"{value2}\" cannot be used as a component because it does not inherit from Component class.");
+                }
 
-		public T FindComponent<T>(string name, bool throwOnError) where T : class
-		{
-			return FindComponent(typeof(T), name, throwOnError) as T;
-		}
+                component.Initialize(this, item);
+                list.Add(new KeyValuePair<int, Component>(value3, component));
+            }
+        }
 
-		public FilteredComponentsEnumerable<T> FindComponents<T>() where T : class
-		{
-			return new FilteredComponentsEnumerable<T>(this);
-		}
+        list.Sort((KeyValuePair<int, Component> x, KeyValuePair<int, Component> y) => x.Key - y.Key);
+        m_components = new List<Component>(list.Select((KeyValuePair<int, Component> x) => x.Value));
+    }
 
-		public void Dispose()
-		{
-			foreach (Component component in m_components)
-			{
-				try
-				{
-					component.Dispose();
-				}
-				catch (Exception e) { 
-				
-				}
-			}
-		}
+    public Component? FindComponent(Type type, string? name, bool throwOnError)
+    {
+        foreach (var component in m_components)
+        {
+            if (type.GetTypeInfo().IsAssignableFrom(component.GetType().GetTypeInfo()) &&
+                (string.IsNullOrEmpty(name) ||
+                 component.ValuesDictionary.DatabaseObject.Name == name)
+               )
+            {
+                return component;
+            }
+        }
 
-		public List<Entity> InternalGetOwnedEntities()
-		{
-			List<Entity> list = null;
-			foreach (Component component in m_components)
-			{
-				IEnumerable<Entity> ownedEntities = component.GetOwnedEntities();
-				list = ((list != null) ? list : new List<Entity>());
-				list.AddRange(ownedEntities);
-			}
-			return list;
-		}
+        if (!throwOnError) return null;
+        if (string.IsNullOrEmpty(name))
+        {
+            throw new Exception($"Required component {type.FullName} does not exist in entity.");
+        }
 
-		public void publicLoadEntity(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
-		{
-			foreach (Component component in m_components)
-			{
-				try
-				{
-					component.Load(component.ValuesDictionary, idToEntityMap);
-				}
-				catch (Exception innerException)
-				{
-					throw new InvalidOperationException($"Error loading component {component.GetType().FullName}.", innerException);
-				}
-			}
-		}
+        throw new Exception($"Required component {type.FullName} with name \"{name}\" does not exist in entity.");
+    }
 
-		public void InternalSaveEntity(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
-		{
-			foreach (Component component in Components)
-			{
-				ValuesDictionary valuesDictionary2 = new ValuesDictionary();
-				component.Save(valuesDictionary2, entityToIdMap);
-				if (valuesDictionary2.Count > 0)
-				{
-					valuesDictionary.SetValue(component.ValuesDictionary.DatabaseObject.Name, valuesDictionary2);
-				}
-			}
-		}
+    public T? FindComponent<T>() where T : class
+    {
+        return FindComponent(typeof(T), null, throwOnError: false) as T;
+    }
 
-		public void FireEntityAddedEvent()
-		{
-			EntityAdded?.Invoke(this, EventArgs.Empty);
-		}
+    public T? FindComponent<T>(bool throwOnError) where T : class
+    {
+        return FindComponent(typeof(T), null, throwOnError) as T;
+    }
 
-		public void FireEntityRemovedEvent()
-		{
-			EntityRemoved?.Invoke(this, EventArgs.Empty);
-		}
-	}
+    public T? FindComponent<T>(string name, bool throwOnError) where T : class
+    {
+        return FindComponent(typeof(T), name, throwOnError) as T;
+    }
+
+    public FilteredComponentsEnumerable<T> FindComponents<T>() where T : class
+    {
+        return new FilteredComponentsEnumerable<T>(this);
+    }
+
+    public void Dispose()
+    {
+        foreach (Component component in m_components)
+        {
+            try
+            {
+                component.Dispose();
+            }
+            catch (Exception e)
+            {
+            }
+        }
+    }
+
+    public List<Entity> InternalGetOwnedEntities()
+    {
+        List<Entity> list = [];
+        foreach (var component in m_components)
+        {
+            var ownedEntities = component.GetOwnedEntities();
+            list.AddRange(ownedEntities);
+        }
+
+        return list;
+    }
+
+    public void publicLoadEntity(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+    {
+        foreach (var component in m_components)
+        {
+            try
+            {
+                component.Load(component.ValuesDictionary, idToEntityMap);
+            }
+            catch (Exception innerException)
+            {
+                throw new InvalidOperationException($"Error loading component {component.GetType().FullName}.",
+                    innerException);
+            }
+        }
+    }
+
+    public void InternalSaveEntity(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+    {
+        foreach (var component in Components)
+        {
+            var valuesDictionary2 = new ValuesDictionary();
+            component.Save(valuesDictionary2, entityToIdMap);
+            if (valuesDictionary2.Count > 0)
+            {
+                valuesDictionary.SetValue(component.ValuesDictionary.DatabaseObject.Name, valuesDictionary2);
+            }
+        }
+    }
+
+    public void FireEntityAddedEvent()
+    {
+        EntityAdded?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void FireEntityRemovedEvent()
+    {
+        EntityRemoved?.Invoke(this, EventArgs.Empty);
+    }
 }

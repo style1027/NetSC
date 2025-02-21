@@ -1,15 +1,14 @@
-namespace Engine.Serialization
-{
-	internal class Int16Serializer : ISerializer<short>
-	{
-		public void Serialize(InputArchive archive, ref short value)
-		{
-			archive.Serialize(null, ref value);
-		}
+namespace Engine.Serialization;
 
-		public void Serialize(OutputArchive archive, short value)
-		{
-			archive.Serialize(null, value);
-		}
-	}
+internal class Int16Serializer : ISerializer<short>
+{
+    public void Serialize(InputArchive archive, ref short value)
+    {
+        archive.Serialize(null, ref value);
+    }
+
+    public void Serialize(OutputArchive archive, short value)
+    {
+        archive.Serialize(null, value);
+    }
 }

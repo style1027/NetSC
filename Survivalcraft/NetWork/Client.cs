@@ -4,114 +4,113 @@ using System.Net;
 using GameEntitySystem;
 using LiteNetLib;
 
-namespace Game.NetWork
+namespace Game.NetWork;
+
+public class Client
 {
-    public class Client
+    public bool IsLocalRemote { get; set; }
+
+    public string Nickname { get; set; }
+
+    public byte ID { get; internal set; }
+
+    public Guid GUID { get; internal set; }
+
+    public Guid TokenId { get; internal set; }
+
+    public bool Granted { get; internal set; }
+
+    public NetPeer Peer { get; internal set; }
+
+    public ConnectionRequest Request { get; internal set; }
+
+    public IPEndPoint IPPoint { get; internal set; }
+
+    public ProjectNet ProjectNet { get; private set; }
+
+    public SubsystemPlayers SubsystemPlayers { get; private set; }
+
+    public bool IsConnected => Peer != null && Peer.ConnectionState != ConnectionState.Disconnected;
+
+    public string CommunityAccountId { get; set; } = "-1";
+
+    public ClientState State { get; set; }
+
+    public PlayerData PlayerData { get { return SubsystemPlayers.PlayersData.Find(p => p.ClientId == ID); } }
+
+    public Entity CachePlayerEntity { get; set; }
+
+    /// <summary>
+    /// 是否在连接成功列表
+    /// </summary>
+    public bool IsAddedToNetNode { get; private set; }
+
+    //服务器本身构造
+    public Client(Guid guid, ProjectNet project)
     {
-        public bool IsLocalRemote { get; set; }
+        GUID = guid;
+        ProjectNet = project;
+        State = ClientState.Connected;
+        TokenId = Guid.NewGuid();
+    }
 
-        public string Nickname { get; set; }
+    /// <summary>
+    /// 服务端创建新的Client
+    /// </summary>
+    /// <param name="netPeer">peer</param>
+    /// <param name="id">客户端ID</param>
+    /// <param name="tokenId">客户端tokenId</param>
+    /// <param name="guid">客户端Guid</param>
+    /// <param name="projectNet">Project</param>
+    /// <param name="dataId">社区账号ID</param>
+    /// <param name="nickName">社区昵称</param>
+    public Client(NetPeer netPeer, byte id, Guid tokenId, Guid guid, ProjectNet projectNet, string dataId, string nickName)
+    {
+        ID = id;
+        GUID = guid;
+        TokenId = tokenId;
+        ProjectNet = projectNet;
+        Nickname = nickName;
+        CommunityAccountId = dataId;
+        Peer = netPeer;
+        IsAddedToNetNode = true;
+    }
 
-        public byte ID { get; internal set; }
+    public Client(IPEndPoint iPEndPoint)
+    {
+        IPPoint = iPEndPoint;
+        State = ClientState.NotConnected;
+    }
+    public Client(ConnectionRequest request)
+    {
+        Request = request;
+        IPPoint = request.RemoteEndPoint;
+        State = ClientState.NotConnected;
+    }
+    public Client(NetPeer peer)
+    {
+        Peer = peer;
+        State = ClientState.NotConnected;
+        TokenId = Guid.NewGuid();
+    }
 
-        public Guid GUID { get; internal set; }
+    public void SetProjet(ProjectNet project)
+    {
+        ProjectNet = project;
+        SubsystemPlayers = ProjectNet.FindSubsystem<SubsystemPlayers>();
+    }
 
-        public Guid TokenId { get; internal set; }
+    public override bool Equals(object obj) => obj is Client c && c.ID == ID;
 
-        public bool Granted { get; internal set; }
+    public override int GetHashCode() => GUID.GetHashCode();
 
-        public NetPeer Peer { get; internal set; }
+    public static bool operator ==(Client a, Client b)
+    {
+        return a is null && b is null || !(a is null) && !(b is null) && a.ID == b.ID;
+    }
 
-        public ConnectionRequest Request { get; internal set; }
+    public static bool operator !=(Client a, Client b) => !(a == b);
 
-        public IPEndPoint IPPoint { get; internal set; }
+    public override string ToString() => $"Client : {{ID : {ID}, GUID : {GUID}}}";
 
-        public ProjectNet ProjectNet { get; private set; }
-
-        public SubsystemPlayers SubsystemPlayers { get; private set; }
-
-        public bool IsConnected => Peer != null && Peer.ConnectionState != ConnectionState.Disconnected;
-
-        public string CommunityAccountId { get; set; } = "-1";
-
-        public ClientState State { get; set; }
-
-        public PlayerData PlayerData { get { return SubsystemPlayers.PlayersData.Find(p => p.ClientId == ID); } }
-
-        public Entity CachePlayerEntity { get; set; }
-
-        /// <summary>
-        /// 是否在连接成功列表
-        /// </summary>
-        public bool IsAddedToNetNode { get; private set; }
-
-        //服务器本身构造
-        public Client(Guid guid, ProjectNet project)
-        {
-            GUID = guid;
-            ProjectNet = project;
-            State = ClientState.Connected;
-            TokenId = Guid.NewGuid();
-        }
-
-        /// <summary>
-        /// 服务端创建新的Client
-        /// </summary>
-        /// <param name="netPeer">peer</param>
-        /// <param name="id">客户端ID</param>
-        /// <param name="tokenId">客户端tokenId</param>
-        /// <param name="guid">客户端Guid</param>
-        /// <param name="projectNet">Project</param>
-        /// <param name="dataId">社区账号ID</param>
-        /// <param name="nickName">社区昵称</param>
-        public Client(NetPeer netPeer, byte id, Guid tokenId, Guid guid, ProjectNet projectNet, string dataId, string nickName)
-        {
-            ID = id;
-            GUID = guid;
-            TokenId = tokenId;
-            ProjectNet = projectNet;
-            Nickname = nickName;
-            CommunityAccountId = dataId;
-            Peer = netPeer;
-            IsAddedToNetNode = true;
-        }
-
-        public Client(IPEndPoint iPEndPoint)
-        {
-            IPPoint = iPEndPoint;
-            State = ClientState.NotConnected;
-        }
-        public Client(ConnectionRequest request)
-        {
-            Request = request;
-            IPPoint = request.RemoteEndPoint;
-            State = ClientState.NotConnected;
-        }
-        public Client(NetPeer peer)
-        {
-            Peer = peer;
-            State = ClientState.NotConnected;
-            TokenId = Guid.NewGuid();
-        }
-
-        public void SetProjet(ProjectNet project)
-        {
-            ProjectNet = project;
-            SubsystemPlayers = ProjectNet.FindSubsystem<SubsystemPlayers>();
-        }
-
-        public override bool Equals(object obj) => obj is Client c && c.ID == ID;
-
-		public override int GetHashCode() => GUID.GetHashCode();
-
-		public static bool operator ==(Client a, Client b)
-        {
-            return a is null && b is null || !(a is null) && !(b is null) && a.ID == b.ID;
-        }
-
-		public static bool operator !=(Client a, Client b) => !(a == b);
-
-		public override string ToString() => $"Client : {{ID : {ID}, GUID : {GUID}}}";
-
-	}
 }

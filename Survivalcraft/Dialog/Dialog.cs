@@ -1,13 +1,12 @@
 using Engine;
 
-namespace Game
+namespace Game;
+
+public class Dialog : CanvasWidget
 {
-	public class Dialog : CanvasWidget
-	{
-		public Dialog()
-		{
-			IsHitTestVisible = true;
-            Size = new Vector2(1f / 0f);
-		}
-	}
+    public Dialog()
+    {
+        IsHitTestVisible = true;
+        Size = new Vector2(1f / 0f);
+    }
 }

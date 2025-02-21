@@ -1,32 +1,31 @@
 using System.Collections.Generic;
 
-namespace GameEntitySystem
+namespace GameEntitySystem;
+
+public class EntityToIdMap
 {
-	public class EntityToIdMap
-	{
-		private Dictionary<Entity, int> m_map;
+    private Dictionary<Entity, int> m_map;
 
-		public EntityToIdMap(Dictionary<Entity, int> map)
-		{
-			m_map = map;
-		}
+    public EntityToIdMap(Dictionary<Entity, int> map)
+    {
+        m_map = map;
+    }
 
-		public int FindId(Entity entity)
-		{
-			if (entity != null && m_map.TryGetValue(entity, out int value))
-			{
-				return value;
-			}
-			return 0;
-		}
+    public int FindId(Entity entity)
+    {
+        if (entity != null && m_map.TryGetValue(entity, out int value))
+        {
+            return value;
+        }
+        return 0;
+    }
 
-		public int FindId(Component component)
-		{
-			if (component == null)
-			{
-				return 0;
-			}
-			return FindId(component.Entity);
-		}
-	}
+    public int FindId(Component component)
+    {
+        if (component == null)
+        {
+            return 0;
+        }
+        return FindId(component.Entity);
+    }
 }

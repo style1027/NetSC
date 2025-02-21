@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum ViewAngleMode
 {
-	public enum ViewAngleMode
-	{
-		Normal,
-		Narrow,
-		Wide
-	}
+    Normal,
+    Narrow,
+    Wide
 }

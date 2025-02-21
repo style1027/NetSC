@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class PlayerInfo
 {
-	public class PlayerInfo
-	{
-		public string CharacterSkinName = string.Empty;
-	}
+    public string CharacterSkinName = string.Empty;
 }

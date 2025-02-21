@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class GraniteBlock : PaintedCubeBlock
-	{
-		public const int Index = 3;
+namespace Game;
 
-		public GraniteBlock()
-			: base(24)
-		{
-		}
-	}
+public class GraniteBlock : PaintedCubeBlock
+{
+    public const int Index = 3;
+
+    public GraniteBlock()
+        : base(24)
+    {
+    }
 }

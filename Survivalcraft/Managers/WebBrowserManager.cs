@@ -1,34 +1,33 @@
 using Engine;
 using System;
 
-namespace Game
+namespace Game;
+
+public static class WebBrowserManager
 {
-	public static class WebBrowserManager
-	{
-		public static void LaunchBrowser(string url)
-		{
-			AnalyticsManager.LogEvent("[WebBrowserManager] Launching browser", new AnalyticsParameter("Url", url));
-			if (!url.Contains("://"))
-			{
-				url = "http://" + url;
-			}
-			try
-			{
+    public static void LaunchBrowser(string url)
+    {
+        AnalyticsManager.LogEvent("[WebBrowserManager] Launching browser", new AnalyticsParameter("Url", url));
+        if (!url.Contains("://"))
+        {
+            url = "http://" + url;
+        }
+        try
+        {
 #if DESKTOP
-                System.Diagnostics.Process.Start(url);
+            System.Diagnostics.Process.Start(url);
 #endif
 #if ANDROID
-                Engine.Window.Activity.OpenLink(url);
+            Engine.Window.Activity.OpenLink(url);
 #endif
-            }
-            catch (Exception ex)
-			{
-				Log.Error(string.Format("Error launching web browser with URL \"{0}\". Reason: {1}", new object[2]
-				{
-					url,
-					ex.Message
-				}));
-			}
-		}
-	}
+        }
+        catch (Exception ex)
+        {
+            Log.Error(string.Format("Error launching web browser with URL \"{0}\". Reason: {1}", new object[2]
+            {
+                url,
+                ex.Message
+            }));
+        }
+    }
 }

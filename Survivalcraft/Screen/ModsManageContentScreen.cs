@@ -8,6 +8,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
+namespace Game;
+
 public class ModsManageContentScreen : Screen
 {
     public static string fName = "ModsManageContentScreen";

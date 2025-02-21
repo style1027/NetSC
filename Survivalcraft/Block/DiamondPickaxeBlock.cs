@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class DiamondPickaxeBlock : PickaxeBlock
-	{
-		public const int Index = 115;
+namespace Game;
 
-		public DiamondPickaxeBlock()
-			: base(47, 182)
-		{
-		}
-	}
+public class DiamondPickaxeBlock : PickaxeBlock
+{
+    public const int Index = 115;
+
+    public DiamondPickaxeBlock()
+        : base(47, 182)
+    {
+    }
 }

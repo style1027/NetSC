@@ -1,72 +1,74 @@
+#if DESKTOP
 using System;
 using System.IO;
 using System.Windows.Forms;
 
-namespace Game
+namespace Game;
+
+public class DiskExternalContentProvider : IExternalContentProvider
 {
-    public class DiskExternalContentProvider : IExternalContentProvider
+    public string DisplayName => "disk";
+
+    public bool SupportsLinks => false;
+
+    public bool SupportsListing => false;
+
+    public bool RequiresLogin => false;
+
+    public bool IsLoggedIn => true;
+
+    public string Description => "No login required; Save to disk";
+
+    public void Dispose()
     {
-        public string DisplayName => "disk";
+    }
 
-        public bool SupportsLinks => false;
+    public void Download(string path, CancellableProgress progress, Action<Stream> success, Action<Exception> failure)
+    {
+        failure(new NotSupportedException());
+    }
 
-        public bool SupportsListing => false;
+    public void Link(string path, CancellableProgress progress, Action<string> success, Action<Exception> failure)
+    {
+        failure(new NotSupportedException());
+    }
 
-        public bool RequiresLogin => false;
+    public void List(string path, CancellableProgress progress, Action<ExternalContentEntry> success, Action<Exception> failure)
+    {
+        failure(new NotSupportedException());
+    }
 
-        public bool IsLoggedIn => true;
+    public void Login(CancellableProgress progress, Action success, Action<Exception> failure)
+    {
+        failure(new NotSupportedException());
+    }
 
-        public string Description => "No login required; Save to disk";
+    public void Logout()
+    {
+        throw new NotSupportedException();
+    }
 
-        public void Dispose()
+    public void Upload(string path, Stream stream, CancellableProgress progress, Action<string> success, Action<Exception> failure)
+    {
+        var saveFileDialog1 = new SaveFileDialog
         {
-        }
-
-        public void Download(string path, CancellableProgress progress, Action<Stream> success, Action<Exception> failure)
+            Filter = "Survivalcraft World|*.scworld",
+            Title = "Save an Survivalcraft World File"
+        };
+        saveFileDialog1.ShowDialog();
+        try
         {
-            failure(new NotSupportedException());
-        }
-
-        public void Link(string path, CancellableProgress progress, Action<string> success, Action<Exception> failure)
-        {
-            failure(new NotSupportedException());
-        }
-
-        public void List(string path, CancellableProgress progress, Action<ExternalContentEntry> success, Action<Exception> failure)
-        {
-            failure(new NotSupportedException());
-        }
-
-        public void Login(CancellableProgress progress, Action success, Action<Exception> failure)
-        {
-            failure(new NotSupportedException());
-        }
-
-        public void Logout()
-        {
-            throw new NotSupportedException();
-        }
-
-        public void Upload(string path, Stream stream, CancellableProgress progress, Action<string> success, Action<Exception> failure)
-        {
-            var saveFileDialog1 = new SaveFileDialog
+            using (Stream s = saveFileDialog1.OpenFile())
             {
-                Filter = "Survivalcraft World|*.scworld",
-                Title = "Save an Survivalcraft World File"
-            };
-            saveFileDialog1.ShowDialog();
-            try
-            {
-                using (Stream s = saveFileDialog1.OpenFile())
-                {
-                    stream.CopyTo(s);
-                }
-                success(null);
+                stream.CopyTo(s);
             }
-            catch (Exception e)
-            {
-                failure(e);
-            }
+            success(null);
+        }
+        catch (Exception e)
+        {
+            failure(e);
         }
     }
 }
+
+#endif

@@ -1,8 +1,7 @@
-namespace Game
+namespace Game;
+
+public enum VrEye
 {
-	public enum VrEye
-	{
-		Left,
-		Right
-	}
+    Left,
+    Right
 }

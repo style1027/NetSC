@@ -1,12 +1,11 @@
-namespace Game
-{
-	public interface IDrawable
-	{
-		int[] DrawOrders
-		{
-			get;
-		}
+namespace Game;
 
-		void Draw(Camera camera, int drawOrder);
-	}
+public interface IDrawable
+{
+    int[] DrawOrders
+    {
+        get;
+    }
+
+    void Draw(Camera camera, int drawOrder);
 }

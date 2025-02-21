@@ -1,13 +1,12 @@
 using Engine;
 
-namespace Game
+namespace Game;
+
+public struct FluidInfo
 {
-	public struct FluidInfo
-	{
-		public FluidBlock Block;
+    public FluidBlock Block;
 
-		public float SurfaceHeight;
+    public float SurfaceHeight;
 
-		public Vector2 FlowSpeed;
-	}
+    public Vector2 FlowSpeed;
 }

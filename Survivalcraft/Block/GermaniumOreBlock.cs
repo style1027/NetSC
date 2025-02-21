@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class GermaniumOreBlock : CubeBlock
 {
-	public class GermaniumOreBlock : CubeBlock
-	{
-		public const int Index = 148;
-	}
+    public const int Index = 148;
 }

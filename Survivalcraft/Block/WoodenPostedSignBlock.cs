@@ -1,12 +1,11 @@
-namespace Game
-{
-	public class WoodenPostedSignBlock : PostedSignBlock
-	{
-		public const int Index = 97;
+namespace Game;
 
-		public WoodenPostedSignBlock()
-			: base("Models/WoodenSign", 23, 98)
-		{
-		}
-	}
+public class WoodenPostedSignBlock : PostedSignBlock
+{
+    public const int Index = 97;
+
+    public WoodenPostedSignBlock()
+        : base("Models/WoodenSign", 23, 98)
+    {
+    }
 }

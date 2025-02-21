@@ -1,9 +1,8 @@
-namespace Engine.Graphics
+namespace Engine.Graphics;
+
+public enum DepthFormat
 {
-	public enum DepthFormat
-	{
-		None,
-		Depth16,
-		Depth24Stencil8
-	}
+    None,
+    Depth16,
+    Depth24Stencil8
 }

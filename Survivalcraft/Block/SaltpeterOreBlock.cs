@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class SaltpeterOreBlock : CubeBlock
 {
-	public class SaltpeterOreBlock : CubeBlock
-	{
-		public const int Index = 100;
-	}
+    public const int Index = 100;
 }

@@ -1,11 +1,10 @@
-namespace Engine.Media
+namespace Engine.Media;
+
+public class ModelBoneData
 {
-	public class ModelBoneData
-	{
-		public string Name;
+    public string Name;
 
-		public int ParentBoneIndex;
+    public int ParentBoneIndex;
 
-		public Matrix Transform;
-	}
+    public Matrix Transform;
 }

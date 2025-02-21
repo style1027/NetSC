@@ -1,7 +1,6 @@
-namespace Game
+namespace Game;
+
+public class WhiteFlowerBlock : FlowerBlock
 {
-	public class WhiteFlowerBlock : FlowerBlock
-	{
-		public const int Index = 25;
-	}
+    public const int Index = 25;
 }

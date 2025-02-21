@@ -1,4 +1,4 @@
-#if NOGUI
+#if SERVER
 
 using Engine;
 using Game.NetWork;
@@ -11,84 +11,83 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Game.Server
+namespace Game.Server;
+
+// 权限等级管理
+public static class AuthLevelManager
 {
-    // 权限等级管理
-    public static class AuthLevelManager
+    private static string ConfigPath => Storage.GetSystemPath("app:/Configs");
+
+    private static string LevelConfigFilePath => ConfigPath + "/LevelConfig.json";
+
+    public static Dictionary<string,int> UserLevelDictionary = new Dictionary<string, int>();
+    public static void Initialize()
     {
-        private static string ConfigPath => Storage.GetSystemPath("app:/Configs");
-
-        private static string LevelConfigFilePath => ConfigPath + "/LevelConfig.json";
-
-        public static Dictionary<string,int> UserLevelDictionary = new Dictionary<string, int>();
-        public static void Initialize()
+        if(Directory.Exists(ConfigPath) == false)
         {
-            if(Directory.Exists(ConfigPath) == false)
-            {
-                Directory.CreateDirectory(ConfigPath);
-            }
-            LoadLevelConfig();
+            Directory.CreateDirectory(ConfigPath);
         }
+        LoadLevelConfig();
+    }
 
-        public static void LoadLevelConfig()
+    public static void LoadLevelConfig()
+    {
+        if(File.Exists(LevelConfigFilePath) == false)
         {
-            if(File.Exists(LevelConfigFilePath) == false)
-            {
-                return;
-            }
-            using (StreamReader file = File.OpenText(LevelConfigFilePath))
-            {
-                string jsonText = file.ReadToEnd();
-                UserLevelDictionary = JsonConvert.DeserializeObject<Dictionary<string,int>>(jsonText);
-            }
+            return;
         }
-
-        public static void SaveLevelConfig()
+        using (StreamReader file = File.OpenText(LevelConfigFilePath))
         {
-            string jsonText = JsonConvert.SerializeObject(UserLevelDictionary);
+            string jsonText = file.ReadToEnd();
+            UserLevelDictionary = JsonConvert.DeserializeObject<Dictionary<string,int>>(jsonText);
+        }
+    }
 
-            using (FileStream fileStream = File.Open(LevelConfigFilePath, System.IO.FileMode.Create))
+    public static void SaveLevelConfig()
+    {
+        string jsonText = JsonConvert.SerializeObject(UserLevelDictionary);
+
+        using (FileStream fileStream = File.Open(LevelConfigFilePath, System.IO.FileMode.Create))
+        {
+            using (StreamWriter fileWrite = new StreamWriter(fileStream))
             {
-                using (StreamWriter fileWrite = new StreamWriter(fileStream))
-                {
-                    fileWrite.Write(jsonText);
-                }
+                fileWrite.Write(jsonText);
             }
         }
+    }
 
-        public static void SetUserLevel(string id, int level)
-        {
-            UserLevelDictionary[id] = level;
-            // SaveLevelConfig();
-        }
+    public static void SetUserLevel(string id, int level)
+    {
+        UserLevelDictionary[id] = level;
+        // SaveLevelConfig();
+    }
 
-        public static int GetUserLevel(Client client)
+    public static int GetUserLevel(Client client)
+    {
+        if (client == null) return -1;
+        string id = client.CommunityAccountId;
+        if (!UserLevelDictionary.TryGetValue(id, out int level))
         {
-            if (client == null) return -1;
-            string id = client.CommunityAccountId;
-            if (!UserLevelDictionary.TryGetValue(id, out int level))
-            {
-                UserLevelDictionary[id] = 0;
-                level = 0;
-            }
-            if(level == 0 && client.PlayerData.ServerManager)
-            {
-                level = 10000; //如果为服管理，默认10000
-            }
-            // SaveLevelConfig();
-            return level;
+            UserLevelDictionary[id] = 0;
+            level = 0;
         }
+        if(level == 0 && client.PlayerData.ServerManager)
+        {
+            level = 10000; //如果为服管理，默认10000
+        }
+        // SaveLevelConfig();
+        return level;
+    }
 
-        public static int GetUserLevel(string id)
+    public static int GetUserLevel(string id)
+    {
+        if (!UserLevelDictionary.TryGetValue(id, out int level))
         {
-            if (!UserLevelDictionary.TryGetValue(id, out int level))
-            {
-                UserLevelDictionary[id] = 0;
-                level = 0;
-            }
-            // SaveLevelConfig();
-            return level;
+            UserLevelDictionary[id] = 0;
+            level = 0;
         }
+        // SaveLevelConfig();
+        return level;
     }
 }
 

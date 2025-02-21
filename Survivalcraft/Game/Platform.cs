@@ -1,11 +1,10 @@
-namespace Game
+namespace Game;
+
+public enum Platform
 {
-	public enum Platform
-	{
-		Desktop,
-		Android,
-		Ios,
-		Windows81,
-		WindowsPhone81
-	}
+    Desktop,
+    Android,
+    Ios,
+    Windows81,
+    WindowsPhone81
 }

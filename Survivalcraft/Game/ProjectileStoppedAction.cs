@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum ProjectileStoppedAction
 {
-	public enum ProjectileStoppedAction
-	{
-		TurnIntoPickable,
-		Disappear,
-		DoNothing
-	}
+    TurnIntoPickable,
+    Disappear,
+    DoNothing
 }

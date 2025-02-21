@@ -1,9 +1,8 @@
-namespace Game
+namespace Game;
+
+public enum SpawnLocationType
 {
-	public enum SpawnLocationType
-	{
-		Surface,
-		Cave,
-		Water
-	}
+    Surface,
+    Cave,
+    Water
 }
