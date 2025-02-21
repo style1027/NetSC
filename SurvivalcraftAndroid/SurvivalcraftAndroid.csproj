@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net8.0-android34.0</TargetFramework>
+        <SupportedOSPlatformVersion>21</SupportedOSPlatformVersion>
+        <OutputType>Exe</OutputType>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <ApplicationId>com.candy.SurvivalcraftNet2.4</ApplicationId>
+        <ApplicationVersion>1</ApplicationVersion>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <IsTrimmable>false</IsTrimmable>
+        <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
+        <Platforms>AnyCPU</Platforms>
+    </PropertyGroup>
+    <PropertyGroup>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="..\Survivalcraft\Block\**\*.cs" LinkBase="Block"/>
+        <Compile Include="..\Survivalcraft\Compare\**\*.cs" LinkBase="Compare"/>
+        <Compile Include="..\Survivalcraft\Component\**\*.cs" LinkBase="Component"/>
+        <Compile Include="..\Survivalcraft\ContentProvider\**\*.cs" LinkBase="ContentProvider"/>
+        <Compile Include="..\Survivalcraft\Dialog\**\*.cs" LinkBase="Dialog"/>
+        <Compile Include="..\Survivalcraft\Game\**\*.cs" LinkBase="Game"/>
+        <Compile Include="..\Survivalcraft\IContentReader\**\*.cs" LinkBase="IContentReader"/>
+        <Compile Include="..\Survivalcraft\Managers\**\*.cs" LinkBase="Managers"/>
+        <Compile Include="..\Survivalcraft\ModsManager\**\*.cs" LinkBase="ModsManager"/>
+        <Compile Include="..\Survivalcraft\NetWork\**\*.cs" LinkBase="NetWork"/>
+        <Compile Include="..\Survivalcraft\Screen\**\*.cs" LinkBase="Screen"/>
+        <Compile Include="..\Survivalcraft\Server\**\*.cs" LinkBase="Server"/>
+        <Compile Include="..\Survivalcraft\SimpleJson\**\*.cs" LinkBase="SimpleJson"/>
+        <Compile Include="..\Survivalcraft\SimpleJson.Reflection\**\*.cs" LinkBase="SimpleJson.Reflection"/>
+        <Compile Include="..\Survivalcraft\Subsystem\**\*.cs" LinkBase="Subsystem"/>
+        <Compile Include="..\Survivalcraft\TerrainSerializer\**\*.cs" LinkBase="TerrainSerializer"/>
+        <Compile Include="..\Survivalcraft\VersionConvert\**\*.cs" LinkBase="VersionConvert"/>
+        <Compile Include="..\Survivalcraft\Widget\**\*.cs" LinkBase="Widget"/>
+        <Compile Include="..\Survivalcraft\ZipArchive\**\*.cs" LinkBase="ZipArchive"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <AndroidAsset Include="..\Survivalcraft\Content.scpak">
+            <Link>Assets\Content.scpak</Link>
+        </AndroidAsset>
+        <!--        <AndroidAsset Include="Assets\apppath.txt"/>-->
+        <!--        <AndroidAsset Include="Assets\DebugFont.dat"/>-->
+        <!--        <AndroidAsset Include="Assets\Lit.psh"/>-->
+        <!--        <AndroidAsset Include="Assets\Lit.vsh"/>-->
+        <!--        <AndroidAsset Include="Assets\Unlit.psh"/>-->
+        <!--        <AndroidAsset Include="Assets\Unlit.vsh"/>-->
+    </ItemGroup>
+    <ItemGroup>
+        <AndroidNativeLibrary Include="NativeLibrary\arm64-v8a\libcheck.so"/>
+        <AndroidNativeLibrary Include="NativeLibrary\arm64-v8a\libopenal32.so"/>
+        <AndroidNativeLibrary Include="NativeLibrary\armeabi-v7a\libcheck.so"/>
+        <AndroidNativeLibrary Include="NativeLibrary\x86\libcheck.so"/>
+        <AndroidNativeLibrary Include="NativeLibrary\x86_64\libcheck.so"/>
+    </ItemGroup>
+    <ItemGroup>
+        <AndroidResource Include="Resources\values\colors.xml"/>
+        <AndroidResource Include="Resources\values\styles.xml"/>
+        <AndroidResource Include="Resources\mipmap\icon.png"/>
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\EngineAndroid\EngineAndroid.csproj"/>
+        <ProjectReference Include="..\EntitySystemAndroid\EntitySystemAndroid.csproj"/>
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="LiteNetLib" Version="0.9.5.2"/>
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.3"/>
+        <PackageReference Include="SimpleJson" Version="0.38.0"/>
+    </ItemGroup>
+</Project>

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net8.0-android34.0</TargetFramework>
+        <SupportedOSPlatformVersion>21</SupportedOSPlatformVersion>
+        <LangVersion>12</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
+        <Platforms>AnyCPU</Platforms>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="..\Engine\Engine\**\*.cs" LinkBase="Engine"/>
+        <Compile Include="..\Engine\Engine.Audio\**\*.cs" LinkBase="Engine.Audio"/>
+        <Compile Include="..\Engine\Engine.Graphics\**\*.cs" LinkBase="Engine.Graphics"/>
+        <Compile Include="..\Engine\Engine.Input\**\*.cs" LinkBase="Engine.Input"/>
+        <Compile Include="..\Engine\Engine.Media\**\*.cs" LinkBase="Engine.Media"/>
+        <Compile Include="..\Engine\Engine.Serialization\**\*.cs" LinkBase="Engine.Serialization"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="..\Engine\Resources\icon.ico" Link="Resources\icon.ico" LogicalName="Engine.Resources.icon.ico"/>
+        <EmbeddedResource Include="..\Engine\Resources\Unlit.vsh" Link="Resources\Unlit.vsh" LogicalName="Engine.Resources.Unlit.vsh"/>
+        <EmbeddedResource Include="..\Engine\Resources\Unlit.psh" Link="Resources\Unlit.psh" LogicalName="Engine.Resources.Unlit.psh"/>
+        <EmbeddedResource Include="..\Engine\Resources\Lit.psh" Link="Resources\Lit.psh" LogicalName="Engine.Resources.Lit.psh"/>
+        <EmbeddedResource Include="..\Engine\Resources\Lit.vsh" Link="Resources\Lit.vsh" LogicalName="Engine.Resources.Lit.vsh"/>
+        <EmbeddedResource Include="..\Engine\Resources\Debugfont.lst" Link="Resources\Debugfont.lst" LogicalName="Engine.Resources.Debugfont.lst"/>
+        <EmbeddedResource Include="..\Engine\Resources\Debugfont.png" Link="Resources\Debugfont.png" LogicalName="Engine.Resources.Debugfont.png"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Flux.Jpeg.Core" Version="0.8.0" />
+      <PackageReference Include="Hjg.Pngcs" Version="1.1.4" />
+      <PackageReference Include="NVorbis" Version="0.10.5" />
+      <PackageReference Include="Xamarin.Legacy.OpenTK" Version="1.0.2" />
+    </ItemGroup>
+</Project>
