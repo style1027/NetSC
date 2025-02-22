@@ -330,10 +330,10 @@ namespace Game
                 }
                    
             }
-			if(Time.PeriodicEvent(20.0,0.0))
-			{
-                Log.Information($"客户端雾气预报: 当前时间={m_subsystemGameInfo.TotalElapsedGameTime}");
-            }
+			//if(Time.PeriodicEvent(20.0,0.0))
+			//{
+   //             Log.Information($"客户端雾气预报: 当前时间={m_subsystemGameInfo.TotalElapsedGameTime}");
+   //         }
            
             FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
                 if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)

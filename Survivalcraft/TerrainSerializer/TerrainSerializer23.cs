@@ -312,8 +312,12 @@ namespace Game
 			{
 				reader.BaseStream.Position = 4L;
 				DirectoryEntry[] array = new DirectoryEntry[512];
-				for (int i = 0; i < 512; i++)
+				for (int i = 0; i < 256; i++)
 				{
+                    //if (i == 253)
+                    //{
+                    //    int a = 1;
+                    //}
 					array[i] = ReadDirectoryEntry(reader);
 				}
 				return array;
@@ -342,7 +346,7 @@ namespace Game
 			private static void WriteDirectoryEntries(BinaryWriter writer, DirectoryEntry[] entries)
 			{
 				writer.BaseStream.Position = 4L;
-				for (int i = 0; i < 512; i++)
+				for (int i = 0; i < 256; i++)
 				{
 					WriteDirectoryEntry(writer, entries[i]);
 				}
@@ -408,9 +412,9 @@ namespace Game
         }
 
 
-		private const int WorstCaseChunkDataSize = 524800;
+		private const int WorstCaseChunkDataSize = 1049600;//524800
 
-		private object m_lock = new object();
+        private object m_lock = new object();
 
 		public IStorage m_storage;
 
@@ -455,11 +459,13 @@ namespace Game
 				}
 				catch (Exception e)
 				{
-					Log.Error(ExceptionManager.MakeFullErrorMessage(string.Format("Error loading chunk ({0},{1}).", new object[2]
+					Log.Error(ExceptionManager.MakeFullErrorMessage(string.Format("Error loading chunk ({0},{1},{2},{3}).", new object[4]
 					{
 						chunk.Coords.X,
-						chunk.Coords.Y
-					}), e));
+						chunk.Coords.Y,
+                         chunk.Origin.X,
+                        chunk.Origin.Y
+                    }), e));
 				}
 				_ = Time.RealTime;
 				return true;
@@ -478,10 +484,12 @@ namespace Game
 				}
 				catch (Exception e)
 				{
-					Log.Error(ExceptionManager.MakeFullErrorMessage(string.Format("Error saving chunk ({0},{1}).", new object[2]
+					Log.Error(ExceptionManager.MakeFullErrorMessage(string.Format("Error saving chunk ({0},{1},{2},{3}).", new object[4]
 					{
 						chunk.Coords.X,
-						chunk.Coords.Y
+						chunk.Coords.Y,
+                        chunk.Origin.X,
+                        chunk.Origin.Y
 					}), e));
 				}
 				_ = Time.RealTime;
@@ -502,9 +510,14 @@ namespace Game
 				{
 					long shaftValueFast = chunk.GetShaftValueFast(i, j);
 					m_compressBuffer[num++] = (byte)((Terrain.ExtractTemperature(shaftValueFast) << 4) | Terrain.ExtractHumidity(shaftValueFast));
-				}
+                    
+                }
 			}
-			int num2 = 0;
+            if (num >= m_compressBuffer.Length)
+            {
+                throw new InvalidOperationException("Compression buffer overflow.");
+            }
+            int num2 = 0;
 			int num3 = -1;
 			for (int k = 0; k < 512; k++)
 			{

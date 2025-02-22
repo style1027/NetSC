@@ -85,7 +85,7 @@ namespace Game
             Season = season;
             TimeOfSeason = timeOfSeason;
             seasonIndex = (int)Season;
-            if (Time.PeriodicEvent(10, 0.0)&& NetWork.CommonLib.WorkType == NetWork.WorkType.Server)//服务器每十秒更新一次传递给客户端季节信息
+            if (Time.PeriodicEvent(1, 0.0)&& NetWork.CommonLib.WorkType == NetWork.WorkType.Server)//服务器每秒更新一次传递给客户端季节信息
             {
                 NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemSeasonPackage(seasonIndex, TimeOfSeason));
             }

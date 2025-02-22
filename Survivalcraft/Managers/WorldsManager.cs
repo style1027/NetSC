@@ -320,13 +320,20 @@ namespace Game
             }
             else
             {
-                num = 0;
-                int num2 = 1;
-                string seed = worldSettings.Seed;
-                foreach (char c in seed)
+                if (int.TryParse(worldSettings.Seed, out num))
                 {
-                    num += c * num2;
-                    num2 += 29;
+                    // 输入是一个合法的整数字符串，直接使用
+                }
+                else
+                {
+                    // 输入是字符串，使用现有的逐字符计算逻辑
+                    num = 0;
+                    int num2 = 1;
+                    foreach (char c in worldSettings.Seed)
+                    {
+                        num += c * num2;
+                        num2 += 29;
+                    }
                 }
             }
             var valuesDictionary2 = new ValuesDictionary();
