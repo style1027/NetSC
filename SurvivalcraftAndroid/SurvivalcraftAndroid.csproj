@@ -67,6 +67,5 @@
     <ItemGroup>
         <PackageReference Include="LiteNetLib" Version="0.9.5.2"/>
         <PackageReference Include="Newtonsoft.Json" Version="13.0.3"/>
-        <PackageReference Include="SimpleJson" Version="0.38.0"/>
     </ItemGroup>
 </Project>

@@ -10,6 +10,10 @@
         <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
         <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
+    <PropertyGroup>
+        <LangVersion>12.0</LangVersion>
+        <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    </PropertyGroup>
     <ItemGroup>
         <Compile Include="..\Survivalcraft\Block\**\*.cs" LinkBase="Block"/>
         <Compile Include="..\Survivalcraft\Compare\**\*.cs" LinkBase="Compare"/>
@@ -54,10 +58,6 @@
         <PackageReference Include="Newtonsoft.Json" Version="13.0.3"/>
         <PackageReference Include="System.Net.Http" Version="4.3.4"/>
     </ItemGroup>
-    <PropertyGroup>
-        <LangVersion>12.0</LangVersion>
-        <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-    </PropertyGroup>
     <ItemGroup>
       <ProjectReference Include="..\EngineServer\EngineServer.csproj" />
       <ProjectReference Include="..\EntitySystemServer\EntitySystemServer.csproj" />
