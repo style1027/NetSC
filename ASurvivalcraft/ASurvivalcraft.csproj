@@ -1360,6 +1360,9 @@
     <Compile Include="..\Survivalcraft\Dialog\TextBoxDialog.cs">
       <Link>Dialog\TextBoxDialog.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\UnSeasonSpawnDialog.cs">
+      <Link>Dialog\UnSeasonSpawnDialog.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Dialog\ViewGameLogDialog.cs">
       <Link>Dialog\ViewGameLogDialog.cs</Link>
     </Compile>

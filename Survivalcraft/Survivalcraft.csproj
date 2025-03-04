@@ -462,6 +462,7 @@
     <Compile Include="Dialog\AlertDialog.cs" />
     <Compile Include="Dialog\BulletinDialog.cs" />
     <Compile Include="Dialog\EditVoltageLevelDialog.cs" />
+    <Compile Include="Dialog\UnSeasonSpawnDialog.cs" />
     <Compile Include="Game\ArrayCache.cs" />
     <Compile Include="Game\AutoEnterServer.cs" />
     <Compile Include="Game\BevelledShapeRenderer.cs" />
@@ -1826,6 +1827,7 @@
     <Content Include="Content\Assets\Dialogs\ReportCommunityContentDialog.xml" />
     <Content Include="Content\Assets\Dialogs\SpawnDialog.xml" />
     <Content Include="Content\Assets\Dialogs\TextBoxDialog.xml" />
+    <Content Include="Content\Assets\Dialogs\UnSeasonSpawnDialog.xml" />
     <Content Include="Content\Assets\Dialogs\ViewGameLogDialog.xml" />
     <Content Include="Content\Assets\Fonts\Pericles.lst" />
     <Content Include="Content\Assets\Fonts\Pericles.png" />
