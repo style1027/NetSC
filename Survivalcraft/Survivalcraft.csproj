@@ -1332,7 +1332,6 @@
     </None>
     <None Include="Content\Assets\Lang\en-US.json" />
     <None Include="Content\Assets\Lang\ru-RU.json" />
-    <None Include="Content\Assets\Lang\ru-RU0.json" />
     <None Include="Content\Assets\Lang\zh-CN.json" />
     <None Include="Content\Assets\Models\Arrows.dae" />
     <None Include="Content\Assets\Models\Axe.dae" />

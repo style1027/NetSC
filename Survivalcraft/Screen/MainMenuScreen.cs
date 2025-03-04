@@ -132,9 +132,9 @@ namespace Game
             {
                 ScreensManager.SwitchScreen("NetPlay");
             }
-            if (Children.Find<ButtonWidget>("PlayerID").IsClicked)
+            if (Children.Find<ButtonWidget>("Exit").IsClicked)
             {
-                DialogsManager.ShowDialog(null, new ManipulateOfflineTokenDialog());
+                System.Environment.Exit(0);
             }
 
             // 处理返回键或 ESC 键

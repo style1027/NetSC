@@ -1,4 +1,4 @@
-﻿{
+{
 	"Language": {
 		"Name": "Русский"
 	},
@@ -2760,13 +2760,13 @@
 		"TerrainGenerationMode.Better.Description": "添加盆地，更好的洞穴算法，高度差河流，地形更拟合现实地形！",
 		"TerrainGenerationMode.Water.Name": "（未上线）灭世水灾",
 		"TerrainGenerationMode.Water.Description": "Walter一觉醒来，发现世界居然发大水了！现在高度80-140的区域会被水覆盖！在水彻底淹没陆地之前，活下去，或者逃出生天！",
-		"TerrainGenerationMode.Huge.Name": "（奇思妙想）极巨化",
+		"TerrainGenerationMode.Huge.Name": "极巨化",
 		"TerrainGenerationMode.Huge.Description": "警告！该地形预设对性能要求较高，谨慎开启。现在世界的地形最高可达512高度，更加疯狂的山脉和群系！",
-		"TerrainGenerationMode.Cave.Name": "（奇思妙想）极冻高原256",
+		"TerrainGenerationMode.Cave.Name": "极冻高原256",
 		"TerrainGenerationMode.Cave.Description": "高原占领了整个世界！蛛网般的洞穴和溶洞贯穿天地。植物和泥土都是极稀缺资源，你能在荒芜的世界中活下来吗？",
 		"TerrainGenerationMode.DIY.Name": "（未上线）自定义世界",
 		"TerrainGenerationMode.DIY.Description": "轮到你了！现在你可以自己定义自己心仪的世界！你可以决定任何你想要的疯狂的地形！",
-		"TerrainGenerationMode.KD.Name": "(奇思妙想) 基岩大陆",
+		"TerrainGenerationMode.KD.Name": "基岩大陆",
 		"TerrainGenerationMode.KD.Description": "基岩大陆模式!诸神战争毁灭了这里！",
 		"TerrainGenerationMode.IceFlat.Name": "（未上线）自定义世界2",
 		"TerrainGenerationMode.IceFlat.Description": "轮到你了！现在你可以自己定义自己心仪的世界！你可以决定任何你想要的疯狂的地形！",
@@ -3341,8 +3341,8 @@
 		},
 		"MainMenuScreen": {
 			"1": "",
-			"2": "开始游戏",
-			"3": "连接服务器联机",
+			"2": "游戏",
+			"3": "联机",
 			"4": "设置",
 			"5": "管理",
 			"6": "购买完整版",
@@ -3350,8 +3350,8 @@
 			"8": "游戏官网:",
 			"9": "kaalus.wordpress.com",
 			"10": "查询更多信息",
-			"11": " 玩家ID设置",
-			"12": " 游戏内容"
+			"11": "退出",
+			"12": "内容"
 		},
 		"ManageContentScreen": {
 			"1": "管理内容",
