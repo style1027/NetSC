@@ -11,31 +11,15 @@ public sealed class SoundBuffer : IDisposable
     internal int m_buffer;
 
 #if ANDROID
-		public byte[] m_data;
+    public byte[] m_data;
 #endif
-    public int ChannelsCount
-    {
-        get;
-        private set;
-    }
+    public int ChannelsCount { get; private set; }
 
-    public int SamplingFrequency
-    {
-        get;
-        private set;
-    }
+    public int SamplingFrequency { get; private set; }
 
-    public int SamplesCount
-    {
-        get;
-        private set;
-    }
+    public int SamplesCount { get; private set; }
 
-    public int UseCount
-    {
-        get;
-        internal set;
-    }
+    public int UseCount { get; internal set; }
 
     public SoundBuffer(byte[] data, int startIndex, int itemsCount, int channelsCount, int samplingFrequency)
     {
@@ -68,12 +52,12 @@ public sealed class SoundBuffer : IDisposable
     private void CreateBuffer<T>(T[] data, int startIndex, int itemsCount, int channelsCount, int samplingFrequency)
     {
 #if ANDROID
-            if (Mixer.UseAudioCrack)
-            {
-                    int num = Utilities.SizeOf<T>();
-					m_data = new byte[itemsCount * num];
-                    Buffer.BlockCopy(data, 0, m_data, 0, m_data.Length);
-            }
+        if (Mixer.UseAudioCrack)
+        {
+            int num = Utilities.SizeOf<T>();
+            m_data = new byte[itemsCount * num];
+            Buffer.BlockCopy(data, 0, m_data, 0, m_data.Length);
+        }
 #endif
         if (!Mixer.UseAudioCrack)
         {
@@ -85,7 +69,8 @@ public sealed class SoundBuffer : IDisposable
                 try
                 {
                     int num = Utilities.SizeOf<T>();
-                    AL.BufferData(m_buffer, (channelsCount == 1) ? ALFormat.Mono16 : ALFormat.Stereo16, gCHandle.AddrOfPinnedObject() + startIndex * num, itemsCount * num, samplingFrequency);
+                    AL.BufferData(m_buffer, (channelsCount == 1) ? ALFormat.Mono16 : ALFormat.Stereo16,
+                        gCHandle.AddrOfPinnedObject() + startIndex * num, itemsCount * num, samplingFrequency);
                     Mixer.CheckALError();
                 }
                 finally
@@ -94,7 +79,6 @@ public sealed class SoundBuffer : IDisposable
                 }
             }
         }
-
     }
 
     public void Dispose()
@@ -103,12 +87,14 @@ public sealed class SoundBuffer : IDisposable
         {
             throw new InvalidOperationException("Cannot dispose SoundBuffer which is in use.");
         }
+
         InternalDispose();
     }
 
     public static SoundBuffer Load(SoundData soundData)
     {
-        return new SoundBuffer(soundData.Data, 0, soundData.Data.Length, soundData.ChannelsCount, soundData.SamplingFrequency);
+        return new SoundBuffer(soundData.Data, 0, soundData.Data.Length, soundData.ChannelsCount,
+            soundData.SamplingFrequency);
     }
 
     public static SoundBuffer Load(Stream stream, SoundFileFormat format)
@@ -137,14 +123,17 @@ public sealed class SoundBuffer : IDisposable
         {
             throw new InvalidOperationException("Buffer cannot have zero samples.");
         }
+
         if (channelsCount < 1 || channelsCount > 2)
         {
             throw new ArgumentOutOfRangeException("channelsCount");
         }
+
         if (samplingFrequency < 8000 || samplingFrequency > 48000)
         {
             throw new ArgumentOutOfRangeException("samplingFrequency");
         }
+
         ChannelsCount = channelsCount;
         SamplingFrequency = samplingFrequency;
         SamplesCount = samplesCount;
@@ -158,6 +147,7 @@ public sealed class SoundBuffer : IDisposable
         {
             throw new ArgumentNullException("data");
         }
+
         if (startIndex + itemsCount > data.Length)
         {
             throw new ArgumentOutOfRangeException("itemsCount");
@@ -171,6 +161,7 @@ public sealed class SoundBuffer : IDisposable
         {
             throw new InvalidOperationException("Not enough data in stream.");
         }
+
         Initialize(array, 0, bytesCount, channelsCount, samplingFrequency);
         return array;
     }

@@ -197,7 +197,7 @@ public class Shader : GraphicsResource
         string str = "";
 
         if (!shaderCode.StartsWith("#version "))
-            str += "#version 110" + Environment.NewLine;
+            str += "#version 100" + Environment.NewLine;
         else
         {
             string versioncode = shaderCode.Split(new char[] { '\n' })[0];

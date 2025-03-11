@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFramework>net8.0-android34.0</TargetFramework>
+        <TargetFramework>net9.0-android35.0</TargetFramework>
+        <AssemblyName>EntitySystem</AssemblyName>
         <SupportedOSPlatformVersion>21</SupportedOSPlatformVersion>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>

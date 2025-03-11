@@ -13,32 +13,32 @@ float u_alphaThreshold;
 
 void main(
 #ifdef USE_TEXTURE
-	in float2 v_texcoord: TEXCOORD,
+    in float2 v_texcoord: TEXCOORD,
 #endif
-	in float4 v_color : COLOR,
-	out float4 svTarget: SV_TARGET
+    in float4 v_color : COLOR,
+    out float4 svTarget: SV_TARGET
 )
 {
-	// Color
-	float4 result = v_color;
+    // Color
+    float4 result = v_color;
 
-	// Texture
+    // Texture
 #ifdef USE_TEXTURE
-	result *= u_texture.Sample(u_samplerState, v_texcoord);
+    result *= u_texture.Sample(u_samplerState, v_texcoord);
 #endif
 
 #ifdef USE_ADDITIVECOLOR
-	result += u_additiveColor;
+    result += u_additiveColor;
 #endif
 
-	// Alpha threshold
+    // Alpha threshold
 #ifdef USE_ALPHATHRESHOLD
-	if (result.a <= u_alphaThreshold)
-		discard;
+    if (result.a <= u_alphaThreshold)
+        discard;
 #endif
 
-	// Return
-	svTarget = result;
+    // Return
+    svTarget = result;
 }
 
 #endif
@@ -67,26 +67,26 @@ varying vec4 v_color;
 
 void main()
 {
-	// Color
-	vec4 result = v_color;
+    // Color
+    vec4 result = v_color;
 
-	// Texture
+    // Texture
 #ifdef USE_TEXTURE
-	result *= texture2D(u_texture, v_texcoord);
+    result *= texture2D(u_texture, v_texcoord);
 #endif
 
 #ifdef USE_ADDITIVECOLOR
-	result += u_additiveColor;
+    result += u_additiveColor;
 #endif
 
-	// Alpha threshold
+    // Alpha threshold
 #ifdef USE_ALPHATHRESHOLD
-	if (result.a <= u_alphaThreshold)
-		discard;
+    if (result.a <= u_alphaThreshold)
+        discard;
 #endif
 
-	// On some devices using gl_FragColor in calculations causes a compile fail (Kindle Fire 1)
-	gl_FragColor = result;
+    // On some devices using gl_FragColor in calculations causes a compile fail (Kindle Fire 1)
+    gl_FragColor = result;
 }
 
 #endif

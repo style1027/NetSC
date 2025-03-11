@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFramework>net8.0-android34.0</TargetFramework>
+        <TargetFramework>net9.0-android35.0</TargetFramework>
         <SupportedOSPlatformVersion>21</SupportedOSPlatformVersion>
         <LangVersion>12</LangVersion>
         <Nullable>enable</Nullable>
+        <AssemblyName>Engine</AssemblyName>
         <ImplicitUsings>enable</ImplicitUsings>
         <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
         <Platforms>AnyCPU</Platforms>
