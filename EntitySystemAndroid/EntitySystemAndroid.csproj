@@ -8,15 +8,19 @@
         <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
         <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
+
     <ItemGroup>
         <Compile Include="..\EntitySystem\GameEntitySystem\**\*.cs" LinkBase="GameEntitySystem"/>
         <Compile Include="..\EntitySystem\TemplatesDatabase\**\*.cs" LinkBase="TemplatesDatabase"/>
         <Compile Include="..\EntitySystem\XmlUtilities\**\*.cs" LinkBase="XmlUtilities"/>
     </ItemGroup>
+
     <ItemGroup>
-      <ProjectReference Include="..\EngineAndroid\EngineAndroid.csproj" />
+        <ProjectReference Include="..\EngineAndroid\EngineAndroid.csproj"/>
     </ItemGroup>
+
     <ItemGroup>
-      <PackageReference Include="MessagePack" Version="3.1.3" />
+        <PackageReference Include="MessagePack" Version="3.1.3"/>
     </ItemGroup>
+
 </Project>

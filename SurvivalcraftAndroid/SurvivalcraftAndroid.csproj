@@ -13,9 +13,16 @@
         <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
         <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
+
     <PropertyGroup>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
+
+    <!--声明需要打包资源-->
+    <PropertyGroup>
+        <UsePackResourceTarget>true</UsePackResourceTarget>
+    </PropertyGroup>
+
     <ItemGroup>
         <Compile Include="..\Survivalcraft\Block\**\*.cs" LinkBase="Block"/>
         <Compile Include="..\Survivalcraft\Compare\**\*.cs" LinkBase="Compare"/>
@@ -37,11 +44,13 @@
         <Compile Include="..\Survivalcraft\Widget\**\*.cs" LinkBase="Widget"/>
         <Compile Include="..\Survivalcraft\ZipArchive\**\*.cs" LinkBase="ZipArchive"/>
     </ItemGroup>
+
     <ItemGroup>
-        <AndroidAsset Include="..\Survivalcraft\Content.scpak">
+        <AndroidAsset Include="..\Content.scpak">
             <Link>Assets\Content.scpak</Link>
         </AndroidAsset>
     </ItemGroup>
+
     <ItemGroup>
         <AndroidNativeLibrary Include="NativeLibrary\arm64-v8a\libcheck.so"/>
         <AndroidNativeLibrary Include="NativeLibrary\arm64-v8a\libopenal32.dll.so"/>
@@ -49,17 +58,21 @@
         <AndroidNativeLibrary Include="NativeLibrary\x86\libcheck.so"/>
         <AndroidNativeLibrary Include="NativeLibrary\x86_64\libcheck.so"/>
     </ItemGroup>
+
     <ItemGroup>
         <AndroidResource Include="Resources\values\colors.xml"/>
         <AndroidResource Include="Resources\values\styles.xml"/>
         <AndroidResource Include="Resources\mipmap\icon.png"/>
     </ItemGroup>
+
     <ItemGroup>
         <ProjectReference Include="..\EngineAndroid\EngineAndroid.csproj"/>
         <ProjectReference Include="..\EntitySystemAndroid\EntitySystemAndroid.csproj"/>
     </ItemGroup>
+
     <ItemGroup>
         <PackageReference Include="LiteNetLib" Version="0.9.5.2"/>
         <PackageReference Include="Newtonsoft.Json" Version="13.0.3"/>
     </ItemGroup>
+
 </Project>

@@ -9,6 +9,7 @@
         <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
         <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
+
     <ItemGroup>
         <Compile Include="..\Engine\Engine\**\*.cs" LinkBase="Engine"/>
         <Compile Include="..\Engine\Engine.Audio\**\*.cs" LinkBase="Engine.Audio"/>
@@ -29,9 +30,10 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Flux.Jpeg.Core" Version="0.8.0" />
-      <PackageReference Include="Hjg.Pngcs" Version="1.1.4" />
-      <PackageReference Include="NVorbis" Version="0.10.5" />
-      <PackageReference Include="Xamarin.Legacy.OpenTK" Version="1.0.2" />
+        <PackageReference Include="Flux.Jpeg.Core" Version="0.8.0"/>
+        <PackageReference Include="Hjg.Pngcs" Version="1.1.4"/>
+        <PackageReference Include="NVorbis" Version="0.10.5"/>
+        <PackageReference Include="Xamarin.Legacy.OpenTK" Version="1.0.2"/>
     </ItemGroup>
+
 </Project>

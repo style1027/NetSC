@@ -10,10 +10,17 @@
         <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
         <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
+
     <PropertyGroup>
         <LangVersion>12.0</LangVersion>
         <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     </PropertyGroup>
+
+    <!--声明需要打包资源-->
+    <PropertyGroup>
+        <UsePackResourceTarget>true</UsePackResourceTarget>
+    </PropertyGroup>
+
     <ItemGroup>
         <Compile Include="..\Survivalcraft\Block\**\*.cs" LinkBase="Block"/>
         <Compile Include="..\Survivalcraft\Compare\**\*.cs" LinkBase="Compare"/>
@@ -35,13 +42,11 @@
         <Compile Include="..\Survivalcraft\Widget\**\*.cs" LinkBase="Widget"/>
         <Compile Include="..\Survivalcraft\ZipArchive\**\*.cs" LinkBase="ZipArchive"/>
     </ItemGroup>
+
     <ItemGroup>
         <None Include="..\Survivalcraft\OpenAL\**\*.*" LinkBase="OpenAL"/>
-        <None Include="..\Survivalcraft\Content.scpak">
-          <Link>Content.scpak</Link>
-          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </None>
     </ItemGroup>
+
     <ItemGroup>
         <None Update="OpenAL\x64\openal32.dll">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -49,17 +54,20 @@
         <None Update="OpenAL\x86\openal32.dll">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Update="Content.scpak">
+        <None Include="..\Content.scpak">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
     </ItemGroup>
+
     <ItemGroup>
         <PackageReference Include="LiteNetLib" Version="0.9.5.2"/>
         <PackageReference Include="Newtonsoft.Json" Version="13.0.3"/>
         <PackageReference Include="System.Net.Http" Version="4.3.4"/>
     </ItemGroup>
+
     <ItemGroup>
-      <ProjectReference Include="..\EngineServer\EngineServer.csproj" />
-      <ProjectReference Include="..\EntitySystemServer\EntitySystemServer.csproj" />
+        <ProjectReference Include="..\EngineServer\EngineServer.csproj"/>
+        <ProjectReference Include="..\EntitySystemServer\EntitySystemServer.csproj"/>
     </ItemGroup>
+
 </Project>
