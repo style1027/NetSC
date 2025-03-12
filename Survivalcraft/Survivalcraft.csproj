@@ -26,7 +26,6 @@
         <UsePackResourceTarget>true</UsePackResourceTarget>
     </PropertyGroup>
 
-
     <ItemGroup>
         <None Update="OpenAL\x64\openal32.dll">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>

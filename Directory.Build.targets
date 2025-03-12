@@ -5,7 +5,7 @@
     </PropertyGroup>
 
     <!-- 只有当 UsePackResourceTarget 为 true 时才导入目标 -->
-    <Target Name="PackResource" BeforeTargets="Build" Condition="'$(UsePackResourceTarget)' == 'true'">
+    <Target Name="PackResource" AfterTargets="CoreCompile" Condition="'$(UsePackResourceTarget)' == 'true'">
         <!-- 定义 Content 目录和 Content.scpak 文件路径 -->
         <PropertyGroup>
             <ProjectDir>$(MSBuildProjectDirectory)\</ProjectDir>
