@@ -1,0 +1,71 @@
+<Project>
+    <!-- 检查是否定义了 UsePackResourceTarget 属性 -->
+    <PropertyGroup>
+        <UsePackResourceTarget Condition="'$(UsePackResourceTarget)' == ''">false</UsePackResourceTarget>
+    </PropertyGroup>
+
+    <!-- 只有当 UsePackResourceTarget 为 true 时才导入目标 -->
+    <Target Name="PackResource" BeforeTargets="Build" Condition="'$(UsePackResourceTarget)' == 'true'">
+        <!-- 定义 Content 目录和 Content.scpak 文件路径 -->
+        <PropertyGroup>
+            <ProjectDir>$(MSBuildProjectDirectory)\</ProjectDir>
+            <ContentDir>$(ProjectDir)..\Content\</ContentDir>
+            <ContentScpakPath>$(ProjectDir)..\Content.scpak</ContentScpakPath>
+            <GitDiffCommand>git --no-pager diff --name-only HEAD -- $(ContentDir)</GitDiffCommand>
+            <GitStatusCommand>git --no-pager status --porcelain -- $(ContentDir)</GitStatusCommand>
+        </PropertyGroup>
+
+        <!-- 检查 Content.scpak 文件是否存在 -->
+        <Exec Command="if not exist &quot;$(ContentScpakPath)&quot; (exit /b 0) else (exit /b 1)" IgnoreExitCode="true">
+            <Output TaskParameter="ExitCode" PropertyName="FileExists"/>
+        </Exec>
+
+        <!-- 如果文件不存在，则直接打包 -->
+        <ItemGroup>
+            <ShouldPack Include="true" Condition="'$(FileExists)' == '0'"/>
+        </ItemGroup>
+
+        <Message Text="Content.scpak does not exist, preparing to pack." Condition="'$(FileExists)' == '0'" Importance="high"/>
+
+        <!-- 如果文件存在，则检查是否有改动 -->
+        <PropertyGroup Condition="'$(FileExists)' != '0'">
+            <HasChanges>false</HasChanges>
+        </PropertyGroup>
+
+        <!-- 使用 git diff 检查自上次提交以来的改动 -->
+        <Exec Command="$(GitDiffCommand)" ConsoleToMSBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0'">
+            <Output TaskParameter="ConsoleOutput" PropertyName="GitDiffOutput"/>
+        </Exec>
+
+        <!-- 更新 HasChanges 属性 -->
+        <PropertyGroup Condition="'$(FileExists)' != '0' AND '$(GitDiffOutput)' != ''">
+            <HasChanges>true</HasChanges>
+        </PropertyGroup>
+
+        <!-- 使用 git status 检查当前工作目录的状态 -->
+        <Exec Command="$(GitStatusCommand)" ConsoleToMSBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(HasChanges)' == 'false'">
+            <Output TaskParameter="ConsoleOutput" PropertyName="GitStatusOutput"/>
+        </Exec>
+
+        <!-- 更新 HasChanges 属性 -->
+        <PropertyGroup Condition="'$(FileExists)' != '0' AND '$(GitStatusOutput)' != ''">
+            <HasChanges>true</HasChanges>
+        </PropertyGroup>
+
+        <!-- 输出调试信息 -->
+        <Message Text="Git Diff Output: $(GitDiffOutput)" Importance="high" Condition="'$(FileExists)' != '0'"/>
+        <Message Text="Git Status Output: $(GitStatusOutput)" Importance="high" Condition="'$(FileExists)' != '0'"/>
+        <Message Text="Content directory has changes: $(HasChanges)" Importance="high" Condition="'$(FileExists)' != '0'"/>
+
+        <!-- 条件执行打包操作 -->
+        <ItemGroup Condition="'$(FileExists)' != '0'">
+            <ShouldPack Include="true" Condition="'$(HasChanges)' == 'true'"/>
+        </ItemGroup>
+
+        <Message Text="No changes detected in Content directory, skipping packing." Condition="'$(HasChanges)' != 'true' AND '$(FileExists)' != '0'" Importance="high"/>
+
+        <!-- 执行打包操作 -->
+        <Exec Command="cd $(ContentDir) &amp;&amp; $(ProjectDir)..\zip.exe -qr9 $(ProjectDir)..\Content.zip *" Condition="'@(ShouldPack)' == 'true'"/>
+        <Exec Command="cd $(ProjectDir).. &amp;&amp; $(ProjectDir)..\scpack.exe" Condition="'@(ShouldPack)' == 'true'"/>
+    </Target>
+</Project>
