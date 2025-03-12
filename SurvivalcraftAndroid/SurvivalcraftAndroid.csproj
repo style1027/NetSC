@@ -37,21 +37,14 @@
         <Compile Include="..\Survivalcraft\Widget\**\*.cs" LinkBase="Widget"/>
         <Compile Include="..\Survivalcraft\ZipArchive\**\*.cs" LinkBase="ZipArchive"/>
     </ItemGroup>
-
     <ItemGroup>
         <AndroidAsset Include="..\Survivalcraft\Content.scpak">
             <Link>Assets\Content.scpak</Link>
         </AndroidAsset>
-        <!--        <AndroidAsset Include="Assets\apppath.txt"/>-->
-        <!--        <AndroidAsset Include="Assets\DebugFont.dat"/>-->
-        <!--        <AndroidAsset Include="Assets\Lit.psh"/>-->
-        <!--        <AndroidAsset Include="Assets\Lit.vsh"/>-->
-        <!--        <AndroidAsset Include="Assets\Unlit.psh"/>-->
-        <!--        <AndroidAsset Include="Assets\Unlit.vsh"/>-->
     </ItemGroup>
     <ItemGroup>
         <AndroidNativeLibrary Include="NativeLibrary\arm64-v8a\libcheck.so"/>
-        <AndroidNativeLibrary Include="NativeLibrary\arm64-v8a\libopenal32.so"/>
+        <AndroidNativeLibrary Include="NativeLibrary\arm64-v8a\libopenal32.dll.so"/>
         <AndroidNativeLibrary Include="NativeLibrary\armeabi-v7a\libcheck.so"/>
         <AndroidNativeLibrary Include="NativeLibrary\x86\libcheck.so"/>
         <AndroidNativeLibrary Include="NativeLibrary\x86_64\libcheck.so"/>
