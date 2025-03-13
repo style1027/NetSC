@@ -489,4 +489,14 @@ public class Terrain : IDisposable
     {
         return ExtractHumidity(shaftValue) + SeasonHumidity;
     }
+
+    //在64位的long值中，数据按如下方式分布（从最低位到最高位）：
+    //0-8位：TopHeight(顶部高度)
+    //9-11位：未使用
+    //12-15位：Temperature(温度)
+    //16-19位：Humidity(湿度)
+    //20-28位：BottomHeight(底部高度)
+    //29-31位：未使用
+    //32-40位：SunlightHeight(日照高度)
+    //41-63位：未使用
 }

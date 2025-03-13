@@ -219,7 +219,7 @@ public class SubsystemWeather : Subsystem, IDrawable, IUpdateable
 
     public void ManualFogStart()
     {
-        
+
         m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime;
         m_fogEndTime = double.PositiveInfinity;
         m_fogRampTime = 3f;
@@ -227,14 +227,14 @@ public class SubsystemWeather : Subsystem, IDrawable, IUpdateable
 
     public void ManualFogEnd()
     {
-        
+
         m_fogRampTime = 3f;
         m_fogEndTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)m_fogRampTime;
 
 
     }
 
-   
+
     public static int GetTemperatureAdjustmentAtHeight(int y)
     {
         return (int)MathUtils.Round((y > 64) ? (-0.0008f * MathUtils.Sqr(y - 64)) : (0.1f * (64 - y)));
@@ -301,10 +301,10 @@ public class SubsystemWeather : Subsystem, IDrawable, IUpdateable
             }
         }
     }
-    
+
     public void UpdateFog(float dt)
     {
-        
+
         if (m_subsystemGameInfo.TotalElapsedGameTime > m_fogEndTime)
         {
             //客户端禁用天气生成
@@ -328,13 +328,13 @@ public class SubsystemWeather : Subsystem, IDrawable, IUpdateable
 
                 NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(m_fogStartTime, m_fogRampTime, m_fogEndTime));
             }
-               
+
         }
-        if(Time.PeriodicEvent(20.0,0.0))
-        {
-            Log.Information($"客户端雾气预报: 当前时间={m_subsystemGameInfo.TotalElapsedGameTime}");
-        }
-       
+        //if(Time.PeriodicEvent(20.0,0.0))
+        //{
+        //    Log.Information($"客户端雾气预报: 当前时间={m_subsystemGameInfo.TotalElapsedGameTime}");
+        //}
+
         FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
             if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
             {
@@ -353,12 +353,12 @@ public class SubsystemWeather : Subsystem, IDrawable, IUpdateable
                 FogIntensity = 0f;
             }
             //NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(FogIntensity,FogProgress));
-        
+
     }
     //↑new
     public void Update(float dt)
     {
-        
+
         if (m_subsystemGameInfo.TotalElapsedGameTime > m_precipitationEndTime)
         {
             //客户端禁用天气生成
@@ -464,10 +464,10 @@ public class SubsystemWeather : Subsystem, IDrawable, IUpdateable
         {
             m_rainSound.Pause();
         }
-        
+
             UpdateFog(dt);
-        
-       
+
+
     }
 
     public override void Load(ValuesDictionary valuesDictionary)

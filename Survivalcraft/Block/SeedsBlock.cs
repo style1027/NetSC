@@ -35,21 +35,21 @@ public class SeedsBlock : FlatBlock
         switch (Terrain.ExtractData(value))
         {
             case 0:
-                return "高草种子";
+                return LanguageControl.Get(LanguageControl.Get("BaseSeedBlock", 1));
             case 1:
-                return "红花种子";
+                return LanguageControl.Get(LanguageControl.Get("BaseSeedBlock", 2));
             case 2:
-                return "紫花";
+                return LanguageControl.Get(LanguageControl.Get("BaseSeedBlock", 3));
             case 3:
-                return "白花种子";
+                return LanguageControl.Get(LanguageControl.Get("BaseSeedBlock", 4));
             case 4:
-                return "野生小麦种子";
+                return LanguageControl.Get(LanguageControl.Get("BaseSeedBlock", 5));
             case 5:
-                return "小麦种子";
+                return LanguageControl.Get(LanguageControl.Get("BaseSeedBlock", 6));
             case 6:
-                return "棉花种子";
+                return LanguageControl.Get(LanguageControl.Get("BaseSeedBlock", 7));
             case 7:
-                return "南瓜种子";
+                return LanguageControl.Get(LanguageControl.Get("BaseSeedBlock", 8));
             default:
                 return string.Empty;
         }

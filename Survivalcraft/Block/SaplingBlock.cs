@@ -11,17 +11,17 @@ public class SaplingBlock : CrossBlock
         switch (Terrain.ExtractData(value))
         {
             case 0:
-                return "橡树树苗";
+                return LanguageControl.Get(LanguageControl.Get("BaseSaplingBlock", 1));
             case 1:
-                return "白桦树苗";
+                return LanguageControl.Get(LanguageControl.Get("BaseSaplingBlock", 2));
             case 2:
-                return "云杉树苗";
+                return LanguageControl.Get(LanguageControl.Get("BaseSaplingBlock", 3));
             case 3:
-                return "高云杉树苗";
+                return LanguageControl.Get(LanguageControl.Get("BaseSaplingBlock", 4));
             case 4:
-                return "合金欢树幼苗";
+                return LanguageControl.Get(LanguageControl.Get("BaseSaplingBlock", 5));
             default:
-                return "树苗";
+                return LanguageControl.Get(LanguageControl.Get("BaseSaplingBlock", 6));
         }
     }
 

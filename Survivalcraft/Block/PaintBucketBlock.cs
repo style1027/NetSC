@@ -81,7 +81,7 @@ public class PaintBucketBlock : BucketBlock
     public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value)
     {
         int color = GetColor(Terrain.ExtractData(value));
-        return SubsystemPalette.GetName(subsystemTerrain, color, "颜料桶");
+        return SubsystemPalette.GetName(subsystemTerrain, color, LanguageControl.Get("BasePaintBucketBlock", 1));
     }
 
     public override int GetDamageDestructionValue(int value)

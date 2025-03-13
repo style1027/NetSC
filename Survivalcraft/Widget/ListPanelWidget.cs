@@ -315,6 +315,7 @@ public class ListPanelWidget : ScrollPanelWidget
         {
             return;
         }
+#if SERVER
         // 遍历所有列表项，确保 m_widgetsByIndex 包含所有控件
         for (int i = 0; i < m_items.Count; i++)
         {
@@ -328,6 +329,7 @@ public class ListPanelWidget : ScrollPanelWidget
                 m_widgetsByIndex.Add(i, widget);
             }
         }
+#endif
         int x = (int)MathUtils.Floor(ScrollPosition / ItemSize);
         int x2 = (int)MathUtils.Floor((ScrollPosition + size) / ItemSize);
         m_firstVisibleIndex = MathUtils.Max(x, 0);
@@ -343,6 +345,7 @@ public class ListPanelWidget : ScrollPanelWidget
             }
             Children.Add(value);
         }
+#if SERVER
         // 添加前 30 个控件到 Children（如果不在当前可见范围内）
         for (int i = 0; i < Math.Min(m_items.Count, 30); i++)
         {
@@ -350,6 +353,7 @@ public class ListPanelWidget : ScrollPanelWidget
             {
                 Children.Add(m_widgetsByIndex[i]);
             }
+#endif
         }
     }
 }

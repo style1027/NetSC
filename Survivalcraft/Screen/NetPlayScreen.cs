@@ -116,28 +116,28 @@ public class NetPlayScreen : Screen
         LoadContents(this, node);
         m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
         m_filter0Button = Children.Find<ButtonWidget>("TabPage");
-        m_filter0Button.Text = "社区服列表";
+        m_filter0Button.Text = LanguageControl.Get("NetPlayScreen", 1);
         m_filter0Button.Size = new Vector2(200, 60);
         m_filter1Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
-        m_filter1Button.Text = "个人服列表";
+        m_filter1Button.Text = LanguageControl.Get("NetPlayScreen", 2);
         m_filter1Button.Size = new Vector2(200, 60);
         m_filter0Button.ParentWidget.AddChildren(m_filter1Button);
         m_filter2Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
-        m_filter2Button.Text = "收藏服列表";
+        m_filter2Button.Text = LanguageControl.Get("NetPlayScreen", 3);
         m_filter2Button.Size = new Vector2(200, 60);
         m_filter0Button.ParentWidget.AddChildren(m_filter2Button);
         m_filter3Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
-        m_filter3Button.Text = "本地服列表";
+        m_filter3Button.Text = LanguageControl.Get("NetPlayScreen", 4);
         m_filter3Button.Size = new Vector2(200, 60);
         m_filter0Button.ParentWidget.AddChildren(m_filter3Button);
         m_addButton = Children.Find<ButtonWidget>("Play");
-        m_addButton.Text = "添加服务器";
+        m_addButton.Text = LanguageControl.Get("NetPlayScreen", 7);
         m_addButton.Size = new Vector2(220, 60);
         m_removeButton = Children.Find<ButtonWidget>("NewWorld");
-        m_removeButton.Text = "删除服务器";
+        m_removeButton.Text = LanguageControl.Get("NetPlayScreen", 8);
         m_removeButton.Size = new Vector2(220, 60);
         m_collectButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
-        m_collectButton.Text = "收藏";
+        m_collectButton.Text = LanguageControl.Get("NetPlayScreen", 9);
         m_collectButton.Size = new Vector2(160, 60);
         m_addButton.ParentWidget.AddChildren(m_collectButton);
         //m_filterButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
@@ -683,7 +683,7 @@ public class NetPlayScreen : Screen
             m_addButton.IsEnabled = (m_filterType == FilterType.Collect || m_filterType == FilterType.Local);
             m_removeButton.IsEnabled = (m_worldsListWidget.SelectedItem != null && (m_filterType == FilterType.Collect || m_filterType == FilterType.Local));
             //int connectCount = m_filterType == FilterType.Collect ? ModsManager.CollectConnects.Count : (m_filterType == FilterType.Local ? ModsManager.SaveConnects.Count : ModsManager.OnlineConnects.Count);
-            m_topBarLabel.Text = "服务器列表(" + m_worldsListWidget.Items.Count + ")" + (lookingForServer ? "[寻找本地游戏中...]" : "");
+            m_topBarLabel.Text = LanguageControl.Get("NetPlayScreen", 5) + "(" + m_worldsListWidget.Items.Count + ")" + (lookingForServer ? LanguageControl.Get("NetPlayScreen", 6) : "");
             if (Time.PeriodicEvent(0.1f, 0))
             {
                 m_refreshTime += 0.1f;
@@ -695,18 +695,18 @@ public class NetPlayScreen : Screen
             m_filter2Button.Color = (m_filterType == FilterType.Collect) ? Color.Green : Color.White;
             m_filter3Button.Color = (m_filterType == FilterType.Local) ? Color.Green : Color.White;
 
-            string loadingText = "加载中...";
-            m_filter0Button.Text = (m_filterType == FilterType.Community) ? loadingText : "社区服列表";
-            m_filter1Button.Text = (m_filterType == FilterType.CommunityOther) ? loadingText : "个人服列表";
-            m_filter2Button.Text = (m_filterType == FilterType.Collect) ? loadingText : "收藏服列表";
-            m_filter3Button.Text = (m_filterType == FilterType.Local) ? loadingText : "本地服列表";
+            string loadingText = LanguageControl.Get("NetPlayScreen", 17);
+            m_filter0Button.Text = (m_filterType == FilterType.Community) ? loadingText : LanguageControl.Get("NetPlayScreen", 1);
+            m_filter1Button.Text = (m_filterType == FilterType.CommunityOther) ? loadingText : LanguageControl.Get("NetPlayScreen", 2);
+            m_filter2Button.Text = (m_filterType == FilterType.Collect) ? loadingText : LanguageControl.Get("NetPlayScreen", 3);
+            m_filter3Button.Text = (m_filterType == FilterType.Local) ? loadingText : LanguageControl.Get("NetPlayScreen", 4);
 
             if (!m_isLoadingList)
             {
-                m_filter0Button.Text = (m_filterType == FilterType.Community) ? "社区服列表" : m_filter0Button.Text;
-                m_filter1Button.Text = (m_filterType == FilterType.CommunityOther) ? "个人服列表" : m_filter1Button.Text;
-                m_filter2Button.Text = (m_filterType == FilterType.Collect) ? "收藏服列表" : m_filter2Button.Text;
-                m_filter3Button.Text = (m_filterType == FilterType.Local) ? "本地服列表" : m_filter3Button.Text;
+                m_filter0Button.Text = (m_filterType == FilterType.Community) ? LanguageControl.Get("NetPlayScreen", 1) : m_filter0Button.Text;
+                m_filter1Button.Text = (m_filterType == FilterType.CommunityOther) ? LanguageControl.Get("NetPlayScreen", 2) : m_filter1Button.Text;
+                m_filter2Button.Text = (m_filterType == FilterType.Collect) ? LanguageControl.Get("NetPlayScreen", 3) : m_filter2Button.Text;
+                m_filter3Button.Text = (m_filterType == FilterType.Local) ? LanguageControl.Get("NetPlayScreen", 4) : m_filter3Button.Text;
             }
             if (m_addButton.IsClicked) //添加服务器
             {

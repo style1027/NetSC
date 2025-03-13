@@ -1,7 +1,9 @@
 using Engine;
 using Engine.Input;
 using Game.NetWork;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Xml.Linq;
 
 namespace Game;
@@ -103,11 +105,22 @@ public class MainMenuScreen : Screen
         }
         if (Children.Find<ButtonWidget>("LanguageButton").IsClicked)
         {
+            Dictionary<string, string> languageMap = new Dictionary<string, string>
+            {
+                { "简体中文", "zh-CN" },
+                { "English", "en-US" },
+                { "Русский", "ru-RU" }
+            };
+            List<string> displayItems = languageMap.Keys.ToList();
+
             // 显示语言选择对话框
-            DialogsManager.ShowDialog(null, new ListSelectionDialog(null, LanguageControl.LanguageTypes, 70f, (object item) => (string)item, delegate (object item)
+            DialogsManager.ShowDialog(null, new ListSelectionDialog(null, displayItems, 70f, (object item) => (string)item, delegate (object item)
             {
                 // 用户选择语言后调用 ChangeLanguage 方法
-                SettingsUiScreen.ChangeLanguage((string)item);
+                if (languageMap.TryGetValue((string)item, out string code))
+                {
+                    SettingsUiScreen.ChangeLanguage(code);
+                }
             }));
 
         }
@@ -132,9 +145,9 @@ public class MainMenuScreen : Screen
         {
             ScreensManager.SwitchScreen("NetPlay");
         }
-        if (Children.Find<ButtonWidget>("PlayerID").IsClicked)
+        if (Children.Find<ButtonWidget>("Exit").IsClicked)
         {
-            DialogsManager.ShowDialog(null, new ManipulateOfflineTokenDialog());
+            System.Environment.Exit(0);
         }
 
         // 处理返回键或 ESC 键

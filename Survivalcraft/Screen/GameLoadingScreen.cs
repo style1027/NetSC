@@ -20,7 +20,7 @@ public class GameLoadingScreen : Screen
     public string m_worldSnapshotName;
     public StateMachine m_stateMachine = new StateMachine();
     public static string fName = "GameLoadingScreen";
-    public SpawnDialog spawnDialog = new SpawnDialog();
+    public UnSeasonSpawnDialog spawnDialog = new UnSeasonSpawnDialog();
     private IPEndPoint m_serverEndPoint;
     public byte[] m_projectXmlData;
     public byte[] m_blockTextureData;
