@@ -11,4 +11,8 @@ public enum TerrainGenerationMode
     Huge,//极巨化256
     Cave,//极地高原256
     KD,//基岩大陆
+    CaveHuge,//极冻高原极巨化
+    Water,//灭世水灾
+    DIY,//自定义世界
+    IceFlat,//自定义世界2
 }

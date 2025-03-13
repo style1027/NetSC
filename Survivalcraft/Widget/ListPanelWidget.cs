@@ -353,7 +353,7 @@ public class ListPanelWidget : ScrollPanelWidget
             {
                 Children.Add(m_widgetsByIndex[i]);
             }
-#endif
         }
+#endif
     }
 }
