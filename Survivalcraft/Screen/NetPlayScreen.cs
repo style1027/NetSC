@@ -490,7 +490,7 @@ namespace Game
                     received = true;
                 };
                 NetNode.SendWriterFromPackage(net, new IPackage[] { new ServerInfoPackage(true) }, null);
-                while (s.ElapsedMilliseconds < 500 && !received)
+                while (s.ElapsedMilliseconds < 2000 && !received)
                 {
                     net.PollEvents();
                     Thread.Sleep(1);
