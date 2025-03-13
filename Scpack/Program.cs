@@ -9,9 +9,6 @@ class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        //Console.WriteLine("本程序可以将程序目录下的Content.zip打包为Content.scpack");
-        //Console.WriteLine("按任意键继续");
-        //Console.ReadKey();
         string path = Directory.GetCurrentDirectory();
         path = Path.Combine(path, "Content.zip");
         if (File.Exists(path))
@@ -22,8 +19,6 @@ class Program
         {
             Console.WriteLine("Content.zip文件不存在：" + path);
         }
-        //Console.WriteLine("按任意键退出");
-        //Console.ReadKey();
     }
 
     private static void StrengtheningFile(string path)
@@ -31,7 +26,6 @@ class Program
         if (!File.Exists(path))
         {
             Console.WriteLine(path + "文件找不到");
-            //Console.ReadKey();
             return;
         }
 

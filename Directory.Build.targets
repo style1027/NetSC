@@ -5,12 +5,12 @@
     </PropertyGroup>
 
     <!-- 只有当 UsePackResourceTarget 为 true 时才导入目标 -->
-    <Target Name="PackResource" AfterTargets="CoreCompile" Condition="'$(UsePackResourceTarget)' == 'true'">
+    <Target Name="PackResource" Condition="'$(UsePackResourceTarget)' == 'true'">
         <!-- 定义 Content 目录和 Content.scpak 文件路径 -->
         <PropertyGroup>
             <ProjectDir>$(MSBuildProjectDirectory)\</ProjectDir>
             <ContentDir>$(ProjectDir)..\Content\</ContentDir>
-            <ContentScpakPath>$(ProjectDir)..\Content.scpak</ContentScpakPath>
+            <ContentScpakPath>$(ProjectDir)\Content.scpak</ContentScpakPath>
             <GitDiffCommand>git --no-pager diff --name-only HEAD -- $(ContentDir)</GitDiffCommand>
             <GitStatusCommand>git --no-pager status --porcelain -- $(ContentDir)</GitStatusCommand>
         </PropertyGroup>
@@ -65,7 +65,7 @@
         <Message Text="No changes detected in Content directory, skipping packing." Condition="'$(HasChanges)' != 'true' AND '$(FileExists)' != '0'" Importance="high"/>
 
         <!-- 执行打包操作 -->
-        <Exec Command="cd $(ContentDir) &amp;&amp; $(ProjectDir)..\zip.exe -qr9 $(ProjectDir)..\Content.zip *" Condition="'@(ShouldPack)' == 'true'"/>
-        <Exec Command="cd $(ProjectDir).. &amp;&amp; $(ProjectDir)..\scpack.exe" Condition="'@(ShouldPack)' == 'true'"/>
+        <Exec Command="cd $(ContentDir) &amp;&amp; $(ProjectDir)..\zip.exe -qr9 $(ProjectDir)\Content.zip *" Condition="'@(ShouldPack)' == 'true'"/>
+        <Exec Command="cd $(ProjectDir) &amp;&amp; $(ProjectDir)..\scpack.exe" Condition="'@(ShouldPack)' == 'true'"/>
     </Target>
 </Project>

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" InitialTargets="PackResource">
     <PropertyGroup>
         <AssemblyName>Survivalcraft</AssemblyName>
         <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
@@ -54,7 +54,7 @@
         <None Update="OpenAL\x86\openal32.dll">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Include="..\Content.scpak">
+        <None Include="Content.scpak">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
     </ItemGroup>
