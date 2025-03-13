@@ -19,9 +19,9 @@ namespace Game
 		{
 			if (!GetIsWild(Terrain.ExtractData(value)))
 			{
-				return "棉花";
+				return LanguageControl.Get("BaseCottonBlock", 1);
 			}
-			return "野生棉花";
+            return LanguageControl.Get("BaseCottonBlock", 2);
 		}
 
 		public override void GetDropValues(SubsystemTerrain subsystemTerrain, int oldValue, int newValue, int toolLevel, List<BlockDropValue> dropValues, out bool showDebris)

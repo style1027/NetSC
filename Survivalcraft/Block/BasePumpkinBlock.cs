@@ -162,16 +162,16 @@ namespace Game
 			{
 				if (size >= 7)
 				{
-					return "腐烂的南瓜";
+					return string.Format(LanguageControl.Get("BasePumpkinBlock", 2), LanguageControl.Get("BasePumpkinBlock", 4));
 				}
-				return "腐烂未成熟的南瓜";
+				return string.Format(LanguageControl.Get("BasePumpkinBlock", 3), LanguageControl.Get("BasePumpkinBlock", 4), LanguageControl.Get("BasePumpkinBlock", 5));
 			}
 			if (size >= 7)
 			{
-				return "南瓜";
+				return LanguageControl.Get("BasePumpkinBlock", 1);
 			}
-			return "未成熟的南瓜";
-		}
+			return string.Format(LanguageControl.Get("BasePumpkinBlock", 2), LanguageControl.Get("BasePumpkinBlock", 5));
+        }
 
 		public override IEnumerable<int> GetCreativeValues()
 		{

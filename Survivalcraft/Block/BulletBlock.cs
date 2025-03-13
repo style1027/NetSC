@@ -87,11 +87,11 @@ namespace Game
 		public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value)
 		{
 			int bulletType = (int)GetBulletType(Terrain.ExtractData(value));
-			if (bulletType < 0 || bulletType >= m_displayNames.Length)
+			if (bulletType < 0 || bulletType >= 3)
 			{
 				return string.Empty;
 			}
-			return m_displayNames[bulletType];
+			return LanguageControl.Get("BaseBulletBlock", bulletType + 1);
 		}
 
 		public override int GetFaceTextureSlot(int face, int value)
