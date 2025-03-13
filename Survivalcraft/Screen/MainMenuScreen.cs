@@ -1,13 +1,15 @@
 using Engine;
 using Engine.Input;
 using Game.NetWork;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Xml.Linq;
 
 namespace Game
 {
-	public class MainMenuScreen : Screen
-	{
+    public class MainMenuScreen : Screen
+    {
         public string m_versionString = string.Empty;
 
         public bool m_versionStringTrial;
@@ -41,8 +43,8 @@ namespace Game
         }
 
         public override void Enter(object[] parameters)
-		{
-			Children.Find<MotdWidget>().Restart();
+        {
+            Children.Find<MotdWidget>().Restart();
             // 检查是否需要迁移数据
             if (SettingsManager.IsolatedStorageMigrationCounter < 3)
             {
@@ -59,12 +61,12 @@ namespace Game
             // 显示公告（如果允许）
             if (MotdManager.CanShowBulletin) MotdManager.ShowBulletin();
 #endif
-		}
+        }
 
-		public override void Leave()
-		{
-			Keyboard.BackButtonQuitsApp = false;
-		}
+        public override void Leave()
+        {
+            Keyboard.BackButtonQuitsApp = false;
+        }
         public static void OnLanguageButtonClick()
         {
             // 显示语言选择对话框
@@ -103,11 +105,22 @@ namespace Game
             }
             if (Children.Find<ButtonWidget>("LanguageButton").IsClicked)
             {
+                Dictionary<string, string> languageMap = new Dictionary<string, string>
+                {
+                    { "简体中文", "zh-CN" },
+                    { "English", "en-US" },
+                    { "Русский", "ru-RU" }
+                };
+                List<string> displayItems = languageMap.Keys.ToList();
+
                 // 显示语言选择对话框
-                DialogsManager.ShowDialog(null, new ListSelectionDialog(null, LanguageControl.LanguageTypes, 70f, (object item) => (string)item, delegate (object item)
+                DialogsManager.ShowDialog(null, new ListSelectionDialog(null, displayItems, 70f, (object item) => (string)item, delegate (object item)
                 {
                     // 用户选择语言后调用 ChangeLanguage 方法
-                    SettingsUiScreen.ChangeLanguage((string)item);
+                    if (languageMap.TryGetValue((string)item, out string code))
+                    {
+                        SettingsUiScreen.ChangeLanguage(code);
+                    }
                 }));
 
             }
