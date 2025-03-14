@@ -1,4 +1,4 @@
-#if !ANDROID
+#if DESKTOP
 using System;
 using System.Windows.Forms;
 

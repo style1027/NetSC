@@ -3,8 +3,8 @@
     <PropertyGroup>
         <AssemblyName>Engine</AssemblyName>
         <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
-        <TargetFramework>net472</TargetFramework>
-        <UseSystemDrawingCommon>true</UseSystemDrawingCommon>
+        <TargetFramework>net9.0-windows</TargetFramework>
+        <UseWindowsForms>true</UseWindowsForms>
         <Platforms>AnyCPU</Platforms>
         <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
     </PropertyGroup>

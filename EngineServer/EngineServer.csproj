@@ -3,8 +3,7 @@
     <PropertyGroup>
         <AssemblyName>Engine</AssemblyName>
         <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
-        <TargetFramework>net472</TargetFramework>
-        <UseSystemDrawingCommon>true</UseSystemDrawingCommon>
+        <TargetFramework>net9.0</TargetFramework>
         <Platforms>AnyCPU</Platforms>
         <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
     </PropertyGroup>
@@ -24,7 +23,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <EmbeddedResource Include="..\Engine\Resources\icon.ico" Link="Resources\icon.ico" LogicalName="Engine.Resources.icon.ico"/>
         <EmbeddedResource Include="..\Engine\Resources\Unlit.vsh" Link="Resources\Unlit.vsh" LogicalName="Engine.Resources.Unlit.vsh"/>
         <EmbeddedResource Include="..\Engine\Resources\Unlit.psh" Link="Resources\Unlit.psh" LogicalName="Engine.Resources.Unlit.psh"/>
         <EmbeddedResource Include="..\Engine\Resources\Lit.psh" Link="Resources\Lit.psh" LogicalName="Engine.Resources.Lit.psh"/>

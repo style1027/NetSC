@@ -3,7 +3,7 @@
     <PropertyGroup>
         <AssemblyName>EngineSystem</AssemblyName>
         <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
-        <TargetFramework>net472</TargetFramework>
+        <TargetFramework>net9.0-windows</TargetFramework>
         <Platforms>AnyCPU</Platforms>
         <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
     </PropertyGroup>
