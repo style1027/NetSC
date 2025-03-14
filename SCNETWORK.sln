@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.4.33122.133
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Desktop", "Desktop", "{0086C82C-45F8-48E3-BD82-647F1B5B0E85}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "1 Desktop", "Desktop", "{0086C82C-45F8-48E3-BD82-647F1B5B0E85}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine", "Engine\Engine.csproj", "{0FC8BB3C-2402-4C42-A236-2E5C770695AA}"
 EndProject
@@ -11,9 +11,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EntitySystem", "EntitySyste
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Survivalcraft", "Survivalcraft\Survivalcraft.csproj", "{DA61581A-FDBD-4981-B895-580F0225948A}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Server", "Server", "{4C367A8A-7A86-4A22-802F-594DC14DDC28}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2 Server", "Server", "{4C367A8A-7A86-4A22-802F-594DC14DDC28}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Android", "Android", "{7CB263DF-D475-45F3-A6C3-375A43A58773}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "3 Android", "Android", "{7CB263DF-D475-45F3-A6C3-375A43A58773}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EngineServer", "EngineServer\EngineServer.csproj", "{BFB3289F-6B92-4606-B85E-6329E65A1E90}"
 EndProject
@@ -27,11 +27,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EntitySystemAndroid", "Enti
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SurvivalcraftAndroid", "SurvivalcraftAndroid\SurvivalcraftAndroid.csproj", "{1C1B31D1-B219-4C50-917B-0E6CB8E0AB08}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Utils", "Utils", "{72CB972A-C9AF-44CB-8DF7-EE9021D9A437}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "6 Utils", "Utils", "{72CB972A-C9AF-44CB-8DF7-EE9021D9A437}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Scpack", "Scpack\Scpack.csproj", "{702EF921-4F0B-49FC-9058-06A7CDE3767E}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SolutionItem", "SolutionItem", "{66A57FD9-8E54-42DB-81A1-8E20D9494AB6}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "7 SolutionItem", "SolutionItem", "{66A57FD9-8E54-42DB-81A1-8E20D9494AB6}"
 	ProjectSection(SolutionItems) = preProject
 		README.md = README.md
 		README_en.md = README_en.md
@@ -56,11 +56,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SolutionItem", "SolutionIte
 		Publish\Publish.csproj = Publish\Publish.csproj
 	EndProjectSection
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Content", "Content", "{DC0B6C71-3A20-4D42-B6DF-59F2CBCCB4FB}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "4 Content", "Content", "{DC0B6C71-3A20-4D42-B6DF-59F2CBCCB4FB}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Content", "ContentWrapper\Content.csproj", "{E424E363-3B12-45FD-9023-84DB69203F97}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Publish", "Publish", "{26B418FD-908D-429B-AF35-B5073A09DAA1}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "5 Publish", "Publish", "{26B418FD-908D-429B-AF35-B5073A09DAA1}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Publish", "Publish\Publish.csproj", "{66E5A891-1954-4F02-B443-F15744519367}"
 EndProject
