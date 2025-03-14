@@ -68,4 +68,30 @@
         <Exec Command="cd $(ContentDir) &amp;&amp; $(ProjectDir)..\zip.exe -qr9 $(ProjectDir)\Content.zip *" Condition="'@(ShouldPack)' == 'true'"/>
         <Exec Command="cd $(ProjectDir) &amp;&amp; $(ProjectDir)..\scpack.exe" Condition="'@(ShouldPack)' == 'true'"/>
     </Target>
+
+    <!-- 检查是否定义了 OutputFileName 属性-->
+    <PropertyGroup>
+        <UsePackOutputTarget Condition="'$(OutputFileName)' == ''">false</UsePackOutputTarget>
+    </PropertyGroup>
+
+    <!-- 只有当 UsePackOutputTarget 为 true 时才导入目标 -->
+    <Target Name="PackOutput" AfterTargets="Build" Condition="'$(UsePackOutputTarget)' == 'true'">
+        <!-- 执行打包操作 -->
+        <Exec Command="cd $(OutputPath) &amp;&amp; $(ProjectDir)..\zip.exe -qr9 ..\$(OutputFileName) *"/>
+        <!-- 删除临时输出目录 -->
+        <RemoveDir Directories="$(OutputPath)"/>
+    </Target>
+
+    <!-- 检查是否定义了 OutputFileName 属性-->
+    <PropertyGroup>
+        <UseRenameApkTarget Condition="'$(OutputApkName)' == ''">false</UseRenameApkTarget>
+    </PropertyGroup>
+
+    <!-- 只有当 UsePackOutputTarget 为 true 时才导入目标 -->
+    <Target Name="RenameApk" AfterTargets="Build" Condition="'$(UseRenameApkTarget)' == 'true'">
+        <!-- 重命名 Apk -->
+        <Move SourceFiles="$(OutputPath)$(ApplicationId)-Signed.apk" DestinationFiles="$(OutputPath)..\$(OutputApkName)"/>
+        <!-- 删除临时输出目录 -->
+        <RemoveDir Directories="$(OutputPath)"/>
+    </Target>
 </Project>

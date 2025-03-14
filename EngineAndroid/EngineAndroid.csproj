@@ -6,7 +6,7 @@
         <AssemblyName>Engine</AssemblyName>
         <ImplicitUsings>enable</ImplicitUsings>
         <DefineConstants>ANDROID</DefineConstants>
-        <Configurations>ANDROID</Configurations>
+        <Configurations>Debug;Release;ANDROID</Configurations>
         <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
 

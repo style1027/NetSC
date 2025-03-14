@@ -8,7 +8,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Platforms>AnyCPU</Platforms>
         <DefineConstants>ANDROID</DefineConstants>
-        <Configurations>ANDROID</Configurations>
+        <Configurations>Debug;Release;ANDROID</Configurations>
     </PropertyGroup>
 
     <PropertyGroup>

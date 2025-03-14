@@ -6,7 +6,7 @@
         <TargetFramework>net9.0</TargetFramework>
         <Platforms>AnyCPU</Platforms>
         <DefineConstants>SERVER</DefineConstants>
-        <Configurations>SERVER</Configurations>
+        <Configurations>Debug;Release;SERVER</Configurations>
     </PropertyGroup>
 
     <PropertyGroup>

@@ -9,8 +9,8 @@
         <UseWindowsForms>true</UseWindowsForms>
         <Platforms>AnyCPU</Platforms>
         <DefineConstants>DESKTOP</DefineConstants>
-        <Configurations>DESKTOP</Configurations>
-        <Verion>2.4.0.0</Verion>
+        <Configurations>Debug;Release;DESKTOP</Configurations>
+        <Version>2.4.0.0</Version>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -38,6 +38,10 @@
         <DebugType>none</DebugType>
         <Optimize>true</Optimize>
         <DefineConstants>Trace;DESKTOP</DefineConstants>
+        <OutputPath>$(ProjectDir)..\Publish\Desktop\Content</OutputPath>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <OutputFileName>SCNET$(Version).zip</OutputFileName>
+        <UsePackOutputTarget>true</UsePackOutputTarget>
     </PropertyGroup>
 
     <ItemGroup>

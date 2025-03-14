@@ -7,7 +7,7 @@
         <UseWindowsForms>true</UseWindowsForms>
         <Platforms>AnyCPU</Platforms>
         <DefineConstants>DESKTOP</DefineConstants>
-        <Configurations>DESKTOP</Configurations>
+        <Configurations>Debug;Release;DESKTOP</Configurations>
     </PropertyGroup>
 
     <PropertyGroup>
