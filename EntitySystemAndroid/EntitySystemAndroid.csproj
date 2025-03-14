@@ -3,10 +3,16 @@
         <TargetFramework>net9.0-android35.0</TargetFramework>
         <AssemblyName>EntitySystem</AssemblyName>
         <SupportedOSPlatformVersion>21</SupportedOSPlatformVersion>
+        <LangVersion>12</LangVersion>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <DefineConstants>Debug;Trace;ANDROID</DefineConstants>
         <Platforms>AnyCPU</Platforms>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <LangVersion>12.0</LangVersion>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
     <!-- Release configuration -->

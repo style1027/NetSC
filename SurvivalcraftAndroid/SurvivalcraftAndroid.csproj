@@ -35,6 +35,7 @@
     </PropertyGroup>
 
     <PropertyGroup>
+        <LangVersion>12.0</LangVersion>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
@@ -42,7 +43,7 @@
     <PropertyGroup>
         <UsePackResourceTarget>true</UsePackResourceTarget>
     </PropertyGroup>
-    
+
     <!-- Release configuration -->
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <DebugType>none</DebugType>
