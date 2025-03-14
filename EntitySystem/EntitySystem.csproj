@@ -5,7 +5,7 @@
         <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
         <TargetFramework>net9.0-windows</TargetFramework>
         <Platforms>AnyCPU</Platforms>
-        <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
+        <DefineConstants>Debug;DESKTOP</DefineConstants>
     </PropertyGroup>
 
     <PropertyGroup>

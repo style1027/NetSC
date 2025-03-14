@@ -6,6 +6,6 @@
         <OutputType>Exe</OutputType>
         <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
         <Platforms>AnyCPU</Platforms>
-        <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
+        <DefineConstants>Debug</DefineConstants>
     </PropertyGroup>
 </Project>

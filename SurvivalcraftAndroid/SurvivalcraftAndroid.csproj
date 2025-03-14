@@ -11,7 +11,7 @@
         <ApplicationVersion>1</ApplicationVersion>
         <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
         <IsTrimmable>false</IsTrimmable>
-        <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
+        <DefineConstants>Debug;ANDROID</DefineConstants>
         <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
 

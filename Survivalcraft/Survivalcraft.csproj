@@ -8,7 +8,7 @@
         <ApplicationIcon>icon.ico</ApplicationIcon>
         <UseWindowsForms>true</UseWindowsForms>
         <Platforms>AnyCPU</Platforms>
-        <Configurations>Debug;Release;DESKTOP;SERVER;ANDROID</Configurations>
+        <DefineConstants>Debug;DESKTOP</DefineConstants>
     </PropertyGroup>
 
     <PropertyGroup>
