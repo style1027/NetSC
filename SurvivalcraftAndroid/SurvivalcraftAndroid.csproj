@@ -8,8 +8,9 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <AssemblyName>Survivalcraft</AssemblyName>
         <Verion>2.4.0.0</Verion>
-        <DefineConstants>Debug;Trace;ANDROID</DefineConstants>
         <Platforms>AnyCPU</Platforms>
+        <Configurations>ANDROID</Configurations>
+        <DefineConstants>ANDROID</DefineConstants>
     </PropertyGroup>
     
     <!-- 安卓相关配置-->
@@ -44,10 +45,16 @@
         <UsePackResourceTarget>true</UsePackResourceTarget>
     </PropertyGroup>
 
-    <!-- Release configuration -->
+    <!-- Debug 配置 -->
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+        <DefineConstants>Debug;ANDROID</DefineConstants>
+    </PropertyGroup>
+
+    <!-- Release 配置 -->
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <DebugType>none</DebugType>
         <Optimize>true</Optimize>
+        <DefineConstants>Trace;ANDROID</DefineConstants>
     </PropertyGroup>
 
     <ItemGroup>

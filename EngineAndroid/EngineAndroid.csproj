@@ -5,7 +5,8 @@
         <Nullable>enable</Nullable>
         <AssemblyName>Engine</AssemblyName>
         <ImplicitUsings>enable</ImplicitUsings>
-        <DefineConstants>Debug;Trace;ANDROID</DefineConstants>
+        <DefineConstants>ANDROID</DefineConstants>
+        <Configurations>ANDROID</Configurations>
         <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
 
@@ -14,10 +15,16 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
-    <!-- Release configuration -->
+    <!-- Debug 配置 -->
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+        <DefineConstants>Debug;ANDROID</DefineConstants>
+    </PropertyGroup>
+
+    <!-- Release 配置 -->
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <DebugType>none</DebugType>
         <Optimize>true</Optimize>
+        <DefineConstants>Trace;ANDROID</DefineConstants>
     </PropertyGroup>
 
     <ItemGroup>
