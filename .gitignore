@@ -341,3 +341,4 @@ healthchecksdb
 Content.zip
 Content.scpak
 Publish/
+!Publish/Publish.csproj
