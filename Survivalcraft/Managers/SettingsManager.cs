@@ -654,7 +654,7 @@ public static class SettingsManager
 #if ANDROID
         UIScale = 1f;
 #endif
-#if DESKTOP
+#if DESKTOP || SERVER
         UIScale = 0.8f;
 #endif
 #if ANDROID

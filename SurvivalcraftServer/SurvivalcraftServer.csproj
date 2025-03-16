@@ -8,7 +8,7 @@
         <ApplicationIcon>icon.ico</ApplicationIcon>
         <Version>2.4.0.0</Version>
         <Platforms>AnyCPU</Platforms>
-        <DefineConstants>Debug;Release;SERVER</DefineConstants>
+        <DefineConstants>SERVER</DefineConstants>
         <Configurations>Debug;Release;SERVER</Configurations>
     </PropertyGroup>
 
