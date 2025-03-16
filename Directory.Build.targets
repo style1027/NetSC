@@ -33,7 +33,7 @@
         </PropertyGroup>
 
         <!-- 使用 git diff 检查自上次提交以来的改动 -->
-        <Exec Command="$(GitDiffCommand)" ConsoleToMSBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0'">
+        <Exec Command="$(GitDiffCommand)" IgnoreExitCode="true" Condition="'$(FileExists)' != '0'">
             <Output TaskParameter="ConsoleOutput" PropertyName="GitDiffOutput"/>
         </Exec>
 
@@ -43,7 +43,7 @@
         </PropertyGroup>
 
         <!-- 使用 git status 检查当前工作目录的状态 -->
-        <Exec Command="$(GitStatusCommand)" ConsoleToMSBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(HasChanges)' == 'false'">
+        <Exec Command="$(GitStatusCommand)" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(HasChanges)' == 'false'">
             <Output TaskParameter="ConsoleOutput" PropertyName="GitStatusOutput"/>
         </Exec>
 
@@ -79,7 +79,7 @@
         <!-- 执行打包操作 -->
         <Exec Command="cd $(OutputPath) &amp;&amp; $(ProjectDir)..\zip.exe -qr9 ..\$(OutputFileName) *"/>
         <!-- 删除临时输出目录 -->
-        <RemoveDir Directories="$(OutputPath)"/>
+        <!--<RemoveDir Directories="$(OutputPath)"/>-->
     </Target>
 
     <!-- 检查是否定义了 OutputFileName 属性-->
