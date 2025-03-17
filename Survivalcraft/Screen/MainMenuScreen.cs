@@ -109,7 +109,8 @@ public class MainMenuScreen : Screen
             {
                 { "简体中文", "zh-CN" },
                 { "English", "en-US" },
-                { "Русский", "ru-RU" }
+                { "Русский", "ru-RU" },
+                { "Português" , "pt-PT"},
             };
             List<string> displayItems = languageMap.Keys.ToList();
 
