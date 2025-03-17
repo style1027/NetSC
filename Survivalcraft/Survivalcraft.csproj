@@ -1332,6 +1332,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="Content\Assets\Lang\en-US.json" />
+    <None Include="Content\Assets\Lang\pt-PT.json" />
     <None Include="Content\Assets\Lang\ru-RU.json" />
     <None Include="Content\Assets\Lang\zh-CN.json" />
     <None Include="Content\Assets\Models\Arrows.dae" />

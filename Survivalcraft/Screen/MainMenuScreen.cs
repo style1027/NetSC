@@ -8,6 +8,7 @@ using System.Xml.Linq;
 
 namespace Game
 {
+
     public class MainMenuScreen : Screen
     {
         public string m_versionString = string.Empty;
@@ -57,7 +58,7 @@ namespace Game
             {
                 CommonLib.Net.Stop();
             }
-#if !NOGUI
+#if !SERVER
             // 显示公告（如果允许）
             if (MotdManager.CanShowBulletin) MotdManager.ShowBulletin();
 #endif
@@ -106,11 +107,12 @@ namespace Game
             if (Children.Find<ButtonWidget>("LanguageButton").IsClicked)
             {
                 Dictionary<string, string> languageMap = new Dictionary<string, string>
-                {
-                    { "简体中文", "zh-CN" },
-                    { "English", "en-US" },
-                    { "Русский", "ru-RU" }
-                };
+            {
+                { "简体中文", "zh-CN" },
+                { "English", "en-US" },
+                { "Русский", "ru-RU" },
+                { "Português" , "pt-PT"},
+            };
                 List<string> displayItems = languageMap.Keys.ToList();
 
                 // 显示语言选择对话框
