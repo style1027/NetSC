@@ -412,6 +412,10 @@ public class ComponentPlayerPackage : IPackage
         {
             return;
         }
+        if (m_playerData == null || m_playerData.ClientId != From.ID)
+        {
+            return;
+        }
         switch (m_type)
         {
             case PlayerAction.BodyUpdate:
