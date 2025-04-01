@@ -17,7 +17,6 @@ namespace SurvivalcraftServer;
 
 class Program
 {
-
     private static TerminalLogSink term;
     private static List<Widget> interactives = new List<Widget>();
     private static int last_ls = -1;
@@ -141,6 +140,524 @@ class Program
         }
     }
 
+    public static void ProcessHelp()
+    {
+        Console.WriteLine("=========================================================");
+        Console.WriteLine("=====================SC服务器指令列表====================");
+        Console.WriteLine("=========================================================");
+        Console.WriteLine("[help]                                           查看帮助");
+        Console.WriteLine("[ls]                                     显示当前界面选项");
+        Console.WriteLine("[click 0]                             点击界面序号0的选项");
+        Console.WriteLine("[text 0 1234]                   输入1234到界面序号0的选项");
+        Console.WriteLine("[back]                                       执行界面返回");
+        Console.WriteLine("[pws]                                    查看当前屏幕名称");
+        Console.WriteLine("[stop]                                   关闭服务器并退出");
+        Console.WriteLine("[say 1234]                             发送1234到全服消息");
+        Console.WriteLine("[pl]                                     显示在线玩家列表");
+        Console.WriteLine("[cl]                                   显示在线客户端列表");
+        Console.WriteLine("[rpl 0]                                   踢出序号0的玩家");
+        Console.WriteLine("[cpl]                                      清空服务器玩家");
+        Console.WriteLine("[bpl]                                  显示黑名单玩家列表");
+        Console.WriteLine("[abp 0]                           将序号0的玩家移至黑名单");
+        Console.WriteLine("[cbp 0]                           将序号0的玩家移出黑名单");
+        Console.WriteLine("[anmp 0]                                将序号0的玩家禁言");
+        Console.WriteLine("[rnmp 0]                            将序号0的玩家解除禁言");
+        Console.WriteLine("[amg 0]                           将序号0的玩家设为管理员");
+        Console.WriteLine("[rmg 0]                           将序号0的玩家取消管理员");
+        Console.WriteLine("[paw 1234]                                   设置进服密码");
+        Console.WriteLine("[backup]                                         备份存档");
+        Console.WriteLine("[save]                                           保存存档");
+        Console.WriteLine("[exit]                                           退出存档");
+        Console.WriteLine("[logout]                                         登出账号");
+        Console.WriteLine("[clr]                                  释放服务器无用内存");
+        Console.WriteLine("[clr_login]                        清除本地化账号登录缓存");
+        Console.WriteLine("[close 9 例行维护]   9s后关闭服务器并全服弹窗通知例行维护");
+        Console.WriteLine("=========================================================");
+        Console.WriteLine("=====================启动参数============================");
+        Console.WriteLine("=========================================================");
+        Console.WriteLine("[world=1]                   快速启动存档列表中第1个的存档");
+    }
+
+    private static void ProcessClick(Command cmd)
+    {
+        int first;
+        for (int i = 0; i < interactives.Count; i++)
+        {
+            Console.WriteLine($"[{i}] {FindAllText(interactives[i])}");
+        }
+
+        if (cmd.ReadArg(out first))
+        {
+            if (first < 0 || first >= interactives.Count)
+            {
+                Console.WriteLine("cannot find widget with index: " + first);
+            }
+            else
+            {
+                //var widget = interactives[first];
+                //term.QueueEvent(() => Click(widget));
+                //Console.WriteLine("success");
+                //last_ls = term.TriggerCmd("ls", 6);
+                var widget = interactives[first];
+
+                // 如果控件是 ListPanelWidget 的子控件，滚动到目标位置
+                if (widget.ParentWidget is ListPanelWidget listPanel)
+                {
+                    // 计算目标控件的索引
+                    int targetIndex = listPanel.m_widgetsByIndex.FirstOrDefault(kvp => kvp.Value == widget).Key;
+
+                    // 滚动到目标控件的位置
+                    if (targetIndex >= 0)
+                    {
+                        listPanel.ScrollPosition = targetIndex * listPanel.ItemSize;
+                        listPanel.CreateListWidgets(listPanel.ActualSize.Y); // 更新可见控件
+                    }
+                }
+
+                // 确保控件现在在屏幕上可见
+                if (widget.IsVisible)
+                {
+                    term.QueueEvent(() => Click(widget));
+                    Console.WriteLine("success");
+                    last_ls = term.TriggerCmd("ls", 6);
+                }
+                else
+                {
+                    Console.WriteLine("Widget is not visible and cannot be clicked.");
+                    Console.WriteLine("fail");
+                    last_ls = term.TriggerCmd("ls", 6);
+                }
+            }
+        }
+    }
+
+    private static void ProcessTouch(Command cmd)
+    {
+        int first;
+        if (cmd.ReadArg(out first))
+        {
+            if (first < 0 || first >= interactives.Count)
+            {
+                Console.WriteLine("cannot find widget with index: " + first);
+            }
+            else
+            {
+                var widget = interactives[first];
+                Console.WriteLine(widget.ActualSize);
+                Console.WriteLine(widget.GlobalTransform.Translation);
+            }
+        }
+    }
+
+    private static void ProcessText(Command cmd)
+    {
+        var args = new string[2];
+        if (cmd.ReadArgs(args))
+        {
+            Widget widget;
+            if (int.TryParse(args[0], out int i))
+            {
+                if (i < 0 || i >= interactives.Count)
+                {
+                    Console.WriteLine("cannot find widget with index: " + i);
+                    return;
+                }
+                else
+                {
+                    widget = interactives[i];
+                }
+            }
+            else
+            {
+                widget = FindContainerInFocus().Children.Find<Widget>(args[0], false);
+                if (widget == null)
+                {
+                    Console.WriteLine("cannot find text box with name: " + args[0]);
+                    return;
+                }
+            }
+
+            if (widget is TextBoxWidget)
+            {
+                (widget as TextBoxWidget).Text = args[1];
+            }
+            else
+            {
+                Console.WriteLine("failed");
+            }
+        }
+    }
+
+    private static void ProcessClose(Command cmd)
+    {
+        if (GameManager.Project != null)
+        {
+            var args = new string[2];
+            if (cmd.ReadArgs(args))
+            {
+                int.TryParse(args[0], out int time);
+                if (time <= 0) time = 15;
+                Game.NetWork.CommonLib.Net.QueuePackage(new Game.NetWork.Packages.PlayerDataPackage(time, args[1]));
+                Console.WriteLine("服务器将于" + time + "秒后关闭");
+                Time.QueueTimeDelayedExecution(Time.FrameStartTime + time, delegate { ProcessExit(); });
+            }
+        }
+        else Console.WriteLine("操作失败，Project未加载");
+    }
+
+    private static void ProcessBugle(Command cmd)
+    {
+        if (GameManager.Project != null)
+        {
+            var args = new string[3];
+            if (cmd.ReadArgs(args))
+            {
+                Game.NetWork.Packages.PlayerDataPackage playerDataPackage =
+                    new Game.NetWork.Packages.PlayerDataPackage();
+                playerDataPackage.m_type = Game.NetWork.Packages.PlayerDataPackage.DataType.Bugle;
+                playerDataPackage.m_bugleTitle = args[0];
+                playerDataPackage.m_bugleContent = args[1];
+                playerDataPackage.m_playerGuid = Guid.Empty;
+
+                if (Guid.TryParse(args[2], out Guid value))
+                {
+                    playerDataPackage.m_playerGuid = value;
+                }
+
+                CommonLib.Net.QueuePackage(playerDataPackage);
+                string msg = playerDataPackage.m_playerGuid == Guid.Empty
+                    ? "全体"
+                    : playerDataPackage.m_playerGuid.ToString();
+                Console.WriteLine($"公告【{args[0]}】已发送，发送对象：{msg}");
+            }
+        }
+        else Console.WriteLine("操作失败，Project未加载");
+    }
+
+    private static void ProcessBack()
+    {
+        FindContainerInFocus().Input.Back = true;
+        FindContainerInFocus().Update();
+        Console.WriteLine("success");
+    }
+
+    private static void ProcessPws()
+    {
+        Console.WriteLine(ScreensManager.GetScreenName(ScreensManager.CurrentScreen));
+    }
+
+    private static void ProcessLs()
+    {
+        if (FindDialog(out Dialog d))
+        {
+            Console.WriteLine(FindAllText(d));
+            ListInteractive(d.Children);
+        }
+        else
+        {
+            ListInteractive(FindContainerInFocus().Children);
+        }
+    }
+
+    private static void ProcessSay(Command cmd)
+    {
+        var msg = cmd.GetRest();
+        if (!string.IsNullOrEmpty(msg))
+        {
+            if (GameManager.Project != null)
+            {
+                GameManager.Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(msg);
+            }
+            else
+            {
+                Console.WriteLine("操作失败，Project未加载");
+            }
+        }
+    }
+
+    private static void ProcessPl()
+    {
+        if (GameManager.Project != null)
+        {
+            int i = 0;
+            foreach (var pd in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
+            {
+                string gl = pd.ServerManager ? "|管理员" : string.Empty;
+                string dataId = pd.Client?.CommunityAccountId ?? "获取失败";
+                Console.WriteLine($"[{i++}]{pd.Name}|{pd.PlayerGUID}|社区ID[{dataId}]{gl}");
+            }
+        }
+    }
+
+    private static void ProcessCl()
+    {
+        if (GameManager.Project != null)
+        {
+            int i = 1;
+            foreach (var c in CommonLib.Net.Peers)
+            {
+                string peer = c.Peer?.EndPoint.ToString() ?? "peer:null";
+                string player = c.PlayerData?.Name ?? "playerData:null";
+                Log.Information($"{i++}.{peer}|{player}");
+            }
+        }
+    }
+
+    private static void ProcessAbp(Command cmd)
+    {
+        if (GameManager.Project != null)
+        {
+            if (int.TryParse(cmd.GetRest(), out int p))
+            {
+                var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                if (p >= 0 && p < pl.PlayersData.Count)
+                {
+                    pl.AddBlackList(pl.PlayersData[p]);
+                    Console.WriteLine($"已成功将{pl.PlayersData[p].Name}移至黑名单");
+                }
+            }
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessAmg(Command cmd)
+    {
+        if (GameManager.Project != null)
+        {
+            if (int.TryParse(cmd.GetRest(), out int p))
+            {
+                var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                if (p >= 0 && p < pl.PlayersData.Count)
+                {
+                    pl.PlayersData[p].ServerManager = true;
+                    Console.WriteLine($"已成功将{pl.PlayersData[p].Name}设为管理员");
+                }
+            }
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessRmg(Command cmd)
+    {
+        if (GameManager.Project != null)
+        {
+            if (int.TryParse(cmd.GetRest(), out int p))
+            {
+                var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                if (p >= 0 && p < pl.PlayersData.Count)
+                {
+                    pl.PlayersData[p].ServerManager = false;
+                    Console.WriteLine($"已成功取消{pl.PlayersData[p].Name}管理员");
+                }
+            }
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessAnmp(Command cmd)
+    {
+        if (GameManager.Project != null)
+        {
+            if (int.TryParse(cmd.GetRest(), out int p))
+            {
+                var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                if (p >= 0 && p < pl.PlayersData.Count)
+                {
+                    pl.AddNoMsgList(pl.PlayersData[p]);
+                    Console.WriteLine($"已成功将{pl.PlayersData[p].Name}禁言");
+                }
+            }
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessBpl()
+    {
+        if (GameManager.Project != null)
+        {
+            int i = 0;
+            foreach (var pd in GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList)
+            {
+                Console.WriteLine($"[{i++}]{pd.Key} {pd.Value}");
+            }
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessCbp(Command cmd)
+    {
+        if (GameManager.Project != null)
+        {
+            if (int.TryParse(cmd.GetRest(), out int p))
+            {
+                var players = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                if (p >= 0 && p < players.BlackPlayerGuidList.Count)
+                {
+                    var key = players.BlackPlayerGuidList.ElementAt(p).Key;
+                    players.BlackPlayerGuidList.Remove(key);
+                    Console.WriteLine($"已成功将{key}移出黑名单");
+                }
+            }
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessRnmp(Command cmd)
+    {
+        if (GameManager.Project != null)
+        {
+            if (int.TryParse(cmd.GetRest(), out int p))
+            {
+                var players = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                if (p >= 0 && p < players.NoMsgPlayerGuidList.Count)
+                {
+                    var guid = players.NoMsgPlayerGuidList[p];
+                    players.NoMsgPlayerGuidList.RemoveAt(p);
+                    Console.WriteLine($"已成功将{guid}解除禁言");
+                }
+            }
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessCpl()
+    {
+        if (GameManager.Project != null)
+        {
+            var players = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+            var playerDatas = new List<PlayerData>(players.PlayersData);
+            foreach (var player in playerDatas)
+            {
+                players.RemovePlayerData(player, true);
+            }
+
+            Console.WriteLine("已成功清空玩家");
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessRpl(Command cmd)
+    {
+        if (GameManager.Project != null)
+        {
+            if (int.TryParse(cmd.GetRest(), out int i))
+            {
+                var players = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                if (i >= 0 && i < players.PlayersData.Count)
+                {
+                    CommonLib.Net.RemoveClient(players.PlayersData[i].Client, "你已被踢出服务器");
+                    Console.WriteLine($"已成功踢出玩家{players.PlayersData[i].Name}");
+                }
+            }
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessPaw(Command cmd)
+    {
+        if (GameManager.Project != null)
+        {
+            string password = cmd.GetRest().Trim();
+            GameManager.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.Password = password;
+            Console.WriteLine($"进服密码设置成功:'{password}'");
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessBackup()
+    {
+        if (GameManager.Project != null)
+        {
+            try
+            {
+                WorldsManager.MakeQuickWorldBackup();
+                Console.WriteLine("存档备份成功");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"存档备份失败: {ex.Message}");
+            }
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessSave()
+    {
+        if (GameManager.Project != null)
+        {
+            GameManager.SaveProject(true, false);
+            Console.WriteLine("存档保存成功");
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessExit1()
+    {
+        if (GameManager.Project != null)
+        {
+            GameManager.SaveProject(true, false);
+            GameManager.DisposeProject();
+            CommonLib.Net.Stop();
+            ScreensManager.SwitchScreen("Play");
+            Console.WriteLine("存档退出成功");
+        }
+        else
+        {
+            Console.WriteLine("操作失败，Project未加载");
+        }
+    }
+
+    private static void ProcessClrLogin()
+    {
+        var toRemove = ModsManager.Configs
+            .Where(c => c.Key.StartsWith("loginCache"))
+            .Select(c => c.Key)
+            .ToList();
+
+        foreach (var key in toRemove)
+        {
+            ModsManager.Configs.Remove(key);
+        }
+
+        Console.WriteLine("已清除本地化账号登录缓存");
+    }
+
     private static void ProcessLine(string line)
     {
         if (int.TryParse(line, out int res))
@@ -156,427 +673,89 @@ class Program
         switch (cmd.Name)
         {
             case "help":
-                Console.WriteLine("=========================================================");
-                Console.WriteLine("=====================SC服务器指令列表====================");
-                Console.WriteLine("=========================================================");
-                Console.WriteLine("[help]                                           查看帮助");
-                Console.WriteLine("[ls]                                     显示当前界面选项");
-                Console.WriteLine("[click 0]                             点击界面序号0的选项");
-                Console.WriteLine("[text 0 1234]                   输入1234到界面序号0的选项");
-                Console.WriteLine("[back]                                       执行界面返回");
-                Console.WriteLine("[pws]                                    查看当前屏幕名称");
-                Console.WriteLine("[stop]                                   关闭服务器并退出");
-                Console.WriteLine("[say 1234]                             发送1234到全服消息");
-                Console.WriteLine("[pl]                                     显示在线玩家列表");
-                Console.WriteLine("[cl]                                   显示在线客户端列表");
-                Console.WriteLine("[rpl 0]                                   踢出序号0的玩家");
-                Console.WriteLine("[cpl]                                      清空服务器玩家");
-                Console.WriteLine("[bpl]                                  显示黑名单玩家列表");
-                Console.WriteLine("[abp 0]                           将序号0的玩家移至黑名单");
-                Console.WriteLine("[cbp 0]                           将序号0的玩家移出黑名单");
-                Console.WriteLine("[anmp 0]                                将序号0的玩家禁言");
-                Console.WriteLine("[rnmp 0]                            将序号0的玩家解除禁言");
-                Console.WriteLine("[amg 0]                           将序号0的玩家设为管理员");
-                Console.WriteLine("[rmg 0]                           将序号0的玩家取消管理员");
-                Console.WriteLine("[paw 1234]                                   设置进服密码");
-                Console.WriteLine("[backup]                                         备份存档");
-                Console.WriteLine("[save]                                           保存存档");
-                Console.WriteLine("[exit]                                           退出存档");
-                Console.WriteLine("[logout]                                         登出账号");
-                Console.WriteLine("[clr]                                  释放服务器无用内存");
-                Console.WriteLine("[clr_login]                        清除本地化账号登录缓存");
-                Console.WriteLine("[close 9 例行维护]   9s后关闭服务器并全服弹窗通知例行维护");
-                Console.WriteLine("=========================================================");
-                Console.WriteLine("=====================启动参数============================");
-                Console.WriteLine("=========================================================");
-                Console.WriteLine("[world=1]                   快速启动存档列表中第1个的存档");
+                ProcessHelp();
                 break;
             case "click":
-                int first;
-                for (int i = 0; i < interactives.Count; i++)
-                {
-                    Console.WriteLine($"[{i}] {FindAllText(interactives[i])}");
-                }
-
-                if (cmd.ReadArg(out first))
-                {
-                    if (first < 0 || first >= interactives.Count)
-                    {
-                        Console.WriteLine("cannot find widget with index: " + first);
-                    }
-                    else
-                    {
-                        //var widget = interactives[first];
-                        //term.QueueEvent(() => Click(widget));
-                        //Console.WriteLine("success");
-                        //last_ls = term.TriggerCmd("ls", 6);
-                        var widget = interactives[first];
-
-                        // 如果控件是 ListPanelWidget 的子控件，滚动到目标位置
-                        if (widget.ParentWidget is ListPanelWidget listPanel)
-                        {
-                            // 计算目标控件的索引
-                            int targetIndex = listPanel.m_widgetsByIndex.FirstOrDefault(kvp => kvp.Value == widget)
-                                .Key;
-
-                            // 滚动到目标控件的位置
-                            if (targetIndex >= 0)
-                            {
-                                listPanel.ScrollPosition = targetIndex * listPanel.ItemSize;
-                                listPanel.CreateListWidgets(listPanel.ActualSize.Y); // 更新可见控件
-                            }
-                        }
-
-                        // 确保控件现在在屏幕上可见
-                        if (widget.IsVisible)
-                        {
-                            term.QueueEvent(() => Click(widget));
-                            Console.WriteLine("success");
-                            last_ls = term.TriggerCmd("ls", 6);
-                        }
-                        else
-                        {
-                            Console.WriteLine("Widget is not visible and cannot be clicked.");
-                            Console.WriteLine("fail");
-                            last_ls = term.TriggerCmd("ls", 6);
-                        }
-                    }
-                }
-
+                ProcessClick(cmd);
                 break;
             case "touch":
-                if (cmd.ReadArg(out first))
-                {
-                    if (first < 0 || first >= interactives.Count)
-                    {
-                        Console.WriteLine("cannot find widget with index: " + first);
-                    }
-                    else
-                    {
-                        var widget = interactives[first];
-                        Console.WriteLine(widget.ActualSize);
-                        Console.WriteLine(widget.GlobalTransform.Translation);
-                    }
-                }
-
+                ProcessTouch(cmd);
                 break;
             case "text":
-                args = new string[2];
-                if (cmd.ReadArgs(args))
-                {
-                    Widget widget;
-                    if (int.TryParse(args[0], out int i))
-                    {
-                        if (i < 0 || i >= interactives.Count)
-                        {
-                            Console.WriteLine("cannot find widget with index: " + i);
-                            return;
-                        }
-                        else
-                        {
-                            widget = interactives[i];
-                        }
-                    }
-                    else
-                    {
-                        widget = FindContainerInFocus().Children.Find<Widget>(args[0], false);
-                        if (widget == null)
-                        {
-                            Console.WriteLine("cannot find text box with name: " + args[0]);
-                            return;
-                        }
-                    }
-
-                    if (widget is TextBoxWidget)
-                    {
-                        (widget as TextBoxWidget).Text = args[1];
-                    }
-                    else
-                    {
-                        Console.WriteLine("failed");
-                    }
-                }
-
+                ProcessText(cmd);
                 break;
             case "close":
-                if (GameManager.Project != null)
-                {
-                    args = new string[2];
-                    if (cmd.ReadArgs(args))
-                    {
-                        int.TryParse(args[0], out int time);
-                        if (time <= 0) time = 15;
-                        Game.NetWork.CommonLib.Net.QueuePackage(
-                            new Game.NetWork.Packages.PlayerDataPackage(time, args[1]));
-                        Console.WriteLine("服务器将于" + time + "秒后关闭");
-                        Time.QueueTimeDelayedExecution(Time.FrameStartTime + time, delegate { ProcessExit(); });
-                    }
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessClose(cmd);
                 break;
             case "bugle":
-                if (GameManager.Project != null)
-                {
-                    args = cmd.GetRest().Split(' ');
-                    if (args.Length < 2) return;
-                    Game.NetWork.Packages.PlayerDataPackage playerDataPackage =
-                        new Game.NetWork.Packages.PlayerDataPackage();
-                    playerDataPackage.m_type = Game.NetWork.Packages.PlayerDataPackage.DataType.Bugle;
-                    playerDataPackage.m_bugleTitle = args[0];
-                    playerDataPackage.m_bugleContent = args[1];
-                    playerDataPackage.m_playerGuid = Guid.Empty;
-                    if (Guid.TryParse(args[2], out Guid value))
-                    {
-                        playerDataPackage.m_playerGuid = value;
-                    }
-
-                    CommonLib.Net.QueuePackage(playerDataPackage);
-                    string msg2 = playerDataPackage.m_playerGuid == Guid.Empty
-                        ? "全体"
-                        : playerDataPackage.m_playerGuid.ToString();
-                    Console.WriteLine($"公告【{args[0]}】已发送，发送对象：{msg2}");
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessBugle(cmd);
                 break;
             case "back":
-                FindContainerInFocus().Input.Back = true;
-                FindContainerInFocus().Update();
-                Console.WriteLine("success");
+                ProcessBack();
                 break;
             case "pws":
-                Console.WriteLine(ScreensManager.GetScreenName(ScreensManager.CurrentScreen));
+                ProcessPws();
                 break;
             case "ls":
-                if (FindDialog(out d))
-                {
-                    Console.WriteLine(FindAllText(d));
-                    ListInteractive(d.Children);
-                }
-                else
-                {
-                    ListInteractive(FindContainerInFocus().Children);
-                }
-
+                ProcessLs();
                 break;
             case "stop":
                 ProcessExit();
                 break;
             case "say":
-                var msg = cmd.GetRest();
-                if (!string.IsNullOrEmpty(msg))
-                {
-                    if (GameManager.Project != null)
-                    {
-                        GameManager.Project.FindSubsystem<SubsystemGameWidgets>().AddMessage(msg);
-                    }
-                    else Console.WriteLine("操作失败，Project未加载");
-                }
-
+                ProcessSay(cmd);
                 break;
             case "pl":
-                if (GameManager.Project != null)
-                {
-                    int i = 0;
-                    foreach (var pd in GameManager.Project.FindSubsystem<SubsystemPlayers>().PlayersData)
-                    {
-                        string gl = pd.ServerManager ? "|管理员" : string.Empty;
-                        string dataId = pd.Client == null ? "获取失败" : pd.Client.CommunityAccountId;
-                        Console.WriteLine(
-                            $"[{i++}]{pd.Name}|{pd.PlayerGUID}|社区ID[{pd.Client?.CommunityAccountId}]{gl}");
-                    }
-                }
-
+                ProcessPl();
                 break;
             case "cl":
-                if (GameManager.Project != null)
-                {
-                    int i = 1;
-                    foreach (var c in CommonLib.Net.Peers)
-                    {
-                        string peer = "peer:null";
-                        string player = "playerData:null";
-                        if (c.Peer != null) peer = c.Peer.EndPoint.ToString();
-                        if (c.PlayerData != null)
-                        {
-                            player = c.PlayerData.Name;
-                        }
-
-                        Log.Information($"{i}.{peer}|{player}");
-                    }
-                }
-
+                ProcessCl();
                 break;
             case "abp":
-                if (GameManager.Project != null)
-                {
-                    int.TryParse(cmd.GetRest(), out int p);
-                    var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
-                    pl.AddBlackList(pl.PlayersData[p]);
-                    Console.WriteLine($"已成功将{pl.PlayersData[p].Name}移至黑名单");
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessAbp(cmd);
                 break;
             case "amg":
-                if (GameManager.Project != null)
-                {
-                    int.TryParse(cmd.GetRest(), out int p);
-                    var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
-                    pl.PlayersData[p].ServerManager = true;
-                    Console.WriteLine($"已成功将{pl.PlayersData[p].Name}设为管理员");
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessAmg(cmd);
                 break;
             case "rmg":
-                if (GameManager.Project != null)
-                {
-                    int.TryParse(cmd.GetRest(), out int p);
-                    var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
-                    pl.PlayersData[p].ServerManager = false;
-                    Console.WriteLine($"已成功取消{pl.PlayersData[p].Name}管理员");
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessRmg(cmd);
                 break;
             case "anmp":
-                if (GameManager.Project != null)
-                {
-                    int.TryParse(cmd.GetRest(), out int p);
-                    var pl = GameManager.Project.FindSubsystem<SubsystemPlayers>();
-                    pl.AddNoMsgList(pl.PlayersData[p]);
-                    Console.WriteLine($"已成功将{pl.PlayersData[p].Name}禁言");
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessAnmp(cmd);
                 break;
             case "clr":
                 GC.Collect();
                 Console.WriteLine("清理成功");
                 break;
             case "bpl":
-                if (GameManager.Project != null)
-                {
-                    int i = 0;
-                    foreach (var pd in GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList)
-                    {
-                        Console.WriteLine($"[{i++}]{pd.Key} {pd.Value}");
-                    }
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessBpl();
                 break;
             case "cbp":
-                if (GameManager.Project != null)
-                {
-                    int.TryParse(cmd.GetRest(), out int p);
-                    var li = GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList.ElementAt(p)
-                        .Key;
-                    GameManager.Project.FindSubsystem<SubsystemPlayers>().BlackPlayerGuidList.Remove(li);
-                    Console.WriteLine($"已成功将{li}移出黑名单");
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessCbp(cmd);
                 break;
             case "rnmp":
-                if (GameManager.Project != null)
-                {
-                    int.TryParse(cmd.GetRest(), out int p);
-                    var li = GameManager.Project.FindSubsystem<SubsystemPlayers>().NoMsgPlayerGuidList[p];
-                    GameManager.Project.FindSubsystem<SubsystemPlayers>().NoMsgPlayerGuidList.Remove(li);
-                    Console.WriteLine($"已成功将{li}解除禁言");
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessRnmp(cmd);
                 break;
             case "cpl":
-                if (GameManager.Project != null)
-                {
-                    var p = GameManager.Project.FindSubsystem<SubsystemPlayers>();
-                    List<PlayerData> playerDatas = new List<PlayerData>();
-                    playerDatas.AddRange(p.PlayersData);
-                    foreach (var pla in playerDatas)
-                    {
-                        p.RemovePlayerData(pla, true);
-                    }
-
-                    Console.WriteLine($"已成功清空玩家");
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessCpl();
                 break;
             case "rpl":
-                if (GameManager.Project != null)
-                {
-                    var i = int.Parse(cmd.GetRest());
-                    var p = GameManager.Project.FindSubsystem<SubsystemPlayers>();
-                    if (i < p.PlayersData.Count)
-                    {
-                        CommonLib.Net.RemoveClient(p.PlayersData[i].Client, "你已被踢出服务器");
-                        Console.WriteLine($"已成功踢出玩家" + p.PlayersData[i].Name);
-                    }
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessRpl(cmd);
                 break;
             case "paw":
-                if (GameManager.Project != null)
-                {
-                    string paw = cmd.GetRest().Trim();
-                    GameManager.Project.FindSubsystem<SubsystemGameInfo>().WorldSettings.Password = paw;
-                    Console.WriteLine($"进服密码设置成功:'{paw}'");
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessPaw(cmd);
                 break;
             case "backup":
-                if (GameManager.Project != null)
-                {
-                    try
-                    {
-                        WorldsManager.MakeQuickWorldBackup();
-                        Console.WriteLine("存档备份成功");
-                    }
-                    catch (Exception e)
-                    {
-                        Console.WriteLine("存档备份失败" + e.Message);
-                    }
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessBackup();
                 break;
             case "save":
-                if (GameManager.Project != null)
-                {
-                    GameManager.SaveProject(true, false);
-                    Console.WriteLine("存档保存成功");
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessSave();
                 break;
             case "exit":
-                if (GameManager.Project != null)
-                {
-                    GameManager.SaveProject(true, false);
-                    GameManager.DisposeProject();
-                    CommonLib.Net.Stop();
-                    ScreensManager.SwitchScreen("Play");
-                    Console.WriteLine("存档退出成功");
-                }
-                else Console.WriteLine("操作失败，Project未加载");
-
+                ProcessExit1();
                 break;
             case "clr_login":
-                List<string> toR = new List<string>();
-                foreach (var c in ModsManager.Configs)
-                {
-                    if (c.Key.StartsWith("loginCache")) toR.Add(c.Key);
-                }
-
-                foreach (var c in toR) ModsManager.Configs.Remove(c);
-                Console.WriteLine("已清除本地化账号登录缓存");
+                ProcessClrLogin();
                 break;
             //case "logout":
             //    GameManager.Token = string.Empty;
@@ -588,6 +767,7 @@ class Program
                 {
                     return;
                 }
+
                 Console.WriteLine($"unknown command: {cmd.Name}");
                 break;
         }
@@ -687,8 +867,7 @@ class Program
             }
             else if (b is TextBoxWidget)
             {
-                Console.WriteLine(
-                    $"[{interactives.Count}] {FindAllText(b)} ({(b as TextBoxWidget).Text}) : TextBox");
+                Console.WriteLine($"[{interactives.Count}] {FindAllText(b)} ({(b as TextBoxWidget).Text}) : TextBox");
                 interactives.Add(b);
             }
         }
@@ -841,8 +1020,7 @@ class Program
                         try
                         {
                             var streamReader = new StreamReader(new MemoryStream(result));
-                            var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(
-                                streamReader.ReadToEnd());
+                            var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
                             if (json["code"].ToString() == "200")
                             {
                                 var data = (JsonObject)json["data"];
