@@ -113,8 +113,11 @@ class Program
     }*/
     private static void OnEnterScreen()
     {
-        // 尝试清理控制台输出
-        Console.Clear();
+        // 如果输出没有被重定向，尝试清理控制台输出
+        if (!Console.IsOutputRedirected)
+        {
+            Console.Clear();
+        }
 
         // 重置上一个任务
         term.DropTask(last_ls);

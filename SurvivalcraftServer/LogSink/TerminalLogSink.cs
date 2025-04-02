@@ -194,11 +194,21 @@ public class TerminalLogSink : ILogSink
 
     public void ClearInputLine()
     {
+        if (Console.IsOutputRedirected)
+        {
+            return;
+        }
+
         Console.CursorLeft = 0;
     }
 
     public void RestoreInputLine()
     {
+        if (Console.IsOutputRedirected)
+        {
+            return;
+        }
+
         Console.Write(lineStart);
         Console.Write(consoleIn);
     }
@@ -251,6 +261,11 @@ public class TerminalLogSink : ILogSink
             {
                 tasks.Peek().Update();
             }
+        }
+
+        if (Console.IsOutputRedirected)
+        {
+            return;
         }
 
         if (!isInputHidden && Console.KeyAvailable)
