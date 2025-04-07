@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Reflection;
 using Game;
 using Engine;
@@ -20,6 +21,16 @@ class Program
     private static TerminalLogSink term;
     private static List<Widget> interactives = new List<Widget>();
     private static int last_ls = -1;
+
+    /// <summary>
+    /// 配置文件名称
+    /// </summary>
+    private const string ServerSettingFile = "ServerSetting.json";
+
+    /// <summary>
+    /// 服务端配置
+    /// </summary>
+    private static ServerSetting _setting = new();
 
     public delegate bool ControlCtrlDelegate(int CtrlType);
 
@@ -52,6 +63,25 @@ class Program
         else
         {
             Console.CancelKeyPress += new ConsoleCancelEventHandler((a, b) => { ProcessExit(); });
+        }
+
+        // 加载服务端配置, 如果配置文件未找到，或配置错误，使用默认的配置
+        if (File.Exists(ServerSettingFile))
+        {
+            var settingJson = File.ReadAllText(ServerSettingFile);
+            try
+            {
+                var parseSetting = JsonSerializer.Deserialize<ServerSetting>(settingJson);
+                _setting = parseSetting;
+            }
+            catch (JsonException e)
+            {
+                term.Log(LogType.Warning, "服务端配置解析错误，使用默认配置\n" + e);
+            }
+        }
+        else
+        {
+            term.Log(LogType.Warning, "未找到服务端配置，使用默认配置");
         }
 
         CheckLogin();
@@ -136,8 +166,20 @@ class Program
         // 检查当前屏幕是否为PlayScreen，并且是否存在AutorunWorldDirectory.txt文件
         if (ScreensManager.CurrentScreen is PlayScreen playScreen && File.Exists("AutorunWorldDirectory.txt"))
         {
-            // 读取文件内容，获取存档路径
-            string worldPath = File.ReadAllText("AutorunWorldDirectory.txt").Trim();
+            // 读取文件内容，获取存档路径, 如果存档路径为空自动退出
+            var worldPath = File.ReadAllText("AutorunWorldDirectory.txt").Trim();
+            if (string.IsNullOrEmpty(worldPath))
+            {
+                term.Log(LogType.Warning, "自动运行存档路径为空, 已终止程序");
+                ProcessExit();
+            }
+
+            if (Storage.DirectoryExists(worldPath))
+            {
+                term.Log(LogType.Warning, "自动运行存档不存在, 已终止程序");
+                ProcessExit();
+            }
+
             // 加载指定的存档
             playScreen.Play(WorldsManager.GetWorldInfo(worldPath));
         }
@@ -948,62 +990,14 @@ class Program
 
     private static void CheckLogin()
     {
-        if (!IsCheckLogin) return;
+        if (!_setting.CheckLogin) return;
         if (GetSettingValue() == ModsManager.GetMd5(GetMachineID.GetMachineGuid() + "yan")) return;
-
-        string loginFilePath = "login_info.txt"; // 指定登录信息文件的路径为当前目录下的login_info.txt
-
-        if (!File.Exists(loginFilePath))
-        {
-            // 自动生成login_info.txt文件
-            string defaultUser = "default_username";
-            string defaultPass = "default_password";
-            string defaultCode = ""; // 默认验证码为空
-
-            string content = $"user={defaultUser}\npass={defaultPass}\ncode={defaultCode}";
-
-            try
-            {
-                File.WriteAllText(loginFilePath, content);
-                Console.WriteLine($"自动生成的登录信息文件已创建：{loginFilePath}");
-                Console.WriteLine("请修改该文件中的用户名、密码和验证码（如果需要），然后重新运行程序。");
-                Console.ReadKey();
-                System.Environment.Exit(0);
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine($"创建登录信息文件时出错：{e.Message}");
-                Console.ReadKey();
-                System.Environment.Exit(0);
-            }
-        }
 
         try
         {
-            string[] lines = File.ReadAllLines(loginFilePath);
-            string userno = "";
-            string password = "";
-            string code = ""; // 验证码
-
-            foreach (string line in lines)
-            {
-                string[] parts = line.Split('=');
-                if (parts.Length == 2)
-                {
-                    switch (parts[0].Trim().ToLower())
-                    {
-                        case "user":
-                            userno = parts[1].Trim();
-                            break;
-                        case "pass":
-                            password = parts[1].Trim();
-                            break;
-                        case "code":
-                            code = parts[1].Trim();
-                            break;
-                    }
-                }
-            }
+            var userno = _setting.UserName;
+            var password = _setting.Password;
+            var code = _setting.Code; // 验证码
 
             if (!string.IsNullOrEmpty(userno) && !string.IsNullOrEmpty(password))
             {
