@@ -13,6 +13,7 @@ using System.IO;
 using SimpleJson;
 using System.Xml;
 using SurvivalcraftServer.LogSink;
+using Random = System.Random;
 
 namespace SurvivalcraftServer;
 
@@ -65,6 +66,9 @@ class Program
             Console.CancelKeyPress += new ConsoleCancelEventHandler((a, b) => { ProcessExit(); });
         }
 
+        term = new TerminalLogSink(ProcessLine, ProcessExit);
+        Log.AddLogSink(term);
+
         // 加载服务端配置, 如果配置文件未找到，或配置错误，使用默认的配置
         if (File.Exists(ServerSettingFile))
         {
@@ -82,6 +86,9 @@ class Program
         else
         {
             term.Log(LogType.Warning, "未找到服务端配置，使用默认配置");
+            // 保存服务端配置
+            var jsonString = JsonSerializer.Serialize(_setting, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText("ServerSetting.json", jsonString);
         }
 
         CheckLogin();
@@ -111,8 +118,6 @@ class Program
         int frameNum = Time.FrameIndex;
         if (frameNum == 0)
         {
-            term = new TerminalLogSink(ProcessLine, ProcessExit);
-            Log.AddLogSink(term);
             Window.Frame -= Initialize;
         }
     }
@@ -160,32 +165,54 @@ class Program
             return;
         }
 
-        // 触发命令'ls'，列出当前屏幕的选项
-        last_ls = term.TriggerCmd("ls", 20);
-
-        // 检查当前屏幕是否为PlayScreen，并且是否存在AutorunWorldDirectory.txt文件
-        if (ScreensManager.CurrentScreen is PlayScreen playScreen && File.Exists("AutorunWorldDirectory.txt"))
+        // 判断是否进入了 PlayScreen, 因为大部分初始化操作在进入 PlayScreen 之后已经准备好
+        if (ScreensManager.CurrentScreen is PlayScreen playScreen)
         {
-            // 读取文件内容，获取存档路径, 如果存档路径为空自动退出
-            var worldPath = File.ReadAllText("AutorunWorldDirectory.txt").Trim();
-            if (string.IsNullOrEmpty(worldPath))
+            // 检查是否开启自动创建存档，如果是，且指定存档不存在，则创建存档，如果否则跳过
+            if (_setting.AutoGenerateWorld)
             {
-                term.Log(LogType.Warning, "自动运行存档路径为空, 已终止程序");
-                ProcessExit();
+                if (Storage.DirectoryExists(_setting.WorldPath.Trim()))
+                {
+                    term.Log(LogType.Information, "存档已存在，尝试更新存档配置");
+                    var worldInfo = WorldsManager.GetWorldInfo(_setting.WorldPath);
+                    UpdateWorld(worldInfo);
+                    term.Log(LogType.Information, "存档配置更新完成");
+                }
+                else
+                {
+                    term.Log(LogType.Information, "正在自动生成存档");
+                    var worldInfo = CreateNewWorld();
+                    term.Log(LogType.Information, $"已生成存档目录 {worldInfo.DirectoryName}");
+                }
             }
 
-            if (Storage.DirectoryExists(worldPath))
+            // 检查是否开启了自动运行，如果是则自动运行配置存档
+            if (_setting.Autorun)
             {
-                term.Log(LogType.Warning, "自动运行存档不存在, 已终止程序");
-                ProcessExit();
-            }
+                // 读取文件内容，获取存档路径, 如果存档路径为空自动退出
+                var worldPath = _setting.WorldPath.Trim();
+                if (string.IsNullOrEmpty(worldPath))
+                {
+                    term.Log(LogType.Warning, "自动运行存档路径为空, 已终止程序");
+                    ProcessExit();
+                }
 
-            // 加载指定的存档
-            playScreen.Play(WorldsManager.GetWorldInfo(worldPath));
+                if (!Storage.DirectoryExists(worldPath))
+                {
+                    term.Log(LogType.Warning, "自动运行存档不存在, 已终止程序");
+                    ProcessExit();
+                }
+
+                // 加载指定的存档
+                playScreen.Play(WorldsManager.GetWorldInfo(worldPath));
+            }
         }
     }
 
-    public static void ProcessHelp()
+    /// <summary>
+    /// 展示帮助信息
+    /// </summary>
+    private static void ProcessHelp()
     {
         Console.WriteLine("=========================================================");
         Console.WriteLine("=====================SC服务器指令列表====================");
@@ -223,6 +250,9 @@ class Program
         Console.WriteLine("[world=1]                   快速启动存档列表中第1个的存档");
     }
 
+    /// <summary>
+    /// 模拟点击组件
+    /// </summary>
     private static void ProcessClick(Command cmd)
     {
         int first;
@@ -276,6 +306,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 模拟触摸控件
+    /// </summary>
     private static void ProcessTouch(Command cmd)
     {
         int first;
@@ -294,6 +327,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 模拟输入文本
+    /// </summary>
     private static void ProcessText(Command cmd)
     {
         var args = new string[2];
@@ -333,6 +369,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 延迟 x 秒退出程序
+    /// </summary>
     private static void ProcessClose(Command cmd)
     {
         if (GameManager.Project != null)
@@ -350,6 +389,9 @@ class Program
         else Console.WriteLine("操作失败，Project未加载");
     }
 
+    /// <summary>
+    /// 发送公告
+    /// </summary>
     private static void ProcessBugle(Command cmd)
     {
         if (GameManager.Project != null)
@@ -379,6 +421,9 @@ class Program
         else Console.WriteLine("操作失败，Project未加载");
     }
 
+    /// <summary>
+    /// 模拟返回
+    /// </summary>
     private static void ProcessBack()
     {
         FindContainerInFocus().Input.Back = true;
@@ -386,11 +431,17 @@ class Program
         Console.WriteLine("success");
     }
 
+    /// <summary>
+    /// 输出当前屏幕名称
+    /// </summary>
     private static void ProcessPws()
     {
         Console.WriteLine(ScreensManager.GetScreenName(ScreensManager.CurrentScreen));
     }
 
+    /// <summary>
+    /// 列出当前屏幕可视控件
+    /// </summary>
     private static void ProcessLs()
     {
         if (FindDialog(out Dialog d))
@@ -404,6 +455,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 发言
+    /// </summary>
     private static void ProcessSay(Command cmd)
     {
         var msg = cmd.GetRest();
@@ -420,6 +474,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 列出所有在线玩家
+    /// </summary>
     private static void ProcessPl()
     {
         if (GameManager.Project != null)
@@ -434,6 +491,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 显示在线客户端列表
+    /// </summary>
     private static void ProcessCl()
     {
         if (GameManager.Project != null)
@@ -448,6 +508,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 将玩家移出黑名单
+    /// </summary>
     private static void ProcessAbp(Command cmd)
     {
         if (GameManager.Project != null)
@@ -468,6 +531,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 设置管理员
+    /// </summary>
     private static void ProcessAmg(Command cmd)
     {
         if (GameManager.Project != null)
@@ -488,6 +554,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 取消管理员
+    /// </summary>
     private static void ProcessRmg(Command cmd)
     {
         if (GameManager.Project != null)
@@ -508,6 +577,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 禁言
+    /// </summary>
     private static void ProcessAnmp(Command cmd)
     {
         if (GameManager.Project != null)
@@ -528,6 +600,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 显示黑名单列表
+    /// </summary>
     private static void ProcessBpl()
     {
         if (GameManager.Project != null)
@@ -544,6 +619,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 移出黑名单
+    /// </summary>
     private static void ProcessCbp(Command cmd)
     {
         if (GameManager.Project != null)
@@ -565,6 +643,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 解除禁言
+    /// </summary>
     private static void ProcessRnmp(Command cmd)
     {
         if (GameManager.Project != null)
@@ -586,6 +667,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 清空玩家
+    /// </summary>
     private static void ProcessCpl()
     {
         if (GameManager.Project != null)
@@ -605,6 +689,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 将玩家踢出
+    /// </summary>
     private static void ProcessRpl(Command cmd)
     {
         if (GameManager.Project != null)
@@ -625,6 +712,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 设置进服密码
+    /// </summary>
     private static void ProcessPaw(Command cmd)
     {
         if (GameManager.Project != null)
@@ -639,6 +729,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 备份存档
+    /// </summary>
     private static void ProcessBackup()
     {
         if (GameManager.Project != null)
@@ -659,6 +752,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 保存存档
+    /// </summary>
     private static void ProcessSave()
     {
         if (GameManager.Project != null)
@@ -672,6 +768,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 退出存档
+    /// </summary>
     private static void ProcessExit1()
     {
         if (GameManager.Project != null)
@@ -688,6 +787,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 清除本地账号登录缓存
+    /// </summary>
     private static void ProcessClrLogin()
     {
         var toRemove = ModsManager.Configs
@@ -703,8 +805,13 @@ class Program
         Console.WriteLine("已清除本地化账号登录缓存");
     }
 
-    private static void ProcessLine(string line)
+    /// <summary>
+    /// 处理服务端命令
+    /// </summary>
+    /// <param name="lineOrigin"> 从终端中接收到的输入的原始命令 </param>
+    private static void ProcessLine(string lineOrigin)
     {
+        var line = lineOrigin.Trim();
         if (int.TryParse(line, out int res))
         {
             line = $"click {line}";
@@ -818,6 +925,10 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 触发点击控件
+    /// </summary>
+    /// <param name="widget"> 点击控件对象 </param>
     private static IEnumerator<TerminalLogSink.Task> Click(Widget widget)
     {
         var pos = widget.GlobalTransform.Translation.XY + widget.ActualSize / 2f;
@@ -826,6 +937,9 @@ class Program
         Touch.NextBeforeFrame += () => Touch.ProcessTouchReleased(0, pos);
     }
 
+    /// <summary>
+    /// 寻找获得焦点的容器控件
+    /// </summary>
     private static ContainerWidget FindContainerInFocus()
     {
         if (FindDialog(out Dialog d))
@@ -841,6 +955,10 @@ class Program
         return ScreensManager.RootWidget;
     }
 
+    /// <summary>
+    /// 查找所有可交互的控件列表，并更新到 interactives 列表中
+    /// </summary>
+    /// <param name="children"> 查找开始的根控件列表 </param>
     private static void ListInteractive(WidgetsList children)
     {
         interactives.Clear();
@@ -918,12 +1036,22 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 寻找对话框
+    /// </summary>
+    /// <param name="dialog"> 寻找到的对话框结果 </param>
+    /// <returns> 如果找到返回 true, 否则返回 false </returns>
     private static bool FindDialog(out Dialog dialog)
     {
         dialog = DialogsManager.Dialogs.LastOrDefault();
         return dialog != null;
     }
 
+    /// <summary>
+    /// 寻找控件列表的所有子控件
+    /// </summary>
+    /// <param name="widgets"> 寻找开始的根控件列表 </param>
+    /// <returns> 子控件列表 </returns>
     private static IEnumerable<Widget> AllChildern(WidgetsList widgets)
     {
         int num = 0;
@@ -947,6 +1075,11 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 查找所有文本
+    /// </summary>
+    /// <param name="w"> 查找的目标控件 </param>
+    /// <returns> 所有文本组合成的字符串 </returns>
     private static string FindAllText(Widget w)
     {
         if (w is LabelWidget)
@@ -973,6 +1106,9 @@ class Program
         return res;
     }
 
+    /// <summary>
+    /// FindEvent
+    /// </summary>
     public static void FireEvent(object obj, string eventName, params object[] eventParams)
     {
         MulticastDelegate eventDelagate =
@@ -988,6 +1124,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 验证登录
+    /// </summary>
     private static void CheckLogin()
     {
         if (!_setting.CheckLogin) return;
@@ -1070,6 +1209,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 写入在线访问 Token
+    /// </summary>
     public static void WriteOnlineAccessToken()
     {
         if (ScreensManager.CurrentScreen is PlayScreen)
@@ -1080,6 +1222,9 @@ class Program
         }
     }
 
+    /// <summary>
+    /// 获取游戏配置
+    /// </summary>
     public static string GetSettingValue()
     {
         string filePath = "settings.xml";
@@ -1175,5 +1320,64 @@ class Program
 
             return res.ToString();
         }
+    }
+
+    /// <summary>
+    /// 创建新的存档
+    /// </summary>
+    private static WorldInfo CreateNewWorld()
+    {
+        var worldSetting = new WorldSettings
+        {
+            OriginalSerializationVersion = VersionsManager.SerializationVersion,
+            RunServer = true,
+            Name = string.IsNullOrEmpty(_setting.WorldName)
+                ? WorldsManager.NewWorldNames[Random.Shared.Next(0, WorldsManager.NewWorldNames.Count - 1)]
+                : _setting.WorldName,
+            Seed = _setting.WorldSeed,
+            IsNeedCommunityLogin = _setting.WorldNeedLogin,
+            Password = _setting.WorldPassword,
+            KeywordBlocking = _setting.WorldKeywordBlocking,
+            RandomSpawnPosition = _setting.RandomSpawnPosition,
+            MaxOnlinePlayerCount = _setting.WorldMaxPlayers,
+            DaySpeed = _setting.WorldDaySpeed,
+            RecoverFator = _setting.WorldRecoverySpeed,
+            DisableBlocks = _setting.WorldDisableBlocks,
+            GameMode = _setting.GameMode,
+        };
+
+        var worldInfo = WorldsManager.CreateWorld(worldSetting, _setting.WorldPath);
+        return worldInfo;
+    }
+
+    /// <summary>
+    /// 更新存档
+    /// </summary>
+    private static void UpdateWorld(WorldInfo originInfo)
+    {
+        if (originInfo.WorldSettings.Seed != _setting.WorldSeed ||
+            originInfo.WorldSettings.Name != _setting.WorldName)
+        {
+            term.Log(LogType.Warning, "存档的 Seed 和 Name 在存档创建完成之后不可修改");
+        }
+
+        var worldSetting = new WorldSettings
+        {
+            OriginalSerializationVersion = VersionsManager.SerializationVersion,
+            RunServer = true,
+            Name = originInfo.WorldSettings.Name,
+            Seed = originInfo.WorldSettings.Seed,
+            IsNeedCommunityLogin = _setting.WorldNeedLogin,
+            Password = _setting.WorldPassword,
+            KeywordBlocking = _setting.WorldKeywordBlocking,
+            RandomSpawnPosition = _setting.RandomSpawnPosition,
+            MaxOnlinePlayerCount = _setting.WorldMaxPlayers,
+            DaySpeed = _setting.WorldDaySpeed,
+            RecoverFator = _setting.WorldRecoverySpeed,
+            DisableBlocks = _setting.WorldDisableBlocks,
+            GameMode = _setting.GameMode,
+        };
+
+        WorldsManager.ChangeWorld(_setting.WorldPath, worldSetting);
     }
 }

@@ -301,9 +301,23 @@ public static class WorldsManager
         return null;
     }
 
-    public static WorldInfo CreateWorld(WorldSettings worldSettings)
+    public static WorldInfo CreateWorld(WorldSettings worldSettings, string customWorldDirectoryName = "")
     {
-        string unusedWorldDirectoryName = GetUnusedWorldDirectoryName();
+        string unusedWorldDirectoryName;
+        if (string.IsNullOrEmpty(customWorldDirectoryName))
+        {
+            unusedWorldDirectoryName = GetUnusedWorldDirectoryName();
+        }
+        else
+        {
+            if (Storage.DirectoryExists(customWorldDirectoryName))
+            {
+                throw new InvalidOperationException($"World directory name: \"{worldSettings.Name}\" has being used.");
+            }
+
+            unusedWorldDirectoryName = customWorldDirectoryName;
+        }
+
         Storage.CreateDirectory(unusedWorldDirectoryName);
         if (!ValidateWorldName(worldSettings.Name))
         {
