@@ -263,8 +263,24 @@ public class TerminalLogSink : ILogSink
             }
         }
 
+        // 如果输出被重定向，则输入从 Fifo 中读取
         if (Console.IsOutputRedirected)
         {
+            // 如果命令监视器未启动，则启动
+            if (!FifoCommandMonitor.Start)
+            {
+                FifoCommandMonitor.StartMonitor();
+            }
+
+            // 如果有未处理的命令，则进行处理
+            while (FifoCommandMonitor.TryDequeue(out var commandStr))
+            {
+                QueueEvent(() =>
+                {
+                    ProcessLine?.Invoke(commandStr);
+                });
+            }
+
             return;
         }
 

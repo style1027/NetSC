@@ -22,6 +22,7 @@ fi
 # 镜像名称和版本
 SC_IMAGE_NAME="registry.cn-hangzhou.aliyuncs.com/yunus4832/sc-server:2.4.0"
 SC_CONTAINER_NAME="sc-server"
+SC_COMMAND_FIFO_NAME="command-fifo"
 
 # 容器 Compose 文件
 SC_COMPOSE_FILE="docker-compose.yaml"
@@ -44,6 +45,9 @@ function init() {
         echo "创建数据目录失败"
         return 1
     }
+
+    # 创建 Fifo 用于和程序交互
+    mkfifo "$DATA_DIR/$SC_COMMAND_FIFO_NAME"
 
     # 初始化配置文件
     SERVER_SETTING_FILE="$DATA_DIR/ServerSetting.json"
@@ -109,6 +113,7 @@ function runContainerDirectly() {
         -v "$(pwd)/$DATA_DIR/TexturePacks:/sc-server/TexturePacks" \
         -v "$(pwd)/$DATA_DIR/Worlds:/sc-server/Worlds" \
         -v "$(pwd)/$DATA_DIR/ServerSetting.json:/sc-server/ServerSetting.json" \
+        -v "$(pwd)/$DATA_DIR/$SC_COMMAND_FIFO_NAME:/sc-server/$SC_COMMAND_FIFO_NAME" \
         -p "28888:28887/udp" \
         "$SC_IMAGE_NAME"
 }
@@ -136,7 +141,7 @@ version: '3.8'
 services:
   sc-server-compose:
     image: $SC_IMAGE_NAME
-    container_name: $SC_CONTAINER_NAME 
+    container_name: $SC_CONTAINER_NAME
     volumes:
       - ./$DATA_DIR/Bugs:/sc-server/Bugs
       - ./$DATA_DIR/CharacterSkins:/sc-server/CharacterSkins
@@ -147,13 +152,14 @@ services:
       - ./$DATA_DIR/TexturePacks:/sc-server/TexturePacks
       - ./$DATA_DIR/Worlds:/sc-server/Worlds
       - ./$DATA_DIR/ServerSetting.json:/sc-server/ServerSetting.json
+      - ./$DATA_DIR/$SC_COMMAND_FIFO_NAME:/sc-server/$SC_COMMAND_FIFO_NAME
     ports:
       - "28888:28887/udp"
 EOF
     if $COMPOSE_RUNTIME -f "$SC_COMPOSE_FILE" up -d; then
         echo "容器启动成功"
         echo "使用 $COMPOSE_RUNTIME -f $SC_COMPOSE_FILE down 停止容器"
-    else 
+    else
         echo "容器启动失败"
         exit 1
     fi
