@@ -176,6 +176,7 @@ public class PlayerDataPackage : IPackage
                 playerData = new PlayerData(projectNet);
                 playerData.Load(m_vd);
                 subsystemPlayers.AddPlayerData(playerData);
+                playerData.Name = PlayerData.CreateNewName(playerData.Name);
                 //服务器广播给所有客户端，添加玩家
                 netNode.QueuePackage(new PlayerDataPackage(playerData, DataType.AddPlayer));
                 break;
@@ -201,13 +202,14 @@ public class PlayerDataPackage : IPackage
                     //    Log.Information($"已经拒绝 {playerData2.Name} 改名成 {m_playerName}的请求");
                     //}
                     Client client = From;
+                    var name = PlayerData.SanitizeName(m_playerName);
                     if (client != null && string.IsNullOrEmpty(client.Nickname) == false)
                     {
                         playerData2.Name = client.Nickname;
                     }
-                    else
+                    else if (!PlayerData.IsDuplicateName(name))
                     {
-                        playerData2.Name = m_playerName;
+                        playerData2.Name = name;
                     }
 
                     playerData2.CharacterSkinName = m_skinName;
