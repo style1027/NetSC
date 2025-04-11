@@ -11,13 +11,11 @@
 
     <!-- Debug 配置 -->
     <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-        <DefineConstants>Debug</DefineConstants>
     </PropertyGroup>
 
     <!-- Release 配置 -->
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <DebugType>none</DebugType>
         <Optimize>true</Optimize>
-        <DefineConstants>Trace</DefineConstants>
     </PropertyGroup>
 </Project>

@@ -17,14 +17,14 @@
 
     <!-- Debug 配置 -->
     <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-        <DefineConstants>Debug;ANDROID</DefineConstants>
+        <DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
     </PropertyGroup>
 
     <!-- Release 配置 -->
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <DebugType>none</DebugType>
         <Optimize>true</Optimize>
-        <DefineConstants>Trace;ANDROID</DefineConstants>
+        <DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
     </PropertyGroup>
 
     <ItemGroup>
