@@ -12,7 +12,7 @@ namespace Game.Server.Plugins
     {
         public override string Cmd => "limit";
 
-        public override string Introduce => "限制插件";
+        public override string Introduce => "/limit -限制插件";
 
         public override int AuthLevel => 100;
 
