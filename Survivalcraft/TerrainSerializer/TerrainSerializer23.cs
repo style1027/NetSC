@@ -603,7 +603,7 @@ public class TerrainSerializer23 : IDisposable
                 }
             }
         }
-        if (num2 != 0 || num3 != 512 || num4 != 0)
+        if (num2 != 0 || (num3 != 512 && num3 != 256) || num4 != 0)
         {
             throw new InvalidOperationException("Corrupt chunk data.");
         }
