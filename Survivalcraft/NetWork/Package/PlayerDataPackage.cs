@@ -23,7 +23,7 @@ public class PlayerDataPackage : IPackage
         Bugle,
         Count
     }
-    
+
     public Client To { get; set; }
     public Client Except { get; set; }
     public Client From { get; set; }

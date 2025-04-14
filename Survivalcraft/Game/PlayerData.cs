@@ -947,6 +947,51 @@ public class PlayerData : IDisposable
                 }
             }
         }
+
+
+        private static readonly Regex ValidNameRegex = new Regex(@"^[\u4E00-\u9FA5A-Za-z0-9_-]+$", RegexOptions.Compiled);
+
+        public static string SanitizeName(string input)
+        {
+            if (string.IsNullOrEmpty(input)) return input;
+
+            // 删除所有非法字符
+            var sanitized = new StringBuilder();
+            foreach (char c in input)
+            {
+                if (ValidNameRegex.IsMatch(c.ToString()))
+                {
+                    sanitized.Append(c);
+                }
+            }
+
+            // 处理空值情况
+            return sanitized.Length > 0 ? sanitized.ToString() : null;
+        }
+
+        public static bool IsDuplicateName(string name)
+        {
+            SubsystemPlayers subsystemPlayers = GameManager.Project.FindSubsystem<SubsystemPlayers>(throwOnError: true);
+            foreach (PlayerData playerData in subsystemPlayers.PlayersData)
+            {
+                if (playerData.Name == name)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public static string CreateNewName(string originName)
+        {
+            if (string.IsNullOrEmpty(originName))
+                originName = string.Empty;
+
+            // 生成4位大写的随机16进制数 (0000~FFFF)
+            string randomHex = new System.Random().Next(0, 65536).ToString("X4");
+
+            return $"{originName.Trim()}_{randomHex}";
+        }
     }
 };
 
