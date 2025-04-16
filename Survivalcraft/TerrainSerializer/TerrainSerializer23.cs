@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -13,12 +14,34 @@ public class TerrainSerializer23 : IDisposable
 {
     public interface IStorage : IDisposable
     {
-        void Open(string directoryName, string suffix);
+        /// <summary>
+        /// 打开 Region 文件夹，并将需要替换或更新的 Region 文件进行处理
+        /// </summary>
+        /// <param name="directoryName"> Region 文件目录 </param>
+        /// <param name="suffix"> Region 目录的后缀，默认为空字符串 </param>
+        void Open(string directoryName, string suffix = "");
 
+        /// <summary>
+        /// 从 Region 文件中加载一个 Chunk 数据块
+        /// </summary>
+        /// <param name="coords"> 坐标 </param>
+        /// <param name="buffer"> Chunk 数据块缓冲区 </param>
+        /// <returns> 读取到的字节数, -1 代表加载错误 </returns>
         int Load(Point2 coords, byte[] buffer);
 
+        /// <summary>
+        /// 保存一个 Chunk 数据块到 Region 文件，如果文件不存在，则创建，存在则更新
+        /// </summary>
+        /// <param name="coords"> 坐标 </param>
+        /// <param name="buffer"> Chunk 数据块缓冲区 </param>
+        /// <param name="size"> 缓冲区大小 </param>
         void Save(Point2 coords, byte[] buffer, int size);
 
+        /// <summary>
+        /// 判断数据块或 Region 文件是否存在
+        /// </summary>
+        /// <param name="coords"> 坐标 </param>
+        /// <returns> 是否存在 </returns>
         bool Exists(Point2 coords);
     }
 
@@ -66,7 +89,12 @@ public class TerrainSerializer23 : IDisposable
             terrainSerializer = terrainSerializer23;
         }
 
-        public void Open(string directoryName, string suffix)
+        /// <summary>
+        /// 打开 Region 文件夹，并将需要替换或更新的 Region 文件进行处理
+        /// </summary>
+        /// <param name="directoryName"> Region 文件目录 </param>
+        /// <param name="suffix"> Region 目录的后缀，默认为空字符串 </param>
+        public void Open(string directoryName, string suffix = "")
         {
             RegionsDirectoryName = Storage.CombinePaths(directoryName, "Regions" + suffix);
             Storage.CreateDirectory(RegionsDirectoryName);
@@ -421,33 +449,50 @@ public class TerrainSerializer23 : IDisposable
             return result;
         }
 
+        /// <summary>
+        /// 计算合适的 Chunk 空闲空间以避免频繁的重建 Region 文件
+        /// </summary>
+        /// <param name="size"> 占用的大小 </param>
+        /// <returns> 调整后的大小 </returns>
         private static int CalculateIdealEntrySpace(int size)
         {
             return size + ExtraSpaceBytes + 4;
         }
 
+        /// <summary>
+        /// 将长度为 4 的字符串转换成无符号整形数 unit
+        /// </summary>
+        /// <param name="s"> 需要转换的字符串 </param>
+        /// <returns> 转换结果 </returns>
         private static uint MakeFourCC(string s)
         {
+            if (s.Length != 4)
+            {
+                throw new InvalidExpressionException($"input string: {s} is not match");
+            }
             return ((uint)s[3] << 24) | ((uint)s[2] << 16) | ((uint)s[1] << 8) | s[0];
         }
 
+        /// <summary>
+        /// 判断数据块或 Region 文件是否存在
+        /// </summary>
+        /// <param name="coords"> 坐标 </param>
+        /// <returns> 是否存在 </returns>
         public bool Exists(Point2 coords)
         {
             lock (m_lock)
             {
-                bool exists = false;
-                Point2 region = new Point2(coords.X >> 4, coords.Y >> 4);
-                Point2 chunk = new Point2(coords.X & 0xF, coords.Y & 0xF);
-                Stream regionStream = GetRegionStream(region, createNew: false);
+                var exists = false;
+                var region = new Point2(coords.X >> 4, coords.Y >> 4);
+                var chunk = new Point2(coords.X & 0xF, coords.Y & 0xF);
+                using var regionStream = GetRegionStream(region, createNew: false);
                 if (regionStream != null)
                 {
-                    using (BinaryReader reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true))
+                    using var reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true);
+                    var directoryEntry = ReadDirectoryEntry(reader, chunk);
+                    if (directoryEntry.Offset > 0)
                     {
-                        DirectoryEntry directoryEntry = ReadDirectoryEntry(reader, chunk);
-                        if (directoryEntry.Offset > 0)
-                        {
-                            exists = true;
-                        }
+                        exists = true;
                     }
                 }
 
@@ -457,7 +502,11 @@ public class TerrainSerializer23 : IDisposable
     }
 
 
-    private const int WorstCaseChunkDataSize = 1049600; //524800
+    /// <summary>
+    /// 最大数据块大小: 一个 Cell 占 8 Byte, 一个 Chunk 数据块有 16 x 16 x 512 = 131_072 Cell
+    /// 因此，最糟糕的情况下，一个未经压缩的 Chunk 数据块的大小为 131_072 x 8 = 1_049_600
+    /// </summary>
+    private const int WorstCaseChunkDataSize = 1_049_600; // 524_800: 524_800 是区块高度为 256 时的最大数据块大小
 
     private object m_lock = new object();
 
@@ -477,11 +526,21 @@ public class TerrainSerializer23 : IDisposable
     {
     }
 
+    /// <summary>
+    /// 同 LoadChunkData, 保存 Chunk 数据块
+    /// </summary>
+    /// <param name="chunk"> 需要保存的 Chunk 数据块对象 </param>
+    /// <returns> 是否加载成功 </returns>
     public bool LoadChunk(TerrainChunk chunk)
     {
         return LoadChunkData(chunk);
     }
 
+    /// <summary>
+    /// 同 LoadChunkData 加载 Chunk 数据块, 但是增加额外的 ChunkState 校验
+    /// </summary>
+    /// <param name="chunk"> 加载结果 </param>
+    /// <returns> 是否加载成功 </returns>
     public void SaveChunk(TerrainChunk chunk)
     {
         if (chunk.State > TerrainChunkState.InvalidContents4 && chunk.ModificationCounter > 0)
@@ -491,20 +550,27 @@ public class TerrainSerializer23 : IDisposable
         }
     }
 
-    public bool LoadChunkData(TerrainChunk chunk)
+    /// <summary>
+    /// 加载 Chunk 数据块
+    /// </summary>
+    /// <param name="chunk"> 加载结果 </param>
+    /// <returns> 是否加载成功 </returns>
+    private bool LoadChunkData(TerrainChunk chunk)
     {
         lock (m_lock)
         {
             _ = Time.RealTime;
             try
             {
-                int num = m_storage.Load(chunk.Coords, m_storageBuffer);
-                if (num < 0)
+                var readDataByteCount = m_storage.Load(chunk.Coords, m_storageBuffer);
+                // 读取字节数小于 0，说明加载数据块失败，返回 false
+                if (readDataByteCount < 0)
                 {
                     return false;
                 }
 
-                DecompressChunkData(chunk, m_storageBuffer, num);
+                // 解压数据块
+                DecompressChunkData(chunk, m_storageBuffer, readDataByteCount);
             }
             catch (Exception e)
             {
@@ -523,14 +589,19 @@ public class TerrainSerializer23 : IDisposable
         }
     }
 
-    public void SaveChunkData(TerrainChunk chunk)
+    /// <summary>
+    /// 保存 Chunk 数据块
+    /// </summary>
+    /// <param name="chunk"> 需要保存的 Chunk 数据块对象 </param>
+    private void SaveChunkData(TerrainChunk chunk)
     {
         lock (m_lock)
         {
             _ = Time.RealTime;
             try
             {
-                int size = CompressChunkData(chunk, m_storageBuffer);
+                // 先压缩获得 buffer，然后保存
+                var size = CompressChunkData(chunk, m_storageBuffer);
                 m_storage.Save(chunk.Coords, m_storageBuffer, size);
             }
             catch (Exception e)
@@ -554,142 +625,220 @@ public class TerrainSerializer23 : IDisposable
         Utilities.Dispose(ref m_storage);
     }
 
+    /// <summary>
+    /// 压缩数据块
+    /// </summary>
+    /// <param name="chunk"> 需要压缩的数据块对象 </param>
+    /// <param name="buffer"> 压缩后的数据块 buffer </param>
+    /// <returns> 返回压缩后的大小 </returns>
+    /// <exception cref="InvalidOperationException"></exception>
     private int CompressChunkData(TerrainChunk chunk, byte[] buffer)
     {
-        int num = 0;
-        for (int i = 0; i < 16; i++)
+        // 值所在位置的掩码
+        const int valueMask = 0x03FF;
+
+        // 当前缓冲区大小
+        var bufferSize = 0;
+        for (var i = 0; i < 16; i++)
         {
-            for (int j = 0; j < 16; j++)
+            for (var j = 0; j < 16; j++)
             {
-                long shaftValueFast = chunk.GetShaftValueFast(i, j);
-                m_compressBuffer[num++] = (byte)((Terrain.ExtractTemperature(shaftValueFast) << 4) |
-                                                 Terrain.ExtractHumidity(shaftValueFast));
+                var shaftValue = chunk.GetShaftValueFast(i, j);
+                // 将温度和湿度写入到 buffer
+                m_compressBuffer[bufferSize++] = (byte)((Terrain.ExtractTemperature(shaftValue) << 4) |
+                                                        Terrain.ExtractHumidity(shaftValue));
             }
         }
 
-        if (num >= m_compressBuffer.Length)
+        // 缓冲区大小不能大于一个 Chunk 数据块的最大大小
+        if (bufferSize >= m_compressBuffer.Length)
         {
             throw new InvalidOperationException("Compression buffer overflow.");
         }
 
-        int num2 = 0;
-        int num3 = -1;
-        for (int k = 0; k < 512; k++)
+        // 首先使用 RLE 算法压缩重复的数据
+        var value = -1; // 值
+        var count = 0; // 值重复的次数
+        for (var k = 0; k < 512; k++)
         {
-            for (int l = 0; l < 16; l++)
+            for (var l = 0; l < 16; l++)
             {
-                for (int m = 0; m < 16; m++)
+                for (var m = 0; m < 16; m++)
                 {
-                    int num4 = Terrain.ReplaceLight(chunk.GetCellValueFast(m, k, l), 0);
-                    if (num2 == 0)
+                    // 获取下一个值
+                    var nextValue = chunk.GetCellValueFast(m, k, l) & valueMask;
+                    if (count == 0)
                     {
-                        num3 = num4;
-                        num2 = 1;
+                        value = nextValue;
+                        count = 1;
                         continue;
                     }
 
-                    if (num4 != num3)
+                    // 如果下一个值和当前值不等，说明不再重复，即找到了一个 ValueCountPair，则写入 buffer 并退出本次循环
+                    if (nextValue != value)
                     {
-                        num = WriteRleValueToBuffer(m_compressBuffer, num, num3, num2);
-                        num3 = num4;
-                        num2 = 1;
+                        bufferSize = WriteRleValueToBuffer(m_compressBuffer, bufferSize, value, count);
+                        value = nextValue;
+                        count = 1;
                         continue;
                     }
 
-                    num2++;
-                    if (num2 == 271)
+                    count++;
+                    // 重复的最大次数是 271， 到达最大值时，强制创建 ValueCountPair, 写入 buffer 并退出本次循环
+                    if (count == 271)
                     {
-                        num = WriteRleValueToBuffer(m_compressBuffer, num, num3, num2);
-                        num2 = 0;
+                        bufferSize = WriteRleValueToBuffer(m_compressBuffer, bufferSize, value, count);
+                        count = 0;
                     }
                 }
             }
         }
 
-        if (num2 > 0)
+        // 可能存在最后一个 Cell 和前一个 Cell 不同的情况，此时循环已经结束，该 cell 不会写入到 buffer
+        // 并且此时 count = 1, 即 > 0 这里将其也写入到 buffer 中
+        if (count > 0)
         {
-            num = WriteRleValueToBuffer(m_compressBuffer, num, num3, num2);
+            bufferSize = WriteRleValueToBuffer(m_compressBuffer, bufferSize, value, count);
         }
 
-        using (MemoryStream memoryStream = new MemoryStream(buffer))
-        {
-            using (DeflateStream deflateStream =
-                   new DeflateStream(memoryStream, CompressionLevel.Fastest, leaveOpen: true))
-            {
-                deflateStream.Write(m_compressBuffer, 0, num);
-            }
+        // 压缩数据
+        using var memoryStream = new MemoryStream(buffer);
+        using var deflateStream = new DeflateStream(memoryStream, CompressionLevel.Fastest, leaveOpen: true);
+        deflateStream.Write(m_compressBuffer, 0, bufferSize);
 
-            return (int)memoryStream.Position;
-        }
+        // 返回压缩之后的大小
+        return (int)memoryStream.Position;
     }
 
+    /// <summary>
+    /// 解压数据块
+    /// </summary>
+    /// <param name="chunk"> 解压结果 </param>
+    /// <param name="buffer"> 原始数据缓冲区 </param>
+    /// <param name="size"> 缓冲区大小 </param>
+    /// <exception cref="InvalidOperationException"> 缓冲区大小超出最大限制会抛出该异常 </exception>
     private void DecompressChunkData(TerrainChunk chunk, byte[] buffer, int size)
     {
-        using (DeflateStream deflateStream =
-               new DeflateStream(new MemoryStream(buffer, 0, size), CompressionMode.Decompress))
+        // 解压 Chunk 数据块中的数据
+        using var deflateStream = new DeflateStream(new MemoryStream(buffer, 0, size), CompressionMode.Decompress);
+
+        // 解压之后的 Chunk 数据块的大小
+        var decompressSize = deflateStream.Read(m_compressBuffer, 0, m_compressBuffer.Length);
+        // 如果解压后的大小超出数据块的最大容量，抛出 InvalidOperationException
+        if (decompressSize == m_compressBuffer.Length)
         {
-            size = deflateStream.Read(m_compressBuffer, 0, m_compressBuffer.Length);
-            if (size == m_compressBuffer.Length)
+            throw new InvalidOperationException("Deflate buffer overflow.");
+        }
+
+        var bufferIndex = 0;
+        // 从 buffer 中获取 Shaft （温度和湿度）信息并填入 TerrainChunk 对象中
+        for (var i = 0; i < 16; i++)
+        {
+            for (var j = 0; j < 16; j++)
             {
-                throw new InvalidOperationException("Deflate buffer overflow.");
+                var shaftValueByte = m_compressBuffer[bufferIndex++];
+                var shaftValue = Terrain.ReplaceTemperature(Terrain.ReplaceHumidity(0, shaftValueByte & 0xF),
+                    shaftValueByte >> 4);
+                chunk.SetShaftValueFast(i, j, shaftValue);
             }
         }
 
-        int num = 0;
-        for (int i = 0; i < 16; i++)
+        // Chunk 数据块的坐标系
+        //       Y
+        //       |
+        //       |-512 区块高度
+        //       |
+        //       |
+        //       |
+        //       |
+        //       |
+        //       |
+        //       |
+        //       |          16 Shaft 轴的 x 索引
+        //       |          |
+        //       +------------------> X
+        //      /
+        //     /
+        //    /
+        //   /-16  Shaft 的 y 索引
+        //  /
+        // Z
+        var cellX = 0;
+        var cellY = 0;
+        var cellZ = 0;
+        while (bufferIndex < decompressSize)
         {
-            for (int j = 0; j < 16; j++)
+            // 读取经过 RLE 压缩的 Cell 数据
+            bufferIndex = ReadRleValueFromBuffer(m_compressBuffer, bufferIndex, out var cellValue, out var count);
+            // 将获取到的 ValueCountPair 逐层 (16 x 16 x 512) 的填充到 TerrainChunk 的 Cells 中
+            for (var k = 0; k < count; k++)
             {
-                byte b = m_compressBuffer[num++];
-                long value = Terrain.ReplaceTemperature(Terrain.ReplaceHumidity(0, b & 0xF), b >> 4);
-                chunk.SetShaftValueFast(i, j, value);
-            }
-        }
-
-        int num2 = 0;
-        int num3 = 0;
-        int num4 = 0;
-        while (num < size)
-        {
-            num = ReadRleValueFromBuffer(m_compressBuffer, num, out var value2, out var count);
-            for (int k = 0; k < count; k++)
-            {
-                chunk.SetCellValueFast(num2, num3, num4, value2);
-                num2++;
-                if (num2 >= 16)
+                chunk.SetCellValueFast(cellX, cellY, cellZ, cellValue);
+                cellX++;
+                if (cellX >= 16)
                 {
-                    num2 = 0;
-                    num4++;
-                    if (num4 >= 16)
+                    cellX = 0;
+                    cellZ++;
+                    if (cellZ >= 16)
                     {
-                        num4 = 0;
-                        num3++;
+                        cellZ = 0;
+                        cellY++;
                     }
                 }
             }
         }
 
-        if (num2 != 0 || (num3 != 512 && num3 != 256) || num4 != 0)
+        // 层高 cellY 最终应该是区块的最大高度（旧版本的存档只有 256），cellX 和 cellZ 此时应当归零，否则该数据块已损坏
+        if (cellX != 0 || (cellY != 512 && cellY != 256) || cellZ != 0)
         {
             throw new InvalidOperationException("Corrupt chunk data.");
         }
     }
 
+    /// <summary>
+    /// 从缓冲区读取一个 int 值 4 Byte
+    /// </summary>
+    /// <param name="buffer"> 读取的缓冲区 </param>
+    /// <param name="i"> 缓冲区索引 </param>
+    /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int ReadIntFromBuffer(byte[] buffer, int i)
     {
         return buffer[i] + (buffer[i + 1] << 8) + (buffer[i + 2] << 16) + (buffer[i + 3] << 24);
     }
 
+    /// <summary>
+    /// 从 buffer 中读取经过 Run-Length Encoding (RLE) 游程编码压缩的数据
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// RLE: 游程编码压缩是一种对于有大量重复数据的场景而行之有效的压缩算法，核心思想是将连续重复的值（称为游程）替换为一个值和重复次数。
+    /// 简单的示例: AAAABBBCCCCCDD -> A4B3C5D2
+    /// </para>
+    /// <para>
+    /// ValueCountPair 结构: 前 2 个 Byte [ Count (6 bits) | Value (10 bits) ]，后 2 个 Byte 空闲，如果 Count = 15, 则在该
+    /// ValueCountPair 4 Byte 之后的 1 个 Byte 和 Count 的加和表示该值重复的次数。
+    /// </para>
+    /// </remarks>
+    /// <param name="buffer"> 数据源 </param>
+    /// <param name="i"> 开始读取 buffer 的索引 </param>
+    /// <param name="value"> 读取到的值 </param>
+    /// <param name="count"> 该值重复的次数 </param>
+    /// <returns> 下一个读取点的索引位置 </returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int ReadRleValueFromBuffer(byte[] buffer, int i, out int value, out int count)
     {
-        int value2 = ReadIntFromBuffer(buffer, i);
-        int num = Terrain.ExtractLight(value2);
-        value = Terrain.ReplaceLight(value2, 0);
-        if (num < 15)
+        // 重复次数的掩码
+        const int countMask = 0x3C00;
+        // 值所在位置的掩码
+        const int valueMask = 0x03FF;
+
+        var valueCountPair = ReadIntFromBuffer(buffer, i);
+        count = (valueCountPair & countMask) >> 10;
+        value = valueCountPair & valueMask;
+        if (count < 15)
         {
-            count = num + 1;
+            count += 1;
             return i + 4;
         }
 
@@ -697,6 +846,12 @@ public class TerrainSerializer23 : IDisposable
         return i + 5;
     }
 
+    /// <summary>
+    /// 写入一个 int 值 4 Byte 到缓冲区
+    /// </summary>
+    /// <param name="buffer"> 写入的目标缓冲区 </param>
+    /// <param name="i"> 缓冲区索引 </param>
+    /// <param name="data"> 写入的数据 </param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void WriteIntToBuffer(byte[] buffer, int i, int data)
     {
@@ -706,20 +861,47 @@ public class TerrainSerializer23 : IDisposable
         buffer[i + 3] = (byte)(data >> 24);
     }
 
+    /// <summary>
+    /// 使用 RLE 算法将数据写入到缓冲区
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// RLE: 游程编码压缩是一种对于有大量重复数据的场景而行之有效的压缩算法，核心思想是将连续重复的值（称为游程）替换为一个值和重复次数。
+    /// 简单的示例: AAAABBBCCCCCDD -> A4B3C5D2
+    /// </para>
+    /// <para>
+    /// ValueCountPair 结构: 前 2 个 Byte [ Count (6 bits) | Value (10 bits) ]，后 2 个 Byte 空闲，如果 Count > 15, 则在该
+    /// ValueCountPair 4 Byte 之后的 1 个 Byte 和 Count 的加和表示该值重复的次数。
+    /// </para>
+    /// </remarks>
+    /// <param name="buffer"> 写入的 buffer </param>
+    /// <param name="i"> 写入 buffer 索引 </param>
+    /// <param name="value"> 写入的值 </param>
+    /// <param name="count"> 重复的次数 </param>
+    /// <returns> 返回下一次写入的索引 </returns>
+    /// <exception cref="InvalidOperationException"> 重复次数超出最大次数或者 Value 值超出最大值会报告该错误 </exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int WriteRleValueToBuffer(byte[] buffer, int i, int value, int count)
     {
+        if (value >> 10 != 0)
+        {
+            throw new InvalidOperationException("Value too large.");
+        }
+
+        // 如果重复次数 < 16, 直接组装 ValueCountPair 然后写入 buffer
+        int valueCountPair;
         if (count < 16)
         {
-            int data = Terrain.ReplaceLight(value, count - 1);
-            WriteIntToBuffer(buffer, i, data);
+            valueCountPair = value ^ ((count - 1) << 10);
+            WriteIntToBuffer(buffer, i, valueCountPair);
             return i + 4;
         }
 
+        // 如果重复次数 > 16 而 <= 271 则在 ValueCountPair(4Byte) 之后加一个字节存储减去 16 之后的重复次数
         if (count <= 271)
         {
-            int data2 = Terrain.ReplaceLight(value, 15);
-            WriteIntToBuffer(buffer, i, data2);
+            valueCountPair = value ^ (15 << 10);
+            WriteIntToBuffer(buffer, i, valueCountPair);
             buffer[i + 4] = (byte)(count - 16);
             return i + 5;
         }

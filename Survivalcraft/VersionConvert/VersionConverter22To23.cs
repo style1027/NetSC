@@ -118,7 +118,7 @@ public class VersionConverter22To23 : VersionConverter
                 {
                     TerrainChunk chunk = new TerrainChunk(null, chunk2.X, chunk2.Y);
                     terrainSerializer.LoadChunk(chunk);
-                    terrainSerializer2.SaveChunkData(chunk);
+                    terrainSerializer2.SaveChunk(chunk);
                 }
             }
         }
