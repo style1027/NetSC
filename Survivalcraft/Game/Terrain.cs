@@ -6,6 +6,34 @@ using System.Runtime.CompilerServices;
 
 namespace Game;
 
+/* Chunk 数据块中未压缩的 Block 方块结构以及 Shaft 簇的结构:
+ *
+ *                              (0xFFFFC000)              (0x3C00)       (0x3FF)
+ *                  +-------------- data ---------------+ +light+ +---- contents ----+
+ *                  |                                   | |     | |                  |
+ *      BlockValue: 0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0      (32 bit)
+ *
+ *                   (0xFF000000)                     (0xF000)              (0xFF)
+ *                 sun light height                   humidity            top height
+ *                  +-------------+                   +-----+          +-------------+
+ *                  |             |                   |     |          |             |
+ *      ShaftValue: 0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0      (32 bit)
+ *                                   |             |          |     |
+ *                                   +-------------+          +-----+
+ *                                    bottom height         temperature
+ *                                      (0xFF0000)            (0xF00)
+ *
+ * 对于 Block 方块的结构，在存储前 light 光照位的信息会被清除，并用于存储使用 RLE 算法计算出的该 Block 方块在 Chunk 中重复的次数，即:
+ *
+ *                                  (0xFFFFC000)              (0x3C00)       (0x3FF)
+ *                      +-------------- data ---------------+ +count+ +---- contents ----+
+ *                      |                                   | |     | |                  |
+ *      ValueCountPair: 0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0      (32 bit)
+ */
+
+/// <summary>
+/// 地形信息
+/// </summary>
 public class Terrain : IDisposable
 {
     public class ChunksStorage
@@ -30,14 +58,18 @@ public class Terrain : IDisposable
                 {
                     return null;
                 }
+
                 if (terrainChunk.Coords.X == x && terrainChunk.Coords.Y == y)
                 {
                     break;
                 }
+
                 num = (num + 1) & 0xFFFF;
             }
+
             return terrainChunk;
         }
+
         public void Add(int x, int y, TerrainChunk chunk)
         {
             int num = (x + (y << 8)) & 0xFFFF;
@@ -45,6 +77,7 @@ public class Terrain : IDisposable
             {
                 num = (num + 1) & 0xFFFF;
             }
+
             m_array[num] = chunk;
         }
 
@@ -58,12 +91,15 @@ public class Terrain : IDisposable
                 {
                     return;
                 }
+
                 if (terrainChunk.Coords.X == x && terrainChunk.Coords.Y == y)
                 {
                     break;
                 }
+
                 num = (num + 1) & 0xFFFF;
             }
+
             m_array[num].Dispose();
             m_array[num] = null;
         }
@@ -117,6 +153,7 @@ public class Terrain : IDisposable
             {
                 m_allocatedChunksArray = m_allocatedChunks.ToArray();
             }
+
             return m_allocatedChunksArray;
         }
     }
@@ -142,14 +179,17 @@ public class Terrain : IDisposable
         {
             return terrainChunk;
         }
+
         TerrainChunk[] allocatedChunks = AllocatedChunks;
         for (int i = 0; i < allocatedChunks.Length; i++)
         {
-            if (ComparePoints(allocatedChunks[i].Coords, new Point2(chunkX, chunkZ)) >= 0 && (terrainChunk == null || ComparePoints(allocatedChunks[i].Coords, terrainChunk.Coords) < 0))
+            if (ComparePoints(allocatedChunks[i].Coords, new Point2(chunkX, chunkZ)) >= 0 && (terrainChunk == null ||
+                    ComparePoints(allocatedChunks[i].Coords, terrainChunk.Coords) < 0))
             {
                 terrainChunk = allocatedChunks[i];
             }
         }
+
         if (terrainChunk == null)
         {
             for (int j = 0; j < allocatedChunks.Length; j++)
@@ -160,6 +200,7 @@ public class Terrain : IDisposable
                 }
             }
         }
+
         return terrainChunk;
     }
 
@@ -167,12 +208,13 @@ public class Terrain : IDisposable
     {
         return m_allChunks.Get(chunkX, chunkZ);
     }
+
     public TerrainChunk GetChunkAtCell(int x, int z)
     {
         return GetChunkAtCoords(x >> 4, z >> 4);
     }
 
-    public  TerrainChunk GetChunkAtCell(int x, int y, int z)
+    public TerrainChunk GetChunkAtCell(int x, int y, int z)
     {
         return (y >= 0 && y < 512) ? m_allChunks.Get(x >> 4, z >> 4) : null;
     }
@@ -183,6 +225,7 @@ public class Terrain : IDisposable
         {
             throw new InvalidOperationException("Chunk already allocated.");
         }
+
         var terrainChunk = new TerrainChunk(this, chunkX, chunkZ);
         m_allocatedChunks.Add(terrainChunk);
         m_allChunks.Add(chunkX, chunkZ, terrainChunk);
@@ -196,6 +239,7 @@ public class Terrain : IDisposable
         {
             throw new InvalidOperationException("Chunk not allocated.");
         }
+
         m_allChunks.Remove(chunk.Coords.X, chunk.Coords.Y);
         m_allocatedChunksArray = null;
     }
@@ -206,6 +250,7 @@ public class Terrain : IDisposable
         {
             return c1.X - c2.X;
         }
+
         return c1.Y - c2.Y;
     }
 
@@ -250,6 +295,7 @@ public class Terrain : IDisposable
         {
             return y < 512;
         }
+
         return false;
     }
 
@@ -259,6 +305,7 @@ public class Terrain : IDisposable
         {
             return 0;
         }
+
         return GetCellValueFast(x, y, z);
     }
 
@@ -268,6 +315,7 @@ public class Terrain : IDisposable
         {
             return 0;
         }
+
         return GetCellContentsFast(x, y, z);
     }
 
@@ -277,6 +325,7 @@ public class Terrain : IDisposable
         {
             return 0;
         }
+
         return GetCellLightFast(x, y, z);
     }
 
@@ -489,14 +538,4 @@ public class Terrain : IDisposable
     {
         return ExtractHumidity(shaftValue) + SeasonHumidity;
     }
-
-    //在64位的long值中，数据按如下方式分布（从最低位到最高位）：
-    //0-8位：TopHeight(顶部高度)
-    //9-11位：未使用
-    //12-15位：Temperature(温度)
-    //16-19位：Humidity(湿度)
-    //20-28位：BottomHeight(底部高度)
-    //29-31位：未使用
-    //32-40位：SunlightHeight(日照高度)
-    //41-63位：未使用
 }

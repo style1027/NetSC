@@ -470,6 +470,7 @@ public class TerrainSerializer23 : IDisposable
             {
                 throw new InvalidExpressionException($"input string: {s} is not match");
             }
+
             return ((uint)s[3] << 24) | ((uint)s[2] << 16) | ((uint)s[1] << 8) | s[0];
         }
 
@@ -634,9 +635,6 @@ public class TerrainSerializer23 : IDisposable
     /// <exception cref="InvalidOperationException"></exception>
     private int CompressChunkData(TerrainChunk chunk, byte[] buffer)
     {
-        // 值所在位置的掩码
-        const int valueMask = 0x03FF;
-
         // 当前缓冲区大小
         var bufferSize = 0;
         for (var i = 0; i < 16; i++)
@@ -665,8 +663,8 @@ public class TerrainSerializer23 : IDisposable
             {
                 for (var m = 0; m < 16; m++)
                 {
-                    // 获取下一个值
-                    var nextValue = chunk.GetCellValueFast(m, k, l) & valueMask;
+                    // 获取下一个值, 注意: 在存档文件中，光照信息被清除并被用于存储 RLE 算法中 Cell 的重复次数
+                    var nextValue = Terrain.ReplaceLight(chunk.GetCellValueFast(m, k, l), 0);
                     if (count == 0)
                     {
                         value = nextValue;
@@ -828,14 +826,11 @@ public class TerrainSerializer23 : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int ReadRleValueFromBuffer(byte[] buffer, int i, out int value, out int count)
     {
-        // 重复次数的掩码
-        const int countMask = 0x3C00;
-        // 值所在位置的掩码
-        const int valueMask = 0x03FF;
-
         var valueCountPair = ReadIntFromBuffer(buffer, i);
-        count = (valueCountPair & countMask) >> 10;
-        value = valueCountPair & valueMask;
+
+        // 注意: 在存档文件中，光照信息被清除并被用于存储 RLE 算法中 Cell 的重复次数
+        count = Terrain.ExtractLight(valueCountPair);
+        value = Terrain.ReplaceLight(valueCountPair, 0);
         if (count < 15)
         {
             count += 1;
@@ -892,7 +887,8 @@ public class TerrainSerializer23 : IDisposable
         int valueCountPair;
         if (count < 16)
         {
-            valueCountPair = value ^ ((count - 1) << 10);
+            // 注意: 在存档文件中，光照信息被清除并被用于存储 RLE 算法中 Cell 的重复次数
+            valueCountPair = Terrain.ReplaceLight(value, count);
             WriteIntToBuffer(buffer, i, valueCountPair);
             return i + 4;
         }
@@ -900,7 +896,8 @@ public class TerrainSerializer23 : IDisposable
         // 如果重复次数 > 16 而 <= 271 则在 ValueCountPair(4Byte) 之后加一个字节存储减去 16 之后的重复次数
         if (count <= 271)
         {
-            valueCountPair = value ^ (15 << 10);
+            // 注意: 在存档文件中，光照信息被清除并被用于存储 RLE 算法中 Cell 的重复次数
+            valueCountPair = Terrain.ReplaceLight(value, 15);
             WriteIntToBuffer(buffer, i, valueCountPair);
             buffer[i + 4] = (byte)(count - 16);
             return i + 5;
