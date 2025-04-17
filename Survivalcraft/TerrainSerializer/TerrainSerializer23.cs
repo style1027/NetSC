@@ -134,7 +134,7 @@ public class RegionFileStorage : IStorage, IDisposable
         {
             var region = new Point2(coords.X >> 4, coords.Y >> 4);
             var chunkPosition = new Point2(coords.X & 0xF, coords.Y & 0xF);
-            using var regionStream = GetRegionStream(region, createNew: false);
+            var regionStream = GetRegionStream(region, createNew: false);
             if (regionStream != null)
             {
                 using var reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true);
@@ -486,7 +486,7 @@ public class RegionFileStorage : IStorage, IDisposable
             var exists = false;
             var region = new Point2(coords.X >> 4, coords.Y >> 4);
             var chunk = new Point2(coords.X & 0xF, coords.Y & 0xF);
-            using var regionStream = GetRegionStream(region, createNew: false);
+            var regionStream = GetRegionStream(region, createNew: false);
             if (regionStream != null)
             {
                 using var reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true);
