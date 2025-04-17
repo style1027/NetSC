@@ -3,7 +3,6 @@ using Engine;
 
 namespace Game;
 
-
 public class TerrainContentsGenerator24 : ITerrainContentsGenerator
 {
     public class CavePoint
@@ -199,64 +198,154 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
 
     public Vector2 m_riversOffset;
 
+    /// <summary>
+    /// 控制生物群落的规模比例（影响不同生态区域的分布范围）
+    /// </summary>
     public float TGBiomeScaling;
 
+    /// <summary>
+    /// 控制海岸线的不规则程度（值越大海岸线越曲折）
+    /// </summary>
     public float TGShoreFluctuations;
 
+    /// <summary>
+    /// 调节海岸线波动的缩放比例（影响细节层次）
+    /// </summary>
     public float TGShoreFluctuationsScaling;
 
+    /// <summary>
+    /// 定义海洋地形的倾斜角度（影响浅滩到深海的过渡梯度）
+    /// </summary>
     public float TGOceanSlope;
 
+    /// <summary>
+    /// 控制海洋坡度的随机变化幅度
+    /// </summary>
     public float TGOceanSlopeVariation;
 
+    /// <summary>
+    /// 调整岛屿的生成密度（值越高岛屿数量越多）
+    /// </summary>
     public float TGIslandsFrequency;
 
+    /// <summary>
+    /// 地形密度基准偏移量（正值为致密化，负值稀疏化）
+    /// </summary>
     public float TGDensityBias;
 
+    /// <summary>
+    /// 全局高度基准调整（正抬升/负降低整个地形）
+    /// </summary>
     public float TGHeightBias;
 
+    /// <summary>
+    /// 丘陵区域占地百分比（0-1范围）
+    /// </summary>
     public float TGHillsPercentage;
 
+    /// <summary>
+    /// 丘陵地形的起伏强度（影响垂直尺度）
+    /// </summary>
     public float TGHillsStrength;
 
+    /// <summary>
+    /// 丘陵噪声的迭代次数（复杂度与性能消耗正相关）
+    /// </summary>
     public int TGHillsOctaves;
 
+    /// <summary>
+    /// 丘陵地形的细节频率（值小产生大尺度起伏）
+    /// </summary>
     public float TGHillsFrequency;
 
+    /// <summary>
+    /// 丘陵噪声的持久度（影响细节衰减率）
+    /// </summary>
     public float TGHillsPersistence;
 
+    /// <summary>
+    /// 山脉的最大隆起强度
+    /// </summary>
     public float TGMountainsStrength;
 
+    /// <summary>
+    /// 山脉分布的空间频率
+    /// </summary>
     public float TGMountainRangeFreq;
 
+    /// <summary>
+    /// 山脉区域占地百分比（0-1范围）
+    /// </summary>
     public float TGMountainsPercentage;
 
+    /// <summary>
+    /// 山脉细节噪声频率（静态全局参数）
+    /// </summary>
     public static float TGMountainsDetailFreq;
 
+    /// <summary>
+    /// 山脉细节噪声迭代次数（静态全局参数）
+    /// </summary>
     public static int TGMountainsDetailOctaves;
 
+    /// <summary>
+    /// 山脉细节噪声持久度（静态全局参数）
+    /// </summary>
     public static float TGMountainsDetailPersistence;
 
+    /// <summary>
+    /// 河流侵蚀作用强度（影响河道深度）
+    /// </summary>
     public float TGRiversStrength;
 
+    /// <summary>
+    /// 地形湍流扰动强度（值越大地形越破碎）
+    /// </summary>
     public float TGTurbulenceStrength;
 
+    /// <summary>
+    /// 湍流噪声的基础频率
+    /// </summary>
     public float TGTurbulenceFreq;
 
+    /// <summary>
+    /// 湍流噪声的迭代次数
+    /// </summary>
     public int TGTurbulenceOctaves;
 
+    /// <summary>
+    /// 湍流噪声的持久度
+    /// </summary>
     public float TGTurbulencePersistence;
 
+    /// <summary>
+    /// 湍流扰动的最小阈值
+    /// </summary>
     public float TGMinTurbulence;
 
+    /// <summary>
+    /// 湍力归零的基准线位置
+    /// </summary>
     public float TGTurbulenceZero;
 
+    /// <summary>
+    /// 地形表面高度乘数（全局缩放）
+    /// </summary>
     public static float TGSurfaceMultiplier;
 
+    /// <summary>
+    /// 是否启用水体生成
+    /// </summary>
     public bool TGWater;
 
+    /// <summary>
+    /// 是否生成特殊地形特征（如巨石/古树等）
+    /// </summary>
     public bool TGExtras;
 
+    /// <summary>
+    /// 是否生成地下洞穴和岩层孔洞
+    /// </summary>
     public bool TGCavesAndPockets;
 
     public int OceanLevel => 64 + m_worldSettings.SeaLevelOffset;
@@ -283,65 +372,6 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         CreateBrushes();
     }
 
-//        TGBiomeScaling: 可能用于控制生物群落的大小或扩展比例。生物群落（Biome）是地形生成中不同区域的类型（如森林、沙漠等）。
-
-//TGShoreFluctuations: 可能用于控制海岸线的波动或变化幅度。较大的值可能意味着更不规则的海岸线。
-
-//TGShoreFluctuationsScaling: 可能用于调整海岸线波动的比例或频率。
-
-//TGOceanSlope: 控制海洋区域的坡度，即海洋从浅到深的变化率。
-
-//TGOceanSlopeVariation: 控制海洋坡度的变化程度，可能用于增加海洋地形的多样性。
-
-//TGIslandsFrequency: 控制岛屿出现的频率。较高的值可能意味着更多的岛屿。
-
-//TGDensityBias: 可能用于调整地形密度的基准值，影响地形的整体密集程度。
-
-//TGHeightBias: 控制地形高度的偏移量，影响整体地形的平均高度。
-
-//TGRiversStrength: 控制河流在地形中的强度或影响范围，可能影响河流的深度或宽度。
-
-//TGMountainsStrength: 控制山脉的高度或显著性。
-
-//TGMountainRangeFreq: 控制山脉出现的频率或分布。
-
-//TGMountainsPercentage: 控制山脉占据的地形比例，可能影响山脉的宽度或覆盖范围。
-
-//TGMountainsDetailFreq: 控制山脉细节的频率，影响山脉的复杂性。
-
-//TGMountainsDetailOctaves: 控制山脉细节的层次或倍频程，影响山脉的纹理细节。
-
-//TGMountainsDetailPersistence: 控制山脉细节的持久性，影响细节的显著程度。
-
-//TGHillsPercentage: 控制丘陵占据地形的比例。
-
-//TGHillsStrength: 控制丘陵的高度或显著性。
-
-//TGHillsOctaves: 控制丘陵细节的层次或倍频程。
-
-//TGHillsFrequency: 控制丘陵细节的频率。
-
-//TGHillsPersistence: 控制丘陵细节的持久性。
-
-//TGTurbulenceStrength: 控制湍流（地形噪声）的强度。
-
-//TGTurbulenceFreq: 控制湍流的频率。
-
-//TGTurbulenceOctaves: 控制湍流的层次或倍频程。
-
-//TGTurbulencePersistence: 控制湍流的持久性。
-
-//TGMinTurbulence: 控制湍流的最小值。
-
-//TGTurbulenceZero: 可能用于定义湍流的零点或基准。
-
-//TGSurfaceMultiplier: 控制地形表面的倍增器，可能影响地形的起伏程度。
-
-//TGWater: 一个布尔值，指示是否生成水体。
-
-//TGExtras: 一个布尔值，可能用于控制是否生成额外的地形特征。
-
-//TGCavesAndPockets: 一个布尔值，指示是否生成洞穴和空洞。
     public TerrainContentsGenerator24(SubsystemTerrain subsystemTerrain)
     {
         m_subsystemTerrain = subsystemTerrain;
@@ -360,30 +390,30 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         TGBiomeScaling = ((m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island) ? 1f : 1.75f) * m_worldSettings.BiomeSize;
         TGShoreFluctuations = MathUtils.Clamp(2f * num, 0f, 150f);
         TGShoreFluctuationsScaling = MathUtils.Clamp(0.04f * num, 0.5f, 3f);
-        TGOceanSlope = 0.006f;////海洋坡度 0.006
+        TGOceanSlope = 0.006f; ////海洋坡度 0.006
         TGOceanSlopeVariation = 0.004f; //海洋坡度变化 0.004
-        TGIslandsFrequency = 0.01f;//岛屿频率 0.01
+        TGIslandsFrequency = 0.01f; //岛屿频率 0.01
         this.TGDensityBias = 55f; //密度偏差 55
-        this.TGHeightBias = 1f;  //高度偏差 1
-        this.TGRiversStrength = 1f; //河流（高度）强度  原来数据1-------   
+        this.TGHeightBias = 1f; //高度偏差 1
+        this.TGRiversStrength = 1f; //河流（高度）强度  原来数据1-------
         this.TGMountainsStrength = 250f; //山脉高度------原来220
-        this.TGMountainRangeFreq = 0.0006f;// 山脉频率 0.0006
-        this.TGMountainsPercentage = 0.13f;//山区百分比 0.15     这个是山体的宽度
-        TGMountainsDetailFreq = 0.003f;//山体明细频率 0.003
-        TGMountainsDetailOctaves = 4;//山脉细节 3 改为0 会导致全部变成地下世界。
+        this.TGMountainRangeFreq = 0.0006f; // 山脉频率 0.0006
+        this.TGMountainsPercentage = 0.13f; //山区百分比 0.15     这个是山体的宽度
+        TGMountainsDetailFreq = 0.003f; //山体明细频率 0.003
+        TGMountainsDetailOctaves = 4; //山脉细节 3 改为0 会导致全部变成地下世界。
         TGMountainsDetailPersistence = 0.53f; //控制山脉细节的持久性，影响细节的显著程度。
-        TGHillsPercentage = 0.32f;//山丘百分比 0.32         0.15          
-        TGHillsStrength = 32f;//山体强度 32 
+        TGHillsPercentage = 0.32f; //山丘百分比 0.32         0.15
+        TGHillsStrength = 32f; //山体强度 32
         TGHillsOctaves = 1; //控制丘陵细节的层次或倍频程。
-        TGHillsFrequency = 0.014f;//山体频率  0.014
-        TGHillsPersistence = 0.5f;//山丘持久性 0.5
-        TGTurbulenceStrength = 55f;//湍流强度 55  
-        TGTurbulenceFreq = 0.03f;//湍流频率 0.03
-        TGTurbulenceOctaves = 1;//湍流倍频程 1
-        TGTurbulencePersistence = 0.5f;//湍流持续性 0.5
-        TGMinTurbulence = 0.04f;//最小湍流 0.04
-        TGTurbulenceZero = 0.84f;//湍流为零 0.84
-        TGSurfaceMultiplier = 2f;//曲面倍增器 2
+        TGHillsFrequency = 0.014f; //山体频率  0.014
+        TGHillsPersistence = 0.5f; //山丘持久性 0.5
+        TGTurbulenceStrength = 55f; //湍流强度 55
+        TGTurbulenceFreq = 0.03f; //湍流频率 0.03
+        TGTurbulenceOctaves = 1; //湍流倍频程 1
+        TGTurbulencePersistence = 0.5f; //湍流持续性 0.5
+        TGMinTurbulence = 0.04f; //最小湍流 0.04
+        TGTurbulenceZero = 0.84f; //湍流为零 0.84
+        TGSurfaceMultiplier = 2f; //曲面倍增器 2
         TGWater = true;
         TGExtras = true;
         TGCavesAndPockets = true;
@@ -411,6 +441,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         x = m_oceanCorner.X + (float)i;
                         num2 = CalculateOceanShoreZ(x) + (float)j;
                     }
+
                     float num3 = ScoreSpawnPosition(Terrain.ToCell(x), Terrain.ToCell(num2));
                     if (num3 > num)
                     {
@@ -420,12 +451,13 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 }
             }
         }
+
         return new Vector3(vector.X, CalculateHeight(vector.X, vector.Y), vector.Y);
     }
 
     public void GenerateChunkContentsPass1(TerrainChunk chunk)
     {
-        if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility)//虚空模式
+        if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) //虚空模式
         {
             for (int i = 0; i < 16; i++)
             {
@@ -437,8 +469,10 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     chunk.SetHumidityFast(i, j, CalculateHumidity(num, num2));
                 }
             }
+
             return;
         }
+
         GenerateSurfaceParameters(chunk, 0, 0, 16, 8);
         GenerateTerrain(chunk, 0, 0, 16, 8);
     }
@@ -453,13 +487,13 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
     public void GenerateChunkContentsPass3(TerrainChunk chunk)
     {
         if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
-       
-       // GenerateBasin(chunk);
+
+        // GenerateBasin(chunk);
         GenerateCaves(chunk);
         GeneratePockets(chunk);
         GenerateSurface(chunk);
         GenerateMinerals(chunk);
-       
+
         PropagateFluidsDownwards(chunk);
     }
 
@@ -482,14 +516,16 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         GenerateBedrockAndAir(chunk);
         UpdateFluidIsTop(chunk);
     }
-    public void GenerateBasin(TerrainChunk chunk)//盆地
+
+    public void GenerateBasin(TerrainChunk chunk) //盆地
     {
-        int x = chunk.Origin.X; 
+        int x = chunk.Origin.X;
         int y = chunk.Origin.Y;
-        if(CalculateHeight(x, y) < 66)
+        if (CalculateHeight(x, y) < 66)
         {
             return;
         }
+
         for (int i = 0; i < 16; i++)
         {
             for (int j = 0; j < 16; j++)
@@ -506,7 +542,8 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     {
                         num4 = 1f;
                     }
-                    int num5 = (int)(num4 * 10f);//深度
+
+                    int num5 = (int)(num4 * 10f); //深度
                     int num6 = 0;
                     int num7 = 0;
                     bool flag3 = false;
@@ -533,10 +570,12 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                         num6 = chunk.GetCellContentsFast(i, k, j);
                                     }
                                 }
+
                                 chunk.SetCellValueFast(i, k, j, 0);
                                 l++;
                                 k--;
                             }
+
                             bool flag7 = num7 > 1;
                             if (flag7)
                             {
@@ -548,6 +587,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                     k--;
                                 }
                             }
+
                             bool flag8 = flag3;
                             if (flag8)
                             {
@@ -562,6 +602,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
             }
         }
     }
+
     public float CalculateOceanShoreDistance(float x, float z)
     {
         if (m_islandSize.HasValue)
@@ -572,6 +613,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
             float num4 = CalculateOceanShoreZ(x + 1000f) + m_islandSize.Value.Y;
             return MathUtils.Min(x - num, z - num2, num3 - x, num4 - z);
         }
+
         float num5 = CalculateOceanShoreX(z);
         float num6 = CalculateOceanShoreZ(x);
         return MathUtils.Min(x - num5, z - num6);
@@ -666,6 +708,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 num6++;
             }
         }
+
         num5 /= (float)num6;
         int num7 = MathUtils.Max(MathUtils.Abs(x), MathUtils.Abs(z));
         float num8 = 0f;
@@ -697,10 +740,12 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return min - x;
         }
+
         if (x > max)
         {
             return x - max;
         }
+
         return 0f;
     }
 
@@ -737,6 +782,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 grid2d2.Set(j, i, CalculateMountainRangeFactor(j + num3, i + num4));
             }
         }
+
         Grid3d grid3d = new Grid3d(num / 4 + 1, 33, num2 / 4 + 1);
         for (int k = 0; k < grid3d.SizeX; k++)
         {
@@ -758,6 +804,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 }
             }
         }
+
         int oceanLevel = OceanLevel;
         for (int n = 0; n < grid3d.SizeX - 1; n++)
         {
@@ -812,12 +859,15 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                 {
                                     value = ((!flag) ? ((!(num30 < num35)) ? 67 : 3) : ((!(num30 < num34)) ? ((!(num30 < num35)) ? 67 : 3) : 4));
                                 }
+
                                 chunk.SetCellValueFast(num36 + num38, value);
                                 num30 += num29;
                             }
+
                             num26 += num24;
                             num27 += num25;
                         }
+
                         num19 += num15;
                         num20 += num16;
                         num21 += num17;
@@ -859,15 +909,15 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         //    int num9 = ((num4 + 1 < 255) ? chunk.GetCellContentsFast(i, num4 + 1, j) : 0);
                         //    num7 = ((num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4)) ? 62 : (((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1) ? 66 : ((num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0) ? 2 : 72)));
                         //}
-                        if (num5 == 4)//如果是砂岩
+                        if (num5 == 4) //如果是砂岩
                         {
                             if (temperature > 4 && temperature < 7)
                             {
-                                num7 = 6;//如果温度大于4小于7，则设置为沙砾
+                                num7 = 6; //如果温度大于4小于7，则设置为沙砾
                             }
                             else
                             {
-                                num7 = 7;//否则，设置为沙子
+                                num7 = 7; //否则，设置为沙子
                             }
                         }
                         else
@@ -883,23 +933,24 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                 num9 = 0;
                             }
 
-                            if (num4 > 170 && SubsystemWeather.IsPlaceFrozen(temperature, num4))//如果高度大于170且为冰封区
+                            if (num4 > 170 && SubsystemWeather.IsPlaceFrozen(temperature, num4)) //如果高度大于170且为冰封区
                             {
-                                num7 = 62;//设置为冰块
+                                num7 = 62; //设置为冰块
                             }
                             else if ((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1)
                             {
-                                num7 = 66;//石灰石
+                                num7 = 66; //石灰石
                             }
                             else if (num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0)
                             {
-                                num7 = 2;//泥土
+                                num7 = 2; //泥土
                             }
                             else
                             {
-                                num7 = 72;//粘土
+                                num7 = 72; //粘土
                             }
                         }
+
                         int num10;
                         if (num7 == 62)
                         {
@@ -913,6 +964,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                             int max = (int)MathUtils.Lerp(7f, 0f, f);
                             num10 = MathUtils.Min(random.Int(min, max), num4);
                         }
+
                         int num12 = TerrainChunk.CalculateCellIndex(i, num4 + 1, j);
                         for (int k = num12 - num10; k < num12; k++)
                         {
@@ -922,8 +974,10 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                 chunk.SetCellValueFast(k, value);
                             }
                         }
+
                         break;
                     }
+
                     num4--;
                     num3--;
                 }
@@ -937,6 +991,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         int x = chunk.Coords.X;
         int y = chunk.Coords.Y;
         for (int i = x - 1; i <= x + 1; i++)
@@ -949,6 +1004,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 {
                     random.Int(0, 1);
                 }
+
                 float num2 = CalculateMountainRangeFactor(i * 16, j * 16);
                 int num3 = (int)(5f + 3f * num2 * SimplexNoise.OctavedNoise(i, j, 0.33f, 1, 1f, 1f));
                 for (int l = 0; l < num3; l++)
@@ -958,6 +1014,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z = j * 16 + random.Int(0, 15);
                     m_coalBrushes[random.Int(0, m_coalBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z, 3);
                 }
+
                 int num4 = (int)(6f + 2f * num2 * SimplexNoise.OctavedNoise(i + 1211, j + 396, 0.33f, 1, 1f, 1f));
                 for (int m = 0; m < num4; m++)
                 {
@@ -966,6 +1023,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z2 = j * 16 + random.Int(0, 15);
                     m_copperBrushes[random.Int(0, m_copperBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z2, 3);
                 }
+
                 int num5 = (int)(5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 713, j + 211, 0.33f, 1, 1f, 1f));
                 for (int n = 0; n < num5; n++)
                 {
@@ -974,6 +1032,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z3 = j * 16 + random.Int(0, 15);
                     m_ironBrushes[random.Int(0, m_ironBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z3, 67);
                 }
+
                 int num6 = (int)(3f + 3f * num2 * SimplexNoise.OctavedNoise(i + 915, j + 272, 0.33f, 1, 1f, 1f));
                 for (int num7 = 0; num7 < num6; num7++)
                 {
@@ -982,6 +1041,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z4 = j * 16 + random.Int(0, 15);
                     m_saltpeterBrushes[random.Int(0, m_saltpeterBrushes.Count - 1)].PaintFastSelective(chunk, x5, y5, z4, 4);
                 }
+
                 int num8 = (int)(3f + 2f * num2 * SimplexNoise.OctavedNoise(i + 711, j + 1194, 0.33f, 1, 1f, 1f));
                 for (int num9 = 0; num9 < num8; num9++)
                 {
@@ -990,6 +1050,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z5 = j * 16 + random.Int(0, 15);
                     m_sulphurBrushes[random.Int(0, m_sulphurBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z5, 67);
                 }
+
                 int num10 = (int)(0.5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 432, j + 907, 0.33f, 1, 1f, 1f));
                 for (int num11 = 0; num11 < num10; num11++)
                 {
@@ -998,6 +1059,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z6 = j * 16 + random.Int(0, 15);
                     m_diamondBrushes[random.Int(0, m_diamondBrushes.Count - 1)].PaintFastSelective(chunk, x7, y7, z6, 67);
                 }
+
                 int num12 = (int)(3f + 2f * num2 * SimplexNoise.OctavedNoise(i + 799, j + 131, 0.33f, 1, 1f, 1f));
                 for (int num13 = 0; num13 < num12; num13++)
                 {
@@ -1016,6 +1078,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         for (int i = -1; i <= 1; i++)
         {
             for (int j = -1; j <= 1; j++)
@@ -1028,6 +1091,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 {
                     random.Int(0, 1);
                 }
+
                 float num4 = CalculateMountainRangeFactor(num * 16, num2 * 16);
                 for (int l = 0; l < 5; l++)
                 {
@@ -1036,6 +1100,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z = num2 * 16 + random.Int(0, 15);
                     m_dirtPocketBrushes[random.Int(0, m_dirtPocketBrushes.Count - 1)].PaintFastSelective(chunk, x, y, z, 3);
                 }
+
                 for (int m = 0; m < 30; m++)
                 {
                     int x2 = num * 16 + random.Int(0, 15);
@@ -1043,6 +1108,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z2 = num2 * 16 + random.Int(0, 15);
                     m_gravelPocketBrushes[random.Int(0, m_gravelPocketBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z2, 3);
                 }
+
                 for (int n = 0; n < 5; n++)
                 {
                     int x3 = num * 16 + random.Int(0, 15);
@@ -1050,6 +1116,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z3 = num2 * 16 + random.Int(0, 15);
                     m_limestonePocketBrushes[random.Int(0, m_limestonePocketBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z3, 3);
                 }
+
                 for (int num5 = 0; num5 < 1; num5++)
                 {
                     int x4 = num * 16 + random.Int(0, 15);
@@ -1057,6 +1124,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z4 = num2 * 16 + random.Int(0, 15);
                     m_clayPocketBrushes[random.Int(0, m_clayPocketBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z4, 3);
                 }
+
                 for (int num6 = 0; num6 < 30; num6++)
                 {
                     int x5 = num * 16 + random.Int(0, 15);
@@ -1064,6 +1132,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z5 = num2 * 16 + random.Int(0, 15);
                     m_sandPocketBrushes[random.Int(0, m_sandPocketBrushes.Count - 1)].PaintFastSelective(chunk, x5, y5, z5, 4);
                 }
+
                 for (int num7 = 0; num7 < 4; num7++)
                 {
                     int x6 = num * 16 + random.Int(0, 15);
@@ -1071,6 +1140,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z6 = num2 * 16 + random.Int(0, 15);
                     m_basaltPocketBrushes[random.Int(0, m_basaltPocketBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z6, 4);
                 }
+
                 for (int num8 = 0; num8 < 3; num8++)
                 {
                     int x7 = num * 16 + random.Int(0, 15);
@@ -1078,6 +1148,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z7 = num2 * 16 + random.Int(0, 15);
                     m_basaltPocketBrushes[random.Int(0, m_basaltPocketBrushes.Count - 1)].PaintFastSelective(chunk, x7, y7, z7, 3);
                 }
+
                 for (int num9 = 0; num9 < 6; num9++)
                 {
                     int x8 = num * 16 + random.Int(0, 15);
@@ -1085,6 +1156,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z8 = num2 * 16 + random.Int(0, 15);
                     m_granitePocketBrushes[random.Int(0, m_granitePocketBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z8, 67);
                 }
+
                 for (int num10 = 0; num10 < 30; num10++)
                 {
                     int x9 = num * 16 + random.Int(0, 15);
@@ -1092,6 +1164,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     int z9 = num2 * 16 + random.Int(0, 15);
                     m_gravelPocketBrushes[random.Int(0, m_gravelPocketBrushes.Count - 1)].PaintFastSelective(chunk, x9, y9, z9, 67);
                 }
+
                 if (random.Bool(0.02f + 0.01f * num4))
                 {
                     int num11 = num * 16;
@@ -1107,10 +1180,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         m_waterPocketBrushes[random.Int(0, m_waterPocketBrushes.Count - 1)].PaintFast(chunk, num11 + num16, num12 + num17, num13 + num18);
                     }
                 }
+
                 if (random.Bool(0.06f + 0.05f * num4))
                 {
                     int num19 = num * 16;
-                    int num20 = random.Int(15, 20);//岩浆池往下调整
+                    int num20 = random.Int(15, 20); //岩浆池往下调整
                     int num21 = num2 * 16;
                     int num22 = random.Int(1, 2);
                     for (int num23 = 0; num23 < num22; num23++)
@@ -1132,6 +1206,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         List<CavePoint> list = new List<CavePoint>();
         int x = chunk.Coords.X;
         int y = chunk.Coords.Y;
@@ -1148,6 +1223,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 {
                     continue;
                 }
+
                 int num3 = (int)CalculateHeight(num, num2);
                 int num4 = (int)CalculateHeight(num + 3, num2);
                 int num5 = (int)CalculateHeight(num, num2 + 3);
@@ -1165,6 +1241,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         Length = random.Int(80, 240)
                     });
                 }
+
                 int num6 = i * 16 + 8;
                 int num7 = j * 16 + 8;
                 int num8 = 0;
@@ -1184,6 +1261,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         {
                             vector.X = 0f - vector.X;
                         }
+
                         if ((num10 < -25.5f && vector.Z < 0f) || (num10 > 25.5f && vector.Z > 0f))
                         {
                             vector.Z = 0f - vector.Z;
@@ -1192,29 +1270,35 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         {
                             vector.Y = 0f - vector.Y;
                         }
+
                         cavePoint.Direction = Vector3.Normalize(cavePoint.Direction + 0.5f * vector);
                     }
+
                     if (cavePoint.StepsTaken > 20 && random.Bool(0.06f))
                     {
                         cavePoint.Direction = Vector3.Normalize(random.Vector3(1f) * new Vector3(1f, 0.33f, 1f));
                     }
+
                     if (cavePoint.StepsTaken > 20 && random.Bool(0.05f))
                     {
                         cavePoint.Direction.Y = 0f;
                         cavePoint.BrushType = MathUtils.Min(cavePoint.BrushType + 2, m_caveBrushesByType.Count - 1);
                     }
+
                     if (cavePoint.StepsTaken > 30 && random.Bool(0.03f))
                     {
                         cavePoint.Direction.X = 0f;
                         cavePoint.Direction.Y = -1f;
                         cavePoint.Direction.Z = 0f;
                     }
+
                     if (cavePoint.StepsTaken > 30 && cavePoint.Position.Y < 30f && random.Bool(0.02f))
                     {
                         cavePoint.Direction.X = 0f;
                         cavePoint.Direction.Y = 1f;
                         cavePoint.Direction.Z = 0f;
                     }
+
                     if (random.Bool(0.33f))
                     {
                         cavePoint.BrushType = (int)(MathUtils.Pow(random.Float(0f, 0.999f), 7f) * (float)m_caveBrushesByType.Count);
@@ -1252,6 +1336,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         Terrain terrain = m_subsystemTerrain.Terrain;
         int x = chunk.Origin.X;
         int num = x + 16;
@@ -1276,6 +1361,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 {
                     num5 = random.Int(0, 1);
                 }
+
                 int num6 = 0;
                 for (int k = 0; k < 16; k++)
                 {
@@ -1283,6 +1369,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     {
                         break;
                     }
+
                     int num7 = i * 16 + random.Int(0, 15);
                     int num8 = j * 16 + random.Int(0, 15);
                     int num9 = terrain.CalculateTopmostCellHeight(num7, num8);
@@ -1290,11 +1377,13 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     {
                         continue;
                     }
+
                     int cellContentsFast = terrain.GetCellContentsFast(num7, num9, num8);
                     if (cellContentsFast != 2 && cellContentsFast != 8)
                     {
                         continue;
                     }
+
                     num9++;
                     int num10 = random.Int(3, 7);
                     Point3 point = CellFace.FaceToPoint3(random.Int(0, 3));
@@ -1302,18 +1391,22 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     {
                         point.X *= -1;
                     }
+
                     if (point.X > 0 && num7 + num10 - 1 > 15)
                     {
                         point.X *= -1;
                     }
+
                     if (point.Z < 0 && num8 - num10 + 1 < 0)
                     {
                         point.Z *= -1;
                     }
+
                     if (point.Z > 0 && num8 + num10 - 1 > 15)
                     {
                         point.Z *= -1;
                     }
+
                     bool flag = true;
                     bool flag2 = false;
                     bool flag3 = false;
@@ -1326,27 +1419,32 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                             flag = false;
                             break;
                         }
+
                         if (BlocksManager.Blocks[terrain.GetCellContentsFast(num11, num9, num12)].IsCollidable)
                         {
                             flag = false;
                             break;
                         }
+
                         if (BlocksManager.Blocks[terrain.GetCellContentsFast(num11, num9 - 1, num12)].IsCollidable)
                         {
                             if (l <= MathUtils.Max(num10 / 2, 0))
                             {
                                 flag2 = true;
                             }
+
                             if (l >= MathUtils.Min(num10 / 2 + 1, num10 - 1))
                             {
                                 flag3 = true;
                             }
                         }
                     }
+
                     if (!(flag && flag2 && flag3))
                     {
                         continue;
                     }
+
                     Point3 point2 = ((point.X != 0) ? new Point3(0, 0, 1) : new Point3(1, 0, 0));
                     TreeType? treeType = PlantsManager.GenerateRandomTreeType(random, num3 + SubsystemWeather.GetTemperatureAdjustmentAtHeight(num9), humidity, num9, 2f);
                     if (treeType.HasValue)
@@ -1384,6 +1482,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                             }
                         }
                     }
+
                     num6++;
                 }
             }
@@ -1396,6 +1495,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         Terrain terrain = m_subsystemTerrain.Terrain;
         _ = chunk.Origin.X;
         _ = chunk.Origin.Y;
@@ -1417,6 +1517,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     {
                         break;
                     }
+
                     int num5 = i * 16 + random.Int(2, 13);
                     int num6 = j * 16 + random.Int(2, 13);
                     int num7 = terrain.CalculateTopmostCellHeight(num5, num6);
@@ -1424,11 +1525,13 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     {
                         continue;
                     }
+
                     int cellContentsFast = terrain.GetCellContentsFast(num5, num7, num6);
                     if (cellContentsFast != 2 && cellContentsFast != 8)
                     {
                         continue;
                     }
+
                     num7++;
                     if (!BlocksManager.Blocks[terrain.GetCellContentsFast(num5 + 1, num7, num6)].IsCollidable && !BlocksManager.Blocks[terrain.GetCellContentsFast(num5 - 1, num7, num6)].IsCollidable && !BlocksManager.Blocks[terrain.GetCellContentsFast(num5, num7, num6 + 1)].IsCollidable && !BlocksManager.Blocks[terrain.GetCellContentsFast(num5, num7, num6 - 1)].IsCollidable)
                     {
@@ -1440,6 +1543,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                             terrainBrush.PaintFast(chunk, num5, num7, num6);
                             chunk.AddBrushPaint(num5, num7, num6, terrainBrush);
                         }
+
                         num4++;
                     }
                 }
@@ -1461,6 +1565,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 {
                     chunk.SetCellValueFast(i, k, j, value);
                 }
+
                 chunk.SetCellValueFast(i, 255, j, 0);
             }
         }
@@ -1472,6 +1577,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         Random random = new Random(m_seed + chunk.Coords.X + 3943 * chunk.Coords.Y);
         for (int i = 0; i < 16; i++)
         {
@@ -1492,11 +1598,13 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                             {
                                 chunk.SetCellValueFast(i, num + 1, j, num3);
                             }
+
                             if (num2 == 2)
                             {
                                 chunk.SetCellValueFast(i, num, j, Terrain.MakeBlockValue(8, 0, 0));
                             }
                         }
+
                         break;
                     }
                 }
@@ -1510,6 +1618,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         Random random = new Random(m_seed + chunk.Coords.X + 2210 * chunk.Coords.Y);
         for (int i = 0; i < 16; i++)
         {
@@ -1519,6 +1628,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 {
                     continue;
                 }
+
                 int num = chunk.Origin.X + i;
                 int num2 = chunk.Origin.Y + j;
                 int temperatureFast = chunk.GetTemperatureFast(i, j);
@@ -1526,6 +1636,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 {
                     continue;
                 }
+
                 int num3 = 0;
                 for (int num4 = 254; num4 >= 0; num4--)
                 {
@@ -1547,34 +1658,41 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                     num6 = 0.9f;
                                     num7 = 0.1f;
                                 }
+
                                 if (num3 > 6)
                                 {
                                     num6 *= 0.25f;
                                 }
+
                                 if (num3 > 12)
                                 {
                                     num7 *= 0.5f;
                                 }
+
                                 if (num3 < 4)
                                 {
                                     num7 *= 0.5f;
                                 }
+
                                 if (num4 < 45)
                                 {
                                     num6 *= 0.1f;
                                     num7 *= 0.1f;
                                 }
+
                                 float num8 = random.Float(0f, 1f);
                                 num8 -= num6;
                                 if (num5 == 0 && num8 < 0f)
                                 {
                                     num5 = 226;
                                 }
+
                                 num8 -= num7;
                                 if (num5 == 0 && num8 < 0f)
                                 {
                                     num5 = 229;
                                 }
+
                                 if (num5 != 0)
                                 {
                                     int face2 = random.Int(0, 3);
@@ -1600,6 +1718,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         int x = chunk.Coords.X;
         int y = chunk.Coords.Y;
         Random random = new Random(m_seed + x + 1991 * y);
@@ -1607,6 +1726,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         int num = random.Int(0, MathUtils.Max(1, 1));
         for (int i = 0; i < num; i++)
         {
@@ -1618,6 +1738,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
             {
                 continue;
             }
+
             for (int j = 0; j < 8; j++)
             {
                 int num4 = num2 + random.Int(-2, 2);
@@ -1637,6 +1758,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         case 0:
                             continue;
                     }
+
                     break;
                 }
             }
@@ -1649,6 +1771,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         int x = chunk.Coords.X;
         int y = chunk.Coords.Y;
         Random random = new Random(m_seed + x + 1495 * y);
@@ -1656,6 +1779,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         int num = random.Int(0, MathUtils.Max(1, 1));
         for (int i = 0; i < num; i++)
         {
@@ -1667,6 +1791,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
             {
                 continue;
             }
+
             for (int j = 0; j < 5; j++)
             {
                 int x2 = num2 + random.Int(-1, 1);
@@ -1681,6 +1806,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         case 0:
                             continue;
                     }
+
                     break;
                 }
             }
@@ -1693,6 +1819,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         int x = chunk.Coords.X;
         int y = chunk.Coords.Y;
         Random random = new Random(0);
@@ -1711,10 +1838,12 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 }
             }
         }
+
         if (num == 0f)
         {
             return;
         }
+
         random.Seed(m_seed + x + 850 * y);
         int num4 = random.Int(0, MathUtils.Max((int)(256f * num), 1));
         for (int j = 0; j < num4; j++)
@@ -1731,10 +1860,12 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 num10 = 4;
                 flag = false;
             }
+
             if (num9 <= 0)
             {
                 continue;
             }
+
             for (int k = 0; k < num9; k++)
             {
                 int x2 = num5 + random.Int(-2, 2);
@@ -1756,8 +1887,10 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                     chunk.SetCellValueFast(x2, num12 + 1 + l, z, Terrain.MakeBlockValue(232));
                                 }
                             }
+
                             break;
                         }
+
                         num11++;
                         if (num11 > num10)
                         {
@@ -1775,6 +1908,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         int x = chunk.Coords.X;
         int y = chunk.Coords.Y;
         Random random = new Random(m_seed + x + 378 * y);
@@ -1802,6 +1936,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                             {
                                 continue;
                             }
+
                             break;
                         default:
                             if (num6 > 1 && (num8 == 2 || num8 == 7 || num8 == 72 || num8 == 3))
@@ -1813,10 +1948,12 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                     chunk.SetCellValueFast(x2, num7 + 1 + k, z, Terrain.MakeBlockValue(233));
                                 }
                             }
+
                             break;
                         case 0:
                             continue;
                     }
+
                     break;
                 }
             }
@@ -1829,6 +1966,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         Random random = new Random(m_seed + chunk.Coords.X + 2191 * chunk.Coords.Y);
         int num = random.Int(0, MathUtils.Max(12, 1));
         for (int i = 0; i < num; i++)
@@ -1841,6 +1979,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
             {
                 continue;
             }
+
             int num4 = chunk.CalculateTopmostCellHeight(num2, num3);
             for (int j = 0; j < 100; j++)
             {
@@ -1901,6 +2040,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         int x = chunk.Coords.X;
         int y = chunk.Coords.Y;
         _ = m_subsystemTerrain.Terrain;
@@ -1909,6 +2049,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         int num = random.Int(0, MathUtils.Max(2, 1));
         for (int i = 0; i < num; i++)
         {
@@ -1932,23 +2073,28 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         {
                             num9--;
                         }
+
                         if (num7.HasValue && num7 != num9)
                         {
                             goto end_IL_019b;
                         }
+
                         num7 = num9;
                         if (chunk.GetCellContentsFast(num8, num9, j) != 8)
                         {
                             goto end_IL_019b;
                         }
                     }
+
                     num8++;
                     continue;
                 }
+
                 if (!num7.HasValue || num7 - num6 < 5)
                 {
                     break;
                 }
+
                 for (int k = num4; k < num4 + num2; k++)
                 {
                     for (int l = num5; l < num5 + num3; l++)
@@ -1957,6 +2103,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         {
                             chunk.SetCellValueFast(k, num11, l, Terrain.MakeBlockValue(0));
                         }
+
                         chunk.SetCellValueFast(k, num7.Value, l, Terrain.MakeBlockValue(87));
                         if (flag)
                         {
@@ -1965,9 +2112,10 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         }
                     }
                 }
+
                 break;
                 continue;
-            end_IL_019b:
+                end_IL_019b:
                 break;
             }
         }
@@ -1979,6 +2127,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         int x = chunk.Coords.X;
         int y = chunk.Coords.Y;
         Random random = new Random((int)MathUtils.Hash((uint)(m_seed + x + 10323 * y)));
@@ -1986,6 +2135,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
         {
             return;
         }
+
         int num = random.Int(0, MathUtils.Max(1, 1));
         for (int i = 0; i < num; i++)
         {
@@ -2002,6 +2152,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 {
                     continue;
                 }
+
                 int num8 = random.Int(0, 3);
                 for (int k = 0; k < 4; k++)
                 {
@@ -2031,10 +2182,12 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                 {
                                     continue;
                                 }
+
                                 goto IL_06ac;
                             }
                         }
                     }
+
                     int num15 = random.Int(0, 7);
                     int data = GravestoneBlock.SetVariant(GravestoneBlock.SetRotation(0, num9 % 2), num15);
                     int? num16 = null;
@@ -2062,6 +2215,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                             contents2 = 95;
                         }
                     }
+
                     bool flag2 = num16.HasValue && random.Bool(0.33f);
                     float num17 = random.Float(0f, 1f);
                     float num18 = random.Float(0f, 1f);
@@ -2102,6 +2256,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                     {
                                         num25 = Terrain.MakeBlockValue(132, 0, CellFace.OppositeFace(num9));
                                     }
+
                                     if (num25 != 0)
                                     {
                                         chunk.SetCellValueFast(num23, num21, num24, num25);
@@ -2109,10 +2264,12 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                 }
                             }
                         }
+
                         if (!flag2)
                         {
                             continue;
                         }
+
                         if (num17 < 0.3f)
                         {
                             int value = Terrain.MakeBlockValue(contents, 0, StairsBlock.SetRotation(0, CellFace.Point3ToFace(p2)));
@@ -2124,6 +2281,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                 int value3 = Terrain.MakeBlockValue(contents, 0, StairsBlock.SetRotation(0, CellFace.OppositeFace(CellFace.Point3ToFace(p))));
                                 chunk.SetCellValueFast(num23, num21 - 1, num24, value3);
                             }
+
                             if (num22 == 2)
                             {
                                 int value4 = Terrain.MakeBlockValue(contents, 0, StairsBlock.SetRotation(0, CellFace.Point3ToFace(p)));
@@ -2138,6 +2296,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                             {
                                 chunk.SetCellValueFast(num23, num21 - 1, num24, Terrain.MakeBlockValue(contents2));
                             }
+
                             if (num22 == 2)
                             {
                                 chunk.SetCellValueFast(num23, num21 - 1, num24, Terrain.MakeBlockValue(contents2));
@@ -2150,18 +2309,21 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                 chunk.SetCellValueFast(num23 + p2.X, num21 - 1, num24 + p2.Z, Terrain.MakeBlockValue(31, 0, CellFace.Point3ToFace(p2)));
                                 chunk.SetCellValueFast(num23 - p2.X, num21 - 1, num24 - p2.Z, Terrain.MakeBlockValue(31, 0, CellFace.OppositeFace(CellFace.Point3ToFace(p2))));
                             }
+
                             if (num22 == -1)
                             {
                                 chunk.SetCellValueFast(num23, num21 - 1, num24, Terrain.MakeBlockValue(31, 0, CellFace.OppositeFace(num9)));
                             }
+
                             if (num22 == 2)
                             {
                                 chunk.SetCellValueFast(num23, num21 - 1, num24, Terrain.MakeBlockValue(31, 0, num9));
                             }
                         }
                     }
+
                     break;
-                IL_06ac:;
+                    IL_06ac: ;
                 }
             }
         }
@@ -2179,6 +2341,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 {
                     continue;
                 }
+
                 for (int k = num + 1; k < 256; k++)
                 {
                     if (Terrain.ExtractContents(chunk.GetCellValueFast(i, k, j)) == 0)
@@ -2190,6 +2353,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 }
             }
         }
+
         if (num >= 190 && num <= 255 && point.X >= 1 && point.X < 15 && point.Y >= 1 && point.Y < 15)
         {
             int data = MathUtils.Clamp((int)(4f * MathUtils.LinearStep(190f, 256f, num)), 0, 3);
@@ -2215,6 +2379,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         {
                             break;
                         }
+
                         if (BlocksManager.Blocks[num4] is WaterBlock)
                         {
                             if (CalculateOceanShoreDistance(num, num2) > -20f)
@@ -2228,9 +2393,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                                         {
                                             break;
                                         }
+
                                         chunk.SetCellValueFast(i, num3 - k, j, 62);
                                     }
                                 }
+
                                 if (SubsystemWeather.ShaftHasSnowOnIce(num, num2))
                                 {
                                     chunk.SetCellValueFast(i, num3 + 1, j, 61);
@@ -2241,10 +2408,12 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         {
                             chunk.SetCellValueFast(i, num3 + 1, j, 61);
                         }
+
                         if (num4 == 8)
                         {
                             chunk.SetCellValueFast(i, num3, j, Terrain.MakeBlockValue(8, 0, 1));
                         }
+
                         break;
                     }
                 }
@@ -2269,6 +2438,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         chunk.SetCellValueFast(num, num2);
                         num4 = num2;
                     }
+
                     num2 = num4;
                     num3--;
                     num--;
@@ -2295,6 +2465,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         int data = Terrain.ExtractData(cellValueFast);
                         chunk.SetCellValueFast(num, Terrain.MakeBlockValue(num4, 0, FluidBlock.SetIsTop(data, isTop: true)));
                     }
+
                     num2 = num4;
                     num3--;
                     num--;
@@ -2321,13 +2492,16 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero += vector;
                 }
             }
+
             if (i == 0)
             {
                 terrainBrush.AddCell(0, 0, 0, 150);
             }
+
             terrainBrush.Compile();
             m_coalBrushes.Add(terrainBrush);
         }
+
         for (int l = 0; l < 16; l++)
         {
             TerrainBrush terrainBrush2 = new TerrainBrush();
@@ -2343,9 +2517,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero2 += vector2;
                 }
             }
+
             terrainBrush2.Compile();
             m_ironBrushes.Add(terrainBrush2);
         }
+
         for (int num5 = 0; num5 < 16; num5++)
         {
             TerrainBrush terrainBrush3 = new TerrainBrush();
@@ -2361,9 +2537,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero3 += vector3;
                 }
             }
+
             terrainBrush3.Compile();
             m_copperBrushes.Add(terrainBrush3);
         }
+
         for (int num10 = 0; num10 < 16; num10++)
         {
             TerrainBrush terrainBrush4 = new TerrainBrush();
@@ -2379,9 +2557,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero4 += vector4;
                 }
             }
+
             terrainBrush4.Compile();
             m_saltpeterBrushes.Add(terrainBrush4);
         }
+
         for (int num15 = 0; num15 < 16; num15++)
         {
             TerrainBrush terrainBrush5 = new TerrainBrush();
@@ -2397,9 +2577,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero5 += vector5;
                 }
             }
+
             terrainBrush5.Compile();
             m_sulphurBrushes.Add(terrainBrush5);
         }
+
         for (int num20 = 0; num20 < 16; num20++)
         {
             TerrainBrush terrainBrush6 = new TerrainBrush();
@@ -2415,9 +2597,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero6 += vector6;
                 }
             }
+
             terrainBrush6.Compile();
             m_diamondBrushes.Add(terrainBrush6);
         }
+
         for (int num25 = 0; num25 < 16; num25++)
         {
             TerrainBrush terrainBrush7 = new TerrainBrush();
@@ -2433,9 +2617,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero7 += vector7;
                 }
             }
+
             terrainBrush7.Compile();
             m_germaniumBrushes.Add(terrainBrush7);
         }
+
         for (int num30 = 0; num30 < 16; num30++)
         {
             TerrainBrush terrainBrush8 = new TerrainBrush();
@@ -2451,9 +2637,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero8 += vector8;
                 }
             }
+
             terrainBrush8.Compile();
             m_dirtPocketBrushes.Add(terrainBrush8);
         }
+
         for (int num35 = 0; num35 < 16; num35++)
         {
             TerrainBrush terrainBrush9 = new TerrainBrush();
@@ -2469,9 +2657,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero9 += vector9;
                 }
             }
+
             terrainBrush9.Compile();
             m_gravelPocketBrushes.Add(terrainBrush9);
         }
+
         for (int num40 = 0; num40 < 16; num40++)
         {
             TerrainBrush terrainBrush10 = new TerrainBrush();
@@ -2487,9 +2677,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero10 += vector10;
                 }
             }
+
             terrainBrush10.Compile();
             m_limestonePocketBrushes.Add(terrainBrush10);
         }
+
         for (int num45 = 0; num45 < 16; num45++)
         {
             TerrainBrush terrainBrush11 = new TerrainBrush();
@@ -2505,9 +2697,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero11 += vector11;
                 }
             }
+
             terrainBrush11.Compile();
             m_clayPocketBrushes.Add(terrainBrush11);
         }
+
         for (int num50 = 0; num50 < 16; num50++)
         {
             TerrainBrush terrainBrush12 = new TerrainBrush();
@@ -2523,9 +2717,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero12 += vector12;
                 }
             }
+
             terrainBrush12.Compile();
             m_sandPocketBrushes.Add(terrainBrush12);
         }
+
         for (int num55 = 0; num55 < 16; num55++)
         {
             TerrainBrush terrainBrush13 = new TerrainBrush();
@@ -2541,9 +2737,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero13 += vector13;
                 }
             }
+
             terrainBrush13.Compile();
             m_basaltPocketBrushes.Add(terrainBrush13);
         }
+
         for (int num60 = 0; num60 < 16; num60++)
         {
             TerrainBrush terrainBrush14 = new TerrainBrush();
@@ -2559,9 +2757,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                     zero14 += vector14;
                 }
             }
+
             terrainBrush14.Compile();
             m_granitePocketBrushes.Add(terrainBrush14);
         }
+
         int[] array = new int[3] { 4, 6, 8 };
         for (int num65 = 0; num65 < 4 * array.Length; num65++)
         {
@@ -2579,9 +2779,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 terrainBrush15.AddBox((int)MathUtils.Floor(vector15.X), 0, (int)MathUtils.Floor(vector15.Y), num72, sizeY, num72, 0);
                 terrainBrush15.AddBox((int)MathUtils.Floor(vector15.X), -num67, (int)MathUtils.Floor(vector15.Y), num72, num67, num72, 18);
             }
+
             terrainBrush15.Compile();
             m_waterPocketBrushes.Add(terrainBrush15);
         }
+
         int[] array2 = new int[4] { 8, 12, 14, 16 };
         for (int num73 = 0; num73 < 4 * array2.Length; num73++)
         {
@@ -2600,9 +2802,11 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 terrainBrush16.AddBox((int)MathUtils.Floor(vector16.X), 0, (int)MathUtils.Floor(vector16.Y), num80, sizeY2, num80, 0);
                 terrainBrush16.AddBox((int)MathUtils.Floor(vector16.X), -num81, (int)MathUtils.Floor(vector16.Y), num80, num81, num80, 92);
             }
+
             terrainBrush16.Compile();
             m_magmaPocketBrushes.Add(terrainBrush16);
         }
+
         for (int num82 = 0; num82 < 7; num82++)
         {
             m_caveBrushesByType.Add(new List<TerrainBrush>());
@@ -2614,7 +2818,6 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                 int max2 = 9 + num82;
                 for (int num85 = 0; num85 < num84; num85++)
                 {
-
                     //int num86 = random.Int(2, max);
                     int num86 = 2;
                     int num87 = random.Int(8, max2) - 2 * num86;
@@ -2626,6 +2829,7 @@ public class TerrainContentsGenerator24 : ITerrainContentsGenerator
                         zero15 += vector17;
                     }
                 }
+
                 terrainBrush17.Compile();
                 m_caveBrushesByType[num82].Add(terrainBrush17);
             }

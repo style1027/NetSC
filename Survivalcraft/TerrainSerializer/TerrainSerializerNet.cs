@@ -2,7 +2,7 @@ using Engine;
 
 namespace Game.NetWork;
 
-public class TerrainSerializerNet : TerrainSerializer23
+public class TerrainSerializerNet : TerrainSerializer24
 {
 
 #if ANDROID

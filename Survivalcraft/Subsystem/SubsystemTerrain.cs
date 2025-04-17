@@ -101,7 +101,7 @@ public class SubsystemTerrain : Subsystem, IDrawable, IUpdateable
         set;
     }
 
-    public TerrainSerializer23 TerrainSerializer
+    public TerrainSerializer24 TerrainSerializer
     {
         get;
         set;
@@ -539,7 +539,7 @@ public class SubsystemTerrain : Subsystem, IDrawable, IUpdateable
         TerrainUpdater = new TerrainUpdater(this);
         if (CommonLib.WorkType != WorkType.Client)
         {
-            TerrainSerializer = new TerrainSerializer23(SubsystemGameInfo.DirectoryName);
+            TerrainSerializer = new TerrainSerializer24(SubsystemGameInfo.DirectoryName);
         }
         else
         {
