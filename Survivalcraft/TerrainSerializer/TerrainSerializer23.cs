@@ -11,258 +11,280 @@ using Engine;
 namespace Game;
 
 /// <summary>
-/// 存储接口
+/// 版本 2.3 地形序列化工具，版本 2.3 的区块高度是 256
 /// </summary>
-public interface IStorage : IDisposable
+public class TerrainSerializer23 : IDisposable
 {
     /// <summary>
-    /// 打开 Region 文件夹，并将需要替换或更新的 Region 文件进行处理
+    /// 存储接口
     /// </summary>
-    /// <param name="directoryName"> Region 文件目录 </param>
-    /// <param name="suffix"> Region 目录的后缀，默认为空字符串 </param>
-    void Open(string directoryName, string suffix = "");
-
-    /// <summary>
-    /// 从 Region 文件中加载一个 Chunk 数据块
-    /// </summary>
-    /// <param name="coords"> 坐标 </param>
-    /// <param name="buffer"> Chunk 数据块缓冲区 </param>
-    /// <returns> 读取到的字节数, -1 代表加载错误 </returns>
-    int Load(Point2 coords, byte[] buffer);
-
-    /// <summary>
-    /// 保存一个 Chunk 数据块到 Region 文件，如果文件不存在，则创建，存在则更新
-    /// </summary>
-    /// <param name="coords"> 坐标 </param>
-    /// <param name="buffer"> Chunk 数据块缓冲区 </param>
-    /// <param name="size"> 缓冲区大小 </param>
-    void Save(Point2 coords, byte[] buffer, int size);
-
-    /// <summary>
-    /// 判断数据块或 Region 文件是否存在
-    /// </summary>
-    /// <param name="coords"> 坐标 </param>
-    /// <returns> 是否存在 </returns>
-    bool Exists(Point2 coords);
-}
-
-/// <summary>
-/// 存档存储类
-/// </summary>
-public class RegionFileStorage : IStorage, IDisposable
-{
-    private struct DirectoryEntry
+    public interface IStorage : IDisposable
     {
-        public int Offset;
+        /// <summary>
+        /// 打开 Region 文件夹，并将需要替换或更新的 Region 文件进行处理
+        /// </summary>
+        /// <param name="directoryName"> Region 文件目录 </param>
+        /// <param name="suffix"> Region 目录的后缀，默认为空字符串 </param>
+        void Open(string directoryName, string suffix = "");
 
-        public int Size;
+        /// <summary>
+        /// 从 Region 文件中加载一个 Chunk 数据块
+        /// </summary>
+        /// <param name="coords"> 坐标 </param>
+        /// <param name="buffer"> Chunk 数据块缓冲区 </param>
+        /// <returns> 读取到的字节数, -1 代表加载错误 </returns>
+        int Load(Point2 coords, byte[] buffer);
+
+        /// <summary>
+        /// 保存一个 Chunk 数据块到 Region 文件，如果文件不存在，则创建，存在则更新
+        /// </summary>
+        /// <param name="coords"> 坐标 </param>
+        /// <param name="buffer"> Chunk 数据块缓冲区 </param>
+        /// <param name="size"> 缓冲区大小 </param>
+        void Save(Point2 coords, byte[] buffer, int size);
+
+        /// <summary>
+        /// 判断数据块或 Region 文件是否存在
+        /// </summary>
+        /// <param name="coords"> 坐标 </param>
+        /// <returns> 是否存在 </returns>
+        bool Exists(Point2 coords);
     }
 
-    private const int MaxOpenedStreams = 100;
-
-    private const int ExtraSpaceBytes = 1024;
-
-    private const int RegionDataOffset = 2052;
-
-    private static uint RegionMagic = MakeFourCC("RGN1");
-
-    private static uint RegionChunkMagic = MakeFourCC("CHK1");
-
-    private string RegionsDirectoryName;
-
-    private string TmpFilePath;
-
-    private Dictionary<Point2, Stream> StreamsByRegion = new Dictionary<Point2, Stream>();
-
-    private Queue<Stream> OpenedStreams = new Queue<Stream>();
-
-    private TerrainSerializer23 terrainSerializer;
-
-    private object m_lock = new object();
-
-    public void Dispose()
+    /// <summary>
+    /// 存档存储类
+    /// </summary>
+    public class RegionFileStorage : IStorage, IDisposable
     {
-        while (OpenedStreams.Count > 0)
+        private struct DirectoryEntry
         {
-            OpenedStreams.Dequeue().Dispose();
+            public int Offset;
+
+            public int Size;
         }
-    }
 
-    public RegionFileStorage(TerrainSerializer23 terrainSerializer23)
-    {
-        terrainSerializer = terrainSerializer23;
-    }
+        private const int MaxOpenedStreams = 100;
 
-    /// <summary>
-    /// 打开 Region 文件夹，并将需要替换或更新的 Region 文件进行处理
-    /// </summary>
-    /// <param name="directoryName"> Region 文件目录 </param>
-    /// <param name="suffix"> Region 目录的后缀，默认为空字符串 </param>
-    public void Open(string directoryName, string suffix = "")
-    {
-        RegionsDirectoryName = Storage.CombinePaths(directoryName, "Regions" + suffix);
-        Storage.CreateDirectory(RegionsDirectoryName);
-        TmpFilePath = Storage.CombinePaths(RegionsDirectoryName, "tmp");
-        Storage.DeleteFile(TmpFilePath);
-        foreach (string item in Storage.ListFileNames(RegionsDirectoryName))
+        private const int ExtraSpaceBytes = 1024;
+
+        private const int RegionDataOffset = 2052;
+
+        private static uint RegionMagic = MakeFourCC("RGN1");
+
+        private static uint RegionChunkMagic = MakeFourCC("CHK1");
+
+        private string RegionsDirectoryName;
+
+        private string TmpFilePath;
+
+        private Dictionary<Point2, Stream> StreamsByRegion = new Dictionary<Point2, Stream>();
+
+        private Queue<Stream> OpenedStreams = new Queue<Stream>();
+
+        private TerrainSerializer23 terrainSerializer;
+
+        private object m_lock = new object();
+
+        public void Dispose()
         {
-            if (Storage.GetExtension(item) == ".new")
+            while (OpenedStreams.Count > 0)
             {
-                string text = Storage.CombinePaths(RegionsDirectoryName, item);
-                string text2 = Storage.ChangeExtension(text, "");
-                if (!Storage.FileExists(text2))
+                OpenedStreams.Dequeue().Dispose();
+            }
+        }
+
+        public RegionFileStorage(TerrainSerializer23 terrainSerializer23)
+        {
+            terrainSerializer = terrainSerializer23;
+        }
+
+        /// <summary>
+        /// 打开 Region 文件夹，并将需要替换或更新的 Region 文件进行处理
+        /// </summary>
+        /// <param name="directoryName"> Region 文件目录 </param>
+        /// <param name="suffix"> Region 目录的后缀，默认为空字符串 </param>
+        public void Open(string directoryName, string suffix = "")
+        {
+            RegionsDirectoryName = Storage.CombinePaths(directoryName, "Regions" + suffix);
+            Storage.CreateDirectory(RegionsDirectoryName);
+            TmpFilePath = Storage.CombinePaths(RegionsDirectoryName, "tmp");
+            Storage.DeleteFile(TmpFilePath);
+            foreach (string item in Storage.ListFileNames(RegionsDirectoryName))
+            {
+                if (Storage.GetExtension(item) == ".new")
                 {
-                    Storage.MoveFile(text, text2);
-                }
-                else
-                {
-                    Storage.DeleteFile(text);
+                    string text = Storage.CombinePaths(RegionsDirectoryName, item);
+                    string text2 = Storage.ChangeExtension(text, "");
+                    if (!Storage.FileExists(text2))
+                    {
+                        Storage.MoveFile(text, text2);
+                    }
+                    else
+                    {
+                        Storage.DeleteFile(text);
+                    }
                 }
             }
         }
-    }
 
-    /// <summary>
-    /// 从 Region 文件中加载一个 Chunk 数据块
-    /// </summary>
-    /// <param name="coords"> 坐标 </param>
-    /// <param name="buffer"> Chunk 数据块缓冲区 </param>
-    /// <returns> 读取到的字节数, -1 代表加载错误 </returns>
-    public int Load(Point2 coords, byte[] buffer)
-    {
-        lock (m_lock)
+        /// <summary>
+        /// 从 Region 文件中加载一个 Chunk 数据块
+        /// </summary>
+        /// <param name="coords"> 坐标 </param>
+        /// <param name="buffer"> Chunk 数据块缓冲区 </param>
+        /// <returns> 读取到的字节数, -1 代表加载错误 </returns>
+        public int Load(Point2 coords, byte[] buffer)
+        {
+            lock (m_lock)
+            {
+                var region = new Point2(coords.X >> 4, coords.Y >> 4);
+                var chunkPosition = new Point2(coords.X & 0xF, coords.Y & 0xF);
+                var regionStream = GetRegionStream(region, createNew: false);
+                if (regionStream != null)
+                {
+                    using var reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true);
+                    var directoryEntry = ReadDirectoryEntry(reader, chunkPosition);
+
+                    if (directoryEntry.Offset > 0)
+                    {
+                        ReadData(reader, directoryEntry.Offset, buffer, directoryEntry.Size);
+                        return directoryEntry.Size;
+                    }
+                }
+
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// 保存一个 Chunk 数据块到 Region 文件，如果文件不存在，则创建，存在则更新
+        /// </summary>
+        /// <param name="coords"> 坐标 </param>
+        /// <param name="buffer"> Chunk 数据块缓冲区 </param>
+        /// <param name="size"> 缓冲区大小 </param>
+        public void Save(Point2 coords, byte[] buffer, int size)
         {
             var region = new Point2(coords.X >> 4, coords.Y >> 4);
             var chunkPosition = new Point2(coords.X & 0xF, coords.Y & 0xF);
-            var regionStream = GetRegionStream(region, createNew: false);
-            if (regionStream != null)
-            {
-                using var reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true);
-                var directoryEntry = ReadDirectoryEntry(reader, chunkPosition);
+            var regionStream = GetRegionStream(region, createNew: true);
+            string newRegionFileName = null;
 
+            using (var reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true))
+            using (var writer = new BinaryWriter(regionStream, Encoding.UTF8, leaveOpen: true))
+            {
+                var chunkIndex = chunkPosition.X + 16 * chunkPosition.Y;
+                var entries = ReadDirectoryEntries(reader);
+                var directoryEntry = entries[chunkIndex];
+
+                DirectoryEntry entry;
+                // 如果 Offset > 0 说明已存在的 Chunk, 准备更新 Region 文件中的 Chunk 数据块
                 if (directoryEntry.Offset > 0)
                 {
-                    ReadData(reader, directoryEntry.Offset, buffer, directoryEntry.Size);
-                    return directoryEntry.Size;
-                }
-            }
-
-            return -1;
-        }
-    }
-
-    /// <summary>
-    /// 保存一个 Chunk 数据块到 Region 文件，如果文件不存在，则创建，存在则更新
-    /// </summary>
-    /// <param name="coords"> 坐标 </param>
-    /// <param name="buffer"> Chunk 数据块缓冲区 </param>
-    /// <param name="size"> 缓冲区大小 </param>
-    public void Save(Point2 coords, byte[] buffer, int size)
-    {
-        var region = new Point2(coords.X >> 4, coords.Y >> 4);
-        var chunkPosition = new Point2(coords.X & 0xF, coords.Y & 0xF);
-        var regionStream = GetRegionStream(region, createNew: true);
-        string newRegionFileName = null;
-
-        using (var reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true))
-        using (var writer = new BinaryWriter(regionStream, Encoding.UTF8, leaveOpen: true))
-        {
-            var chunkIndex = chunkPosition.X + 16 * chunkPosition.Y;
-            var entries = ReadDirectoryEntries(reader);
-            var directoryEntry = entries[chunkIndex];
-
-            DirectoryEntry entry;
-            // 如果 Offset > 0 说明已存在的 Chunk, 准备更新 Region 文件中的 Chunk 数据块
-            if (directoryEntry.Offset > 0)
-            {
-                // 查找下一个 Chunk 数据块用于计算当前更新数据块的真实大小 realChunkSize
-                var nextChunkIndex = FindNextEntryIndex(entries, chunkIndex);
-                // 下一个数据块的索引如果 >= 0 说明当前数据块不是最后一个数据块, 准备更新当前数据块，
-                if (nextChunkIndex >= 0)
-                {
-                    // 计算数据块的真实大小，下一个数据块 - 当前数据块 - Chunk魔数标识(4 Byte)
-                    var realChunkSize = entries[nextChunkIndex].Offset - directoryEntry.Offset - 4;
-                    // 如果新的数据的大小小于当前数据块的真实大小，直接覆盖原数据，并调整当前 Chunk 数据块的大小 Size
-                    if (size <= realChunkSize)
+                    // 查找下一个 Chunk 数据块用于计算当前更新数据块的真实大小 realChunkSize
+                    var nextChunkIndex = FindNextEntryIndex(entries, chunkIndex);
+                    // 下一个数据块的索引如果 >= 0 说明当前数据块不是最后一个数据块, 准备更新当前数据块，
+                    if (nextChunkIndex >= 0)
                     {
+                        // 计算数据块的真实大小，下一个数据块 - 当前数据块 - Chunk魔数标识(4 Byte)
+                        var realChunkSize = entries[nextChunkIndex].Offset - directoryEntry.Offset - 4;
+                        // 如果新的数据的大小小于当前数据块的真实大小，直接覆盖原数据，并调整当前 Chunk 数据块的大小 Size
+                        if (size <= realChunkSize)
+                        {
+                            WriteData(writer, directoryEntry.Offset, buffer, size);
+                            entry = new DirectoryEntry
+                            {
+                                Offset = directoryEntry.Offset,
+                                Size = size
+                            };
+                            WriteDirectoryEntry(writer, chunkPosition, entry);
+                            regionStream.Flush();
+                        }
+                        // 如果更新数据块的尺寸大于当前数据块的真实大小，则创建新的 Region 文件并在处理完更新和复制
+                        // 旧 Region 文件中的 Chunk 数据块之后，替换旧的 Region 文件
+                        else
+                        {
+                            // 新的 Region 文件名
+                            newRegionFileName = GetRegionPath(region);
+                            using var stream = Storage.OpenFile(TmpFilePath, OpenFileMode.Create);
+                            using var binaryWriter = new BinaryWriter(stream);
+
+                            var newEntries = new DirectoryEntry[entries.Length];
+
+                            // Region 文件 Chunk 数据块默认的最小偏移
+                            var localRegionDataOffset = RegionDataOffset;
+                            for (var i = 0; i < entries.Length; i++)
+                            {
+                                // 索引 i 等于当前 chunkIndex，更新当前的 Chunk 数据块映射条目的偏移和大小
+                                if (i == chunkIndex)
+                                {
+                                    newEntries[i].Offset = localRegionDataOffset;
+                                    newEntries[i].Size = size;
+                                    // 增加一定的余量的 Chunk 数据块的真实大小，以避免频繁的重建 Region 文件
+                                    localRegionDataOffset += CalculateIdealEntrySpace(newEntries[i].Size);
+                                }
+                                // 否则，将偏移 > 0 的数据块 Chunk 数据块映射条目的偏移和大小修正
+                                else if (entries[i].Offset > 0)
+                                {
+                                    newEntries[i].Offset = localRegionDataOffset;
+                                    newEntries[i].Size = entries[i].Size;
+                                    // 增加一定的余量的 Chunk 数据块的真实大小，以避免频繁的重建 Region 文件
+                                    localRegionDataOffset += CalculateIdealEntrySpace(newEntries[i].Size);
+                                }
+                            }
+
+                            ResizeStream(stream, localRegionDataOffset);
+                            binaryWriter.Write(RegionMagic);
+
+                            // 写入 Chunk 数据块映射表
+                            WriteDirectoryEntries(binaryWriter, newEntries);
+
+                            var buffer2 = new byte[entries.Max(e => e.Size)];
+                            for (var j = 0; j < entries.Length; j++)
+                            {
+                                // 索引 i 等于当前 chunkIndex，根据 Chunk 数据块映射条目的偏移和大小更新数据块
+                                if (j == chunkIndex)
+                                {
+                                    WriteData(binaryWriter, newEntries[j].Offset, buffer, size);
+                                }
+                                // 否则，将偏移 > 0 的数据块 Chunk 数据块根据映射条目的偏移和大小复制到新的 Region 文件
+                                else if (entries[j].Offset > 0)
+                                {
+                                    ReadData(reader, entries[j].Offset, buffer2, entries[j].Size);
+                                    WriteData(binaryWriter, newEntries[j].Offset, buffer2, newEntries[j].Size);
+                                }
+                            }
+                        }
+                    }
+                    // 下一个数据 < 0，一般是 -1 代表是最后一个 Chunk 数据块，直接往 Region 文件的末尾写入数据，并更新数据块的 Size
+                    // 同时，增加最后一个数据块的真实大小备用
+                    else
+                    {
+                        if (directoryEntry.Offset + 4 + size > regionStream.Length)
+                        {
+                            ResizeStream(regionStream, directoryEntry.Offset + CalculateIdealEntrySpace(size));
+                        }
+
                         WriteData(writer, directoryEntry.Offset, buffer, size);
                         entry = new DirectoryEntry
                         {
                             Offset = directoryEntry.Offset,
                             Size = size
                         };
+
+                        // 写入单个 Chunk 数据块映射条目
                         WriteDirectoryEntry(writer, chunkPosition, entry);
                         regionStream.Flush();
                     }
-                    // 如果更新数据块的尺寸大于当前数据块的真实大小，则创建新的 Region 文件并在处理完更新和复制
-                    // 旧 Region 文件中的 Chunk 数据块之后，替换旧的 Region 文件
-                    else
-                    {
-                        // 新的 Region 文件名
-                        newRegionFileName = GetRegionPath(region);
-                        using var stream = Storage.OpenFile(TmpFilePath, OpenFileMode.Create);
-                        using var binaryWriter = new BinaryWriter(stream);
-
-                        var newEntries = new DirectoryEntry[entries.Length];
-
-                        // Region 文件 Chunk 数据块默认的最小偏移
-                        var localRegionDataOffset = RegionDataOffset;
-                        for (var i = 0; i < entries.Length; i++)
-                        {
-                            // 索引 i 等于当前 chunkIndex，更新当前的 Chunk 数据块映射条目的偏移和大小
-                            if (i == chunkIndex)
-                            {
-                                newEntries[i].Offset = localRegionDataOffset;
-                                newEntries[i].Size = size;
-                                // 增加一定的余量的 Chunk 数据块的真实大小，以避免频繁的重建 Region 文件
-                                localRegionDataOffset += CalculateIdealEntrySpace(newEntries[i].Size);
-                            }
-                            // 否则，将偏移 > 0 的数据块 Chunk 数据块映射条目的偏移和大小修正
-                            else if (entries[i].Offset > 0)
-                            {
-                                newEntries[i].Offset = localRegionDataOffset;
-                                newEntries[i].Size = entries[i].Size;
-                                // 增加一定的余量的 Chunk 数据块的真实大小，以避免频繁的重建 Region 文件
-                                localRegionDataOffset += CalculateIdealEntrySpace(newEntries[i].Size);
-                            }
-                        }
-
-                        ResizeStream(stream, localRegionDataOffset);
-                        binaryWriter.Write(RegionMagic);
-
-                        // 写入 Chunk 数据块映射表
-                        WriteDirectoryEntries(binaryWriter, newEntries);
-
-                        var buffer2 = new byte[entries.Max(e => e.Size)];
-                        for (var j = 0; j < entries.Length; j++)
-                        {
-                            // 索引 i 等于当前 chunkIndex，根据 Chunk 数据块映射条目的偏移和大小更新数据块
-                            if (j == chunkIndex)
-                            {
-                                WriteData(binaryWriter, newEntries[j].Offset, buffer, size);
-                            }
-                            // 否则，将偏移 > 0 的数据块 Chunk 数据块根据映射条目的偏移和大小复制到新的 Region 文件
-                            else if (entries[j].Offset > 0)
-                            {
-                                ReadData(reader, entries[j].Offset, buffer2, entries[j].Size);
-                                WriteData(binaryWriter, newEntries[j].Offset, buffer2, newEntries[j].Size);
-                            }
-                        }
-                    }
                 }
-                // 下一个数据 < 0，一般是 -1 代表是最后一个 Chunk 数据块，直接往 Region 文件的末尾写入数据，并更新数据块的 Size
-                // 同时，增加最后一个数据块的真实大小备用
+                // 如果 Offset <= 0 说明该 Chunk 数据块不存在，直接往 Region 文件的末尾写入新的 Region 数据块
                 else
                 {
-                    if (directoryEntry.Offset + 4 + size > regionStream.Length)
-                    {
-                        ResizeStream(regionStream, directoryEntry.Offset + CalculateIdealEntrySpace(size));
-                    }
-
-                    WriteData(writer, directoryEntry.Offset, buffer, size);
+                    var regionSize = (int)regionStream.Length;
+                    ResizeStream(regionStream, regionSize + CalculateIdealEntrySpace(size));
+                    WriteData(writer, regionSize, buffer, size);
                     entry = new DirectoryEntry
                     {
-                        Offset = directoryEntry.Offset,
+                        Offset = regionSize,
                         Size = size
                     };
 
@@ -271,244 +293,222 @@ public class RegionFileStorage : IStorage, IDisposable
                     regionStream.Flush();
                 }
             }
-            // 如果 Offset <= 0 说明该 Chunk 数据块不存在，直接往 Region 文件的末尾写入新的 Region 数据块
-            else
-            {
-                var regionSize = (int)regionStream.Length;
-                ResizeStream(regionStream, regionSize + CalculateIdealEntrySpace(size));
-                WriteData(writer, regionSize, buffer, size);
-                entry = new DirectoryEntry
-                {
-                    Offset = regionSize,
-                    Size = size
-                };
 
-                // 写入单个 Chunk 数据块映射条目
-                WriteDirectoryEntry(writer, chunkPosition, entry);
-                regionStream.Flush();
+
+            // 如果新的 Region 文件名称不为空，说明有新的 Region 文件生成，需要提替换旧的 Region 文件
+            if (!string.IsNullOrEmpty(newRegionFileName))
+            {
+                regionStream.Dispose();
+                var text2 = newRegionFileName + ".new";
+                Storage.MoveFile(TmpFilePath, text2);
+                Storage.MoveFile(text2, newRegionFileName);
             }
         }
 
-
-        // 如果新的 Region 文件名称不为空，说明有新的 Region 文件生成，需要提替换旧的 Region 文件
-        if (!string.IsNullOrEmpty(newRegionFileName))
+        private string GetRegionPath(Point2 region)
         {
-            regionStream.Dispose();
-            var text2 = newRegionFileName + ".new";
-            Storage.MoveFile(TmpFilePath, text2);
-            Storage.MoveFile(text2, newRegionFileName);
+            return string.Format("{0}/Region {1},{2}.dat", new object[3] { RegionsDirectoryName, region.X, region.Y });
         }
-    }
 
-    private string GetRegionPath(Point2 region)
-    {
-        return string.Format("{0}/Region {1},{2}.dat", new object[3] { RegionsDirectoryName, region.X, region.Y });
-    }
-
-    private Stream GetRegionStream(Point2 region, bool createNew)
-    {
-        if (!StreamsByRegion.TryGetValue(region, out var value) || value == null || !value.CanRead)
+        private Stream GetRegionStream(Point2 region, bool createNew)
         {
-            string regionPath = GetRegionPath(region);
-            if (Storage.FileExists(regionPath))
+            if (!StreamsByRegion.TryGetValue(region, out var value) || value == null || !value.CanRead)
             {
-                value = Storage.OpenFile(regionPath, OpenFileMode.ReadWrite);
-                using (BinaryReader binaryReader = new BinaryReader(value, Encoding.UTF8, leaveOpen: true))
+                string regionPath = GetRegionPath(region);
+                if (Storage.FileExists(regionPath))
                 {
-                    if (binaryReader.ReadUInt32() != RegionMagic)
+                    value = Storage.OpenFile(regionPath, OpenFileMode.ReadWrite);
+                    using (BinaryReader binaryReader = new BinaryReader(value, Encoding.UTF8, leaveOpen: true))
                     {
-                        throw new InvalidOperationException($"Invalid region file {region} magic.");
+                        if (binaryReader.ReadUInt32() != RegionMagic)
+                        {
+                            throw new InvalidOperationException($"Invalid region file {region} magic.");
+                        }
+                    }
+
+                    OpenedStreams.Enqueue(value);
+                }
+                else if (createNew)
+                {
+                    value = Storage.OpenFile(regionPath, OpenFileMode.Create);
+                    OpenedStreams.Enqueue(value);
+                    using (BinaryWriter binaryWriter = new BinaryWriter(value, Encoding.UTF8, leaveOpen: true))
+                    {
+                        binaryWriter.Write(RegionMagic);
+                        WriteDirectoryEntries(binaryWriter, new DirectoryEntry[512]);
+                    }
+                }
+                else
+                {
+                    value = null;
+                }
+
+                StreamsByRegion[region] = value;
+                while (OpenedStreams.Count > MaxOpenedStreams)
+                {
+                    OpenedStreams.Dequeue().Dispose();
+                }
+            }
+
+            return value;
+        }
+
+        private static void ReadData(BinaryReader reader, int offset, byte[] buffer, int size)
+        {
+            reader.BaseStream.Position = offset;
+            if (reader.ReadUInt32() != RegionChunkMagic)
+            {
+                throw new InvalidOperationException("Invalid region file chunk magic.");
+            }
+
+            if (reader.BaseStream.Read(buffer, 0, size) != size)
+            {
+                throw new InvalidOperationException("Region file is truncated.");
+            }
+        }
+
+        private static DirectoryEntry ReadDirectoryEntry(BinaryReader reader)
+        {
+            DirectoryEntry result = default(DirectoryEntry);
+            result.Offset = reader.ReadInt32();
+            result.Size = reader.ReadInt32();
+            if (result.Size < 0 || result.Size > 2097152)
+            {
+                throw new InvalidOperationException(
+                    "Region file entry size out of bounds, likely corrupt region file.");
+            }
+
+            return result;
+        }
+
+        private static DirectoryEntry ReadDirectoryEntry(BinaryReader reader, Point2 chunk)
+        {
+            int num = chunk.X + 16 * chunk.Y;
+            reader.BaseStream.Position = 4 + num * 8;
+            return ReadDirectoryEntry(reader);
+        }
+
+        private static DirectoryEntry[] ReadDirectoryEntries(BinaryReader reader)
+        {
+            reader.BaseStream.Position = 4L;
+            DirectoryEntry[] array = new DirectoryEntry[512];
+            for (int i = 0; i < 256; i++)
+            {
+                array[i] = ReadDirectoryEntry(reader);
+            }
+
+            return array;
+        }
+
+        private static void WriteData(BinaryWriter writer, int offset, byte[] buffer, int size)
+        {
+            writer.BaseStream.Position = offset;
+            writer.Write(RegionChunkMagic);
+            writer.BaseStream.Write(buffer, 0, size);
+        }
+
+        private static void WriteDirectoryEntry(BinaryWriter writer, DirectoryEntry entry)
+        {
+            writer.Write(entry.Offset);
+            writer.Write(entry.Size);
+        }
+
+        private static void WriteDirectoryEntry(BinaryWriter writer, Point2 chunk, DirectoryEntry entry)
+        {
+            int num = chunk.X + 16 * chunk.Y;
+            writer.BaseStream.Position = 4 + num * 8;
+            WriteDirectoryEntry(writer, entry);
+        }
+
+        private static void WriteDirectoryEntries(BinaryWriter writer, DirectoryEntry[] entries)
+        {
+            writer.BaseStream.Position = 4L;
+            for (int i = 0; i < 256; i++)
+            {
+                WriteDirectoryEntry(writer, entries[i]);
+            }
+        }
+
+        private static void ResizeStream(Stream stream, int size)
+        {
+            if (size > 268435456)
+            {
+                throw new InvalidOperationException("Region file too large.");
+            }
+
+            stream.SetLength(size);
+        }
+
+        private static int FindNextEntryIndex(DirectoryEntry[] entries, int index)
+        {
+            int result = -1;
+            int num = int.MaxValue;
+            for (int i = 0; i < entries.Length; i++)
+            {
+                int num2 = entries[i].Offset - entries[index].Offset;
+                if (num2 > 0 && num2 < num)
+                {
+                    num = num2;
+                    result = i;
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 计算合适的 Chunk 空闲空间以避免频繁的重建 Region 文件
+        /// </summary>
+        /// <param name="size"> 占用的大小 </param>
+        /// <returns> 调整后的大小 </returns>
+        private static int CalculateIdealEntrySpace(int size)
+        {
+            return size + ExtraSpaceBytes + 4;
+        }
+
+        /// <summary>
+        /// 将长度为 4 的字符串转换成无符号整形数 unit
+        /// </summary>
+        /// <param name="s"> 需要转换的字符串 </param>
+        /// <returns> 转换结果 </returns>
+        private static uint MakeFourCC(string s)
+        {
+            if (s.Length != 4)
+            {
+                throw new InvalidExpressionException($"input string: {s} is not match");
+            }
+
+            return ((uint)s[3] << 24) | ((uint)s[2] << 16) | ((uint)s[1] << 8) | s[0];
+        }
+
+        /// <summary>
+        /// 判断数据块或 Region 文件是否存在
+        /// </summary>
+        /// <param name="coords"> 坐标 </param>
+        /// <returns> 是否存在 </returns>
+        public bool Exists(Point2 coords)
+        {
+            lock (m_lock)
+            {
+                var exists = false;
+                var region = new Point2(coords.X >> 4, coords.Y >> 4);
+                var chunk = new Point2(coords.X & 0xF, coords.Y & 0xF);
+                var regionStream = GetRegionStream(region, createNew: false);
+                if (regionStream != null)
+                {
+                    using var reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true);
+                    var directoryEntry = ReadDirectoryEntry(reader, chunk);
+                    if (directoryEntry.Offset > 0)
+                    {
+                        exists = true;
                     }
                 }
 
-                OpenedStreams.Enqueue(value);
-            }
-            else if (createNew)
-            {
-                value = Storage.OpenFile(regionPath, OpenFileMode.Create);
-                OpenedStreams.Enqueue(value);
-                using (BinaryWriter binaryWriter = new BinaryWriter(value, Encoding.UTF8, leaveOpen: true))
-                {
-                    binaryWriter.Write(RegionMagic);
-                    WriteDirectoryEntries(binaryWriter, new DirectoryEntry[512]);
-                }
-            }
-            else
-            {
-                value = null;
-            }
-
-            StreamsByRegion[region] = value;
-            while (OpenedStreams.Count > MaxOpenedStreams)
-            {
-                OpenedStreams.Dequeue().Dispose();
+                return exists;
             }
         }
-
-        return value;
     }
 
-    private static void ReadData(BinaryReader reader, int offset, byte[] buffer, int size)
-    {
-        reader.BaseStream.Position = offset;
-        if (reader.ReadUInt32() != RegionChunkMagic)
-        {
-            throw new InvalidOperationException("Invalid region file chunk magic.");
-        }
-
-        if (reader.BaseStream.Read(buffer, 0, size) != size)
-        {
-            throw new InvalidOperationException("Region file is truncated.");
-        }
-    }
-
-    private static DirectoryEntry ReadDirectoryEntry(BinaryReader reader)
-    {
-        DirectoryEntry result = default(DirectoryEntry);
-        result.Offset = reader.ReadInt32();
-        result.Size = reader.ReadInt32();
-        if (result.Size < 0 || result.Size > 2097152)
-        {
-            throw new InvalidOperationException(
-                "Region file entry size out of bounds, likely corrupt region file.");
-        }
-
-        return result;
-    }
-
-    private static DirectoryEntry ReadDirectoryEntry(BinaryReader reader, Point2 chunk)
-    {
-        int num = chunk.X + 16 * chunk.Y;
-        reader.BaseStream.Position = 4 + num * 8;
-        return ReadDirectoryEntry(reader);
-    }
-
-    private static DirectoryEntry[] ReadDirectoryEntries(BinaryReader reader)
-    {
-        reader.BaseStream.Position = 4L;
-        DirectoryEntry[] array = new DirectoryEntry[512];
-        for (int i = 0; i < 256; i++)
-        {
-            array[i] = ReadDirectoryEntry(reader);
-        }
-
-        return array;
-    }
-
-    private static void WriteData(BinaryWriter writer, int offset, byte[] buffer, int size)
-    {
-        writer.BaseStream.Position = offset;
-        writer.Write(RegionChunkMagic);
-        writer.BaseStream.Write(buffer, 0, size);
-    }
-
-    private static void WriteDirectoryEntry(BinaryWriter writer, DirectoryEntry entry)
-    {
-        writer.Write(entry.Offset);
-        writer.Write(entry.Size);
-    }
-
-    private static void WriteDirectoryEntry(BinaryWriter writer, Point2 chunk, DirectoryEntry entry)
-    {
-        int num = chunk.X + 16 * chunk.Y;
-        writer.BaseStream.Position = 4 + num * 8;
-        WriteDirectoryEntry(writer, entry);
-    }
-
-    private static void WriteDirectoryEntries(BinaryWriter writer, DirectoryEntry[] entries)
-    {
-        writer.BaseStream.Position = 4L;
-        for (int i = 0; i < 256; i++)
-        {
-            WriteDirectoryEntry(writer, entries[i]);
-        }
-    }
-
-    private static void ResizeStream(Stream stream, int size)
-    {
-        if (size > 268435456)
-        {
-            throw new InvalidOperationException("Region file too large.");
-        }
-
-        stream.SetLength(size);
-    }
-
-    private static int FindNextEntryIndex(DirectoryEntry[] entries, int index)
-    {
-        int result = -1;
-        int num = int.MaxValue;
-        for (int i = 0; i < entries.Length; i++)
-        {
-            int num2 = entries[i].Offset - entries[index].Offset;
-            if (num2 > 0 && num2 < num)
-            {
-                num = num2;
-                result = i;
-            }
-        }
-
-        return result;
-    }
-
-    /// <summary>
-    /// 计算合适的 Chunk 空闲空间以避免频繁的重建 Region 文件
-    /// </summary>
-    /// <param name="size"> 占用的大小 </param>
-    /// <returns> 调整后的大小 </returns>
-    private static int CalculateIdealEntrySpace(int size)
-    {
-        return size + ExtraSpaceBytes + 4;
-    }
-
-    /// <summary>
-    /// 将长度为 4 的字符串转换成无符号整形数 unit
-    /// </summary>
-    /// <param name="s"> 需要转换的字符串 </param>
-    /// <returns> 转换结果 </returns>
-    private static uint MakeFourCC(string s)
-    {
-        if (s.Length != 4)
-        {
-            throw new InvalidExpressionException($"input string: {s} is not match");
-        }
-
-        return ((uint)s[3] << 24) | ((uint)s[2] << 16) | ((uint)s[1] << 8) | s[0];
-    }
-
-    /// <summary>
-    /// 判断数据块或 Region 文件是否存在
-    /// </summary>
-    /// <param name="coords"> 坐标 </param>
-    /// <returns> 是否存在 </returns>
-    public bool Exists(Point2 coords)
-    {
-        lock (m_lock)
-        {
-            var exists = false;
-            var region = new Point2(coords.X >> 4, coords.Y >> 4);
-            var chunk = new Point2(coords.X & 0xF, coords.Y & 0xF);
-            var regionStream = GetRegionStream(region, createNew: false);
-            if (regionStream != null)
-            {
-                using var reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true);
-                var directoryEntry = ReadDirectoryEntry(reader, chunk);
-                if (directoryEntry.Offset > 0)
-                {
-                    exists = true;
-                }
-            }
-
-            return exists;
-        }
-    }
-}
-
-/// <summary>
-/// 版本 2.3 地形序列化工具，版本 2.3 的区块高度是 256
-/// </summary>
-public class TerrainSerializer23 : IDisposable
-{
     /// <summary>
     /// 最大数据块大小: 一个 Cell 占 8 Byte, 一个 Chunk 数据块有 16 x 16 x 512 = 131_072 Cell
     /// 因此，最糟糕的情况下，一个未经压缩的 Chunk 数据块的大小为 131_072 x 8 = 1_049_600
