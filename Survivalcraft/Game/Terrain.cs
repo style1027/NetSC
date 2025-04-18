@@ -14,6 +14,10 @@ namespace Game;
  *      BlockValue: 0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0      (32 bit)
  *
  *                   (0xFF000000)                     (0xF000)              (0xFF)
+ *
+ * 2.3 版本的 Shaft 簇信息如下，使用 4 Byte 32 bit 存储:
+ *
+                    (0xFF000000)                     (0xF000)              (0xFF)
  *                 sun light height                   humidity            top height
  *                  +-------------+                   +-----+          +-------------+
  *                  |             |                   |     |          |             |
@@ -22,6 +26,23 @@ namespace Game;
  *                                   +-------------+          +-----+
  *                                    bottom height         temperature
  *                                      (0xFF0000)            (0xF00)
+ *
+ * 2.4 版本的 Shaft 簇信息如下，使用 8 Byte 64 bit 存储:
+ *                                                               (0xFFF00000000)
+ *                                                               sun light height
+ *                                                           +----------------------+
+ *                                                           |                      |
+ *      High32Bit: 0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0      (32 bit)
+ *
+ *                                          (0xF0000)                (0xFFF)
+ *                                          humidity                top height
+ *                                          +-----+          +----------------------+
+ *                                          |     |          |                      |
+ *       Low32Bit: 0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0  0 0 0 0 0 0 0 0      (64 bit)
+ *                 |                      |          |     |
+ *                 +----------------------+          +-----+
+ *                        bottom height            temperature
+ *                         (0xFFF00000)              (0xF000)
  *
  * 对于 Block 方块的结构，在存储前 light 光照位的信息会被清除，并用于存储使用 RLE 算法计算出的该 Block 方块在 Chunk 中重复的次数，即:
  *
@@ -42,18 +63,18 @@ public class Terrain : IDisposable
 
         public const int Capacity = 65536;
 
-        public const int CapacityMinusOne = 65535;
+        public const int CapacityMinusOne = 0xFFFF;
 
-        public TerrainChunk[] m_array = new TerrainChunk[65536];
+        public TerrainChunk[] m_array = new TerrainChunk[Capacity];
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TerrainChunk Get(int x, int y)
         {
-            int num = (x + (y << 8)) & 0xFFFF;
+            var index = (x + (y << Shift)) & CapacityMinusOne;
             TerrainChunk terrainChunk;
             while (true)
             {
-                terrainChunk = m_array[num];
+                terrainChunk = m_array[index];
                 if (terrainChunk == null)
                 {
                     return null;
@@ -64,7 +85,7 @@ public class Terrain : IDisposable
                     break;
                 }
 
-                num = (num + 1) & 0xFFFF;
+                index = (index + 1) & CapacityMinusOne;
             }
 
             return terrainChunk;
@@ -72,21 +93,21 @@ public class Terrain : IDisposable
 
         public void Add(int x, int y, TerrainChunk chunk)
         {
-            int num = (x + (y << 8)) & 0xFFFF;
-            while (m_array[num] != null)
+            var index = (x + (y << Shift)) & CapacityMinusOne;
+            while (m_array[index] != null)
             {
-                num = (num + 1) & 0xFFFF;
+                index = (index + 1) & CapacityMinusOne;
             }
 
-            m_array[num] = chunk;
+            m_array[index] = chunk;
         }
 
         public void Remove(int x, int y)
         {
-            int num = (x + (y << 8)) & 0xFFFF;
+            var index = (x + (y << Shift)) & CapacityMinusOne;
             while (true)
             {
-                TerrainChunk terrainChunk = m_array[num];
+                TerrainChunk terrainChunk = m_array[index];
                 if (terrainChunk == null)
                 {
                     return;
@@ -97,43 +118,103 @@ public class Terrain : IDisposable
                     break;
                 }
 
-                num = (num + 1) & 0xFFFF;
+                index = (index + 1) & CapacityMinusOne;
             }
 
-            m_array[num].Dispose();
-            m_array[num] = null;
+            m_array[index].Dispose();
+            m_array[index] = null;
         }
     }
 
-    public const int ContentsMask = 1023;
+    /// <summary>
+    /// 区块高度
+    /// </summary>
+    public const int Height = 512;
 
-    public const int LightMask = 15360;
+    /// <summary>
+    /// 数据块区块坐标的偏移
+    /// </summary>
+    public const int ChunkRegionCoordsShift = 4;
 
+    /// <summary>
+    /// 数据块坐标掩码
+    /// </summary>
+    public const int ChunkCoordsMask = 0xF;
+
+    /// <summary>
+    /// 内容掩码
+    /// </summary>
+    public const int ContentsMask = 0x3FF;
+
+    /// <summary>
+    /// 光照掩码
+    /// </summary>
+    public const int LightMask = 0x3C00;
+
+    /// <summary>
+    /// 光照偏移
+    /// </summary>
     public const int LightShift = 10;
 
-    public const int DataMask = -16384;
+    /// <summary>
+    /// 数据掩码
+    /// </summary>
+    public const int DataMask = unchecked((int)0xFFFFC000);
 
+    /// <summary>
+    /// 数据偏移
+    /// </summary>
     public const int DataShift = 14;
 
-    public const int TopHeightMask = 511;
+    /// <summary>
+    /// 最大高度掩码
+    /// </summary>
+    public const long TopHeightMask = 0xFFF;
 
+    /// <summary>
+    /// 最大高度偏移
+    /// </summary>
     public const int TopHeightShift = 0;
 
-    public const int TemperatureMask = 3840;
+    /// <summary>
+    /// 温度掩码
+    /// </summary>
+    public const long TemperatureMask = 0xF000;
 
-    public const int TemperatureShift = 8;
+    /// <summary>
+    /// 温度偏移
+    /// </summary>
+    public const int TemperatureShift = 12;
 
-    public const int HumidityMask = 61440;
+    /// <summary>
+    /// 湿度掩码
+    /// </summary>
+    public const int HumidityMask = 0xF0000;
 
-    public const int HumidityShift = 12;
+    /// <summary>
+    /// 湿度偏移
+    /// </summary>
+    public const int HumidityShift = 16;
 
-    public const int BottomHeightMask = 16711680;
+    /// <summary>
+    /// 最小高度掩码
+    /// </summary>
+    public const long BottomHeightMask = 0xFFF00000;
 
-    public const int BottomHeightShift = 16;
+    /// <summary>
+    /// 最小高度偏移
+    /// </summary>
+    public const int BottomHeightShift = 20;
 
-    public const int SunlightHeightMask = -16777216;
+    /// <summary>
+    /// 阳光高度掩码
+    /// </summary>
+    public const long SunlightHeightMask = 0xFFF00000000;
 
-    public const int SunlightHeightShift = 24;
+    /// <summary>
+    /// 阳光高度偏移
+    /// </summary>
+    public const int SunlightHeightShift = 32;
 
     public ChunksStorage m_allChunks;
 
@@ -216,7 +297,7 @@ public class Terrain : IDisposable
 
     public TerrainChunk GetChunkAtCell(int x, int y, int z)
     {
-        return (y >= 0 && y < 512) ? m_allChunks.Get(x >> 4, z >> 4) : null;
+        return (y >= 0 && y < Height) ? m_allChunks.Get(x >> ChunkRegionCoordsShift, z >> ChunkRegionCoordsShift) : null;
     }
 
     public TerrainChunk AllocateChunk(int chunkX, int chunkZ)
@@ -261,7 +342,7 @@ public class Terrain : IDisposable
 
     public static Point2 ToChunk(int x, int z)
     {
-        return new Point2(x >> 4, z >> 4);
+        return new Point2(x >> ChunkRegionCoordsShift, z >> ChunkRegionCoordsShift);
     }
 
     public static int ToCell(float x)
@@ -293,7 +374,7 @@ public class Terrain : IDisposable
     {
         if (y >= 0)
         {
-            return y < 512;
+            return y < Height;
         }
 
         return false;
@@ -331,12 +412,12 @@ public class Terrain : IDisposable
 
     public int GetCellValueFast(int x, int y, int z)
     {
-        return GetChunkAtCell(x, z)?.GetCellValueFast(x & 0xF, y, z & 0xF) ?? 0;
+        return GetChunkAtCell(x, z)?.GetCellValueFast(x & ChunkCoordsMask, y, z & ChunkCoordsMask) ?? 0;
     }
 
     public int GetCellValueFastChunkExists(int x, int y, int z)
     {
-        return GetChunkAtCell(x, z).GetCellValueFast(x & 0xF, y, z & 0xF);
+        return GetChunkAtCell(x, z).GetCellValueFast(x & ChunkCoordsMask, y, z & ChunkCoordsMask);
     }
 
     public int GetCellContentsFast(int x, int y, int z)
@@ -351,22 +432,22 @@ public class Terrain : IDisposable
 
     public void SetCellValueFast(int x, int y, int z, int value)
     {
-        GetChunkAtCell(x, z)?.SetCellValueFast(x & 0xF, y, z & 0xF, value);
+        GetChunkAtCell(x, z)?.SetCellValueFast(x & ChunkCoordsMask, y, z & ChunkCoordsMask, value);
     }
 
     public int CalculateTopmostCellHeight(int x, int z)
     {
-        return GetChunkAtCell(x, z)?.CalculateTopmostCellHeight(x & 0xF, z & 0xF) ?? 0;
+        return GetChunkAtCell(x, z)?.CalculateTopmostCellHeight(x & ChunkCoordsMask, z & ChunkCoordsMask) ?? 0;
     }
 
     public long GetShaftValue(int x, int z)
     {
-        return GetChunkAtCell(x, z)?.GetShaftValueFast(x & 0xF, z & 0xF) ?? 0;
+        return GetChunkAtCell(x, z)?.GetShaftValueFast(x & ChunkCoordsMask, z & ChunkCoordsMask) ?? 0;
     }
 
     public void SetShaftValue(int x, int z, long value)
     {
-        GetChunkAtCell(x, z)?.SetShaftValueFast(x & 0xF, z & 0xF, value);
+        GetChunkAtCell(x, z)?.SetShaftValueFast(x & ChunkCoordsMask, z & ChunkCoordsMask, value);
     }
 
     public int GetTemperature(int x, int z)
@@ -421,102 +502,156 @@ public class Terrain : IDisposable
 
     public static int MakeBlockValue(int contents)
     {
-        return contents & 0x3FF;
+        return contents & ContentsMask;
     }
 
     public static int MakeBlockValue(int contents, int light, int data)
     {
-        return (contents & 0x3FF) | ((light << 10) & 0x3C00) | ((data << 14) & -16384);
+        return (contents & ContentsMask) | ((light << LightShift) & LightMask) | ((data << DataShift) & DataMask);
     }
 
     public static int ExtractContents(int value)
     {
-        return value & 0x3FF;
+        return value & ContentsMask;
     }
 
     public static int ExtractLight(int value)
     {
-        return (value & 0x3C00) >> 10;
+        return (value & LightMask) >> LightShift;
     }
 
     public static int ExtractData(int value)
     {
-        return (value & -16384) >> 14;
+        return (value & DataMask) >> DataShift;
     }
 
-    public static int ExtractTopHeight(long value)
+    /// <summary>
+    /// 提取最大高度
+    /// </summary>
+    /// <param name="value"> ShaftValue 簇的信息 </param>
+    /// <param name="topHeightMask"> 最大高度掩码 </param>
+    /// <returns> 最大高度 </returns>
+    public static int ExtractTopHeight(long value, long topHeightMask = TopHeightMask)
     {
-        //return value & 0xFF;
-        return (int)(value & 0xFFFL);
+        return (int)((value & topHeightMask)>> TopHeightShift);
     }
 
-    public static int ExtractBottomHeight(long value)
+    /// <summary>
+    /// 提取最小高度
+    /// </summary>
+    /// <param name="value"> ShaftValue 信息 </param>
+    /// <param name="bottomHeightMask"> 最小高度掩码 </param>
+    /// <param name="bottomHeightShift"> 最小高度偏移 </param>
+    /// <returns> 最小高度 </returns>
+    public static int ExtractBottomHeight(long value, long bottomHeightMask = BottomHeightMask, int bottomHeightShift = BottomHeightShift)
     {
-        return (int)((value & 0xFFF00000L) >> 20);
-        //return (value & 0xFF0000) >> 16;
+        return (int)((value & bottomHeightMask) >> bottomHeightShift);
     }
 
-    public static int ExtractSunlightHeight(long value)
+    /// <summary>
+    /// 提取阳光高度
+    /// </summary>
+    /// <param name="value"> ShaftValue 信息 </param>
+    /// <param name="sunlightHeightMask"> 阳光高度掩码 </param>
+    /// <param name="sunlightHeightShift"> 阳光高度偏移 </param>
+    /// <returns> 阳光高度 </returns>
+    public static int ExtractSunlightHeight(long value, long sunlightHeightMask = SunlightHeightMask, int sunlightHeightShift = SunlightHeightShift)
     {
-        //return (value & -16777216) >> 24;
-        return (int)((ulong)value >> 32);
+        return (int)((value & sunlightHeightMask) >> sunlightHeightShift);
     }
 
-    public static int ExtractHumidity(long value)
+    /// <summary>
+    /// 提取湿度
+    /// </summary>
+    /// <param name="value"> ShaftValue 信息 </param>
+    /// <param name="humidityMask"> 湿度掩码 </param>
+    /// <param name="humidityShift"> 湿度偏移 </param>
+    /// <returns> 湿度高度 </returns>
+    public static int ExtractHumidity(long value, long humidityMask = HumidityMask, int humidityShift = HumidityShift)
     {
-        //return (value & 0xF000) >> 12;
-        return (int)((value & 0xF0000L) >> 16);
+        return (int)((value & humidityMask) >> humidityShift);
     }
 
-    public static int ExtractTemperature(long value)
+    /// <summary>
+    /// 提取温度
+    /// </summary>
+    /// <param name="value"> ShaftValue 信息 </param>
+    /// <param name="temperatureMask"> 温度掩码 </param>
+    /// <param name="temperatureShift"> 温度偏移 </param>
+    /// <returns> 温度高度 </returns>
+    public static int ExtractTemperature(long value, long temperatureMask = TemperatureMask, int temperatureShift = TemperatureShift)
     {
-        return (int)((value & 0xF000L) >> 12);
-        //return (value & 0xF00) >> 8;
+        return (int)((value & temperatureMask) >> temperatureShift);
     }
 
     public static int ReplaceContents(int value, int contents)
     {
-        return value ^ ((value ^ contents) & 0x3FF);
+        return value ^ ((value ^ contents) & ContentsMask);
     }
 
     public static int ReplaceLight(int value, int light)
     {
-        return value ^ ((value ^ (light << 10)) & 0x3C00);
+        return value ^ ((value ^ (light << LightShift)) & LightMask);
     }
 
     public static int ReplaceData(int value, int data)
     {
-        return value ^ ((value ^ (data << 14)) & -16384);
+        return value ^ ((value ^ (data << DataShift)) & DataMask);
     }
 
+    /// <summary>
+    /// 替换最大高度
+    /// </summary>
+    /// <param name="value"> Shaft 簇信息 </param>
+    /// <param name="topHeight"> 替换的高度 </param>
+    /// <returns> 替换之后的 Shaft 簇信息 </returns>
     public static long ReplaceTopHeight(long value, int topHeight)
     {
-        return value ^ ((value ^ topHeight) & 0xFFFL);
-        //return value ^ ((value ^ topHeight) & 0xFF);
+        return value ^ ((value ^ (topHeight << TopHeightShift)) & TopHeightMask);
     }
 
+    /// <summary>
+    /// 替换最小高度
+    /// </summary>
+    /// <param name="value"> Shaft 簇信息 </param>
+    /// <param name="bottomHeight"> 替换的高度 </param>
+    /// <returns> 替换之后的 Shaft 簇信息 </returns>
     public static long ReplaceBottomHeight(long value, int bottomHeight)
     {
-        return value ^ ((value ^ (bottomHeight << 20)) & 0xFFF00000L);
-        //return value ^ ((value ^ (bottomHeight << 16)) & 0xFF0000);
+        return value ^ ((value ^ (bottomHeight << BottomHeightShift)) & BottomHeightMask);
     }
 
+    /// <summary>
+    /// 替换阳光高度
+    /// </summary>
+    /// <param name="value"> Shaft 簇信息 </param>
+    /// <param name="sunlightHeight"> 替换的高度 </param>
+    /// <returns> 替换之后的 Shaft 簇信息 </returns>
     public static long ReplaceSunlightHeight(long value, int sunlightHeight)
     {
-        return (value & 0xFFFFFFFFL) | ((long)sunlightHeight << 32);
-        //return value ^ ((value ^ (sunlightHeight << 24)) & -16777216);
+        return value ^ ((value ^ ((long)sunlightHeight << SunlightHeightShift)) & SunlightHeightMask);
     }
 
+    /// <summary>
+    /// 替换湿度
+    /// </summary>
+    /// <param name="value"> Shaft 簇信息 </param>
+    /// <param name="humidity"> 替换的湿度 </param>
+    /// <returns> 替换之后的 Shaft 簇信息 </returns>
     public static long ReplaceHumidity(long value, int humidity)
     {
-        return value ^ ((value ^ (humidity << 16)) & 0xF0000L);
-        //return value ^ ((value ^ (humidity << 12)) & 0xF000);
+        return value ^ ((value ^ (humidity << HumidityShift)) & HumidityMask);
     }
 
+    /// <summary>
+    /// 替换温度
+    /// </summary>
+    /// <param name="value"> Shaft 簇信息 </param>
+    /// <param name="temperature"> 替换的温度 </param>
+    /// <returns> 替换之后的 Shaft 簇信息 </returns>
     public static long ReplaceTemperature(long value, int temperature)
     {
-        return value ^ ((value ^ (temperature << 12)) & 0xF000L);
-        //return value ^ ((value ^ (temperature << 8)) & 0xF00);
+        return value ^ ((value ^ (temperature << TemperatureShift)) & TemperatureMask);
     }
 
     public int GetSeasonalTemperature(int x, int z)

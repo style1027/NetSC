@@ -64,9 +64,9 @@ public class TerrainChunk : IDisposable
 
     public int ModificationCounter;
 
-    public int[] SliceContentsHashes = new int[32];
+    public int[] SliceContentsHashes = new int[SlicesCount];
 
-    public TerrainGeometry[] ChunkSliceGeometries = new TerrainGeometry[32];
+    public TerrainGeometry[] ChunkSliceGeometries = new TerrainGeometry[SlicesCount];
 
     public bool AreBehaviorsNotified;
 
@@ -76,13 +76,13 @@ public class TerrainChunk : IDisposable
 
     public volatile bool NewGeometryData;
 
-    public int[] Cells = new int[131072];
+    public int[] Cells = new int[Size * Size * Height];
 
-    public long[] Shafts = new long[512];
+    public long[] Shafts = new long[Size * Size];
 
     public long StartTime;
 
-    public int[] GeneratedSliceContentsHashes = new int[32];
+    public int[] GeneratedSliceContentsHashes = new int[SlicesCount];
 
     public Dictionary<int, float> HazeEnds = new Dictionary<int, float>();
 
@@ -101,8 +101,8 @@ public class TerrainChunk : IDisposable
     {
         Terrain = terrain;
         Coords = new Point2(x, z);
-        Origin = new Point2(x * 16, z * 16);
-        BoundingBox = new BoundingBox(new Vector3(Origin.X, 0f, Origin.Y), new Vector3(Origin.X + 16, 512f, Origin.Y + 16));
+        Origin = new Point2(x * Size, z * Size);
+        BoundingBox = new BoundingBox(new Vector3(Origin.X, 0f, Origin.Y), new Vector3(Origin.X + Size, 512f, Origin.Y + Size));
         Center = new Vector2(Origin.X + 8f, Origin.Y + 8f);
     }
 
@@ -144,39 +144,39 @@ public class TerrainChunk : IDisposable
 
     public static bool IsCellValid(int x, int y, int z)
     {
-        if (x >= 0 && x < 16 && y >= 0 && y < 512 && z >= 0)
+        if (x >= 0 && x < Size && y >= 0 && y < Height && z >= 0)
         {
-            return z < 16;
+            return z < Size;
         }
         return false;
     }
 
     public static bool IsShaftValid(int x, int z)
     {
-        if (x >= 0 && x < 16 && z >= 0)
+        if (x >= 0 && x < Size && z >= 0)
         {
-            return z < 16;
+            return z < Size;
         }
         return false;
     }
 
     public static int CalculateCellIndex(int x, int y, int z)
     {
-        return y + x * 512 + z * 512 * 16;
+        return y + x * Height + z * Height * Size;
     }
 
     public int CalculateTopmostCellHeight(int x, int z)
     {
-        int num = CalculateCellIndex(x, 511, z);
-        int num2 = 511;
-        while (num2 >= 0)
+        int cellIndex = CalculateCellIndex(x, HeightMinusOne, z);
+        int localHeightMinusOne = HeightMinusOne;
+        while (localHeightMinusOne >= 0)
         {
-            if (Terrain.ExtractContents(GetCellValueFast(num)) != 0)
+            if (Terrain.ExtractContents(GetCellValueFast(cellIndex)) != 0)
             {
-                return num2;
+                return localHeightMinusOne;
             }
-            num2--;
-            num--;
+            localHeightMinusOne--;
+            cellIndex--;
         }
         return 0;
     }
@@ -188,12 +188,12 @@ public class TerrainChunk : IDisposable
 
     public int GetCellValueFast(int x, int y, int z)
     {
-        return Cells[y + x * 512 + z * 512 * 16];
+        return Cells[y + x * Height + z * Height * Size];
     }
 
     public void SetCellValueFast(int x, int y, int z, int value)
     {
-        Cells[y + x * 512 + z * 512 * 16] = value;
+        Cells[y + x * Height + z * Height * Size] = value;
     }
 
     public void SetCellValueFast(int index, int value)
@@ -213,12 +213,12 @@ public class TerrainChunk : IDisposable
 
     public long GetShaftValueFast(int x, int z)
     {
-        return Shafts[x + z * 16];
+        return Shafts[x + z * Size];
     }
 
     public void SetShaftValueFast(int x, int z, long value)
     {
-        Shafts[x + z * 16] = value;
+        Shafts[x + z * Size] = value;
 
     }
 
