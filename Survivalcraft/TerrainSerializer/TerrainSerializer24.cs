@@ -163,105 +163,122 @@ public class TerrainSerializer24 : IDisposable
             var regionStream = GetRegionStream(region, createNew: true);
             string newRegionFileName = null;
 
-            using var reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true);
-            using var writer = new BinaryWriter(regionStream, Encoding.UTF8, leaveOpen: true);
-
-            var chunkIndex = chunkPosition.X + 16 * chunkPosition.Y;
-            var entries = ReadDirectoryEntries(reader);
-            var directoryEntry = entries[chunkIndex];
-
-            DirectoryEntry entry;
-            // 如果 Offset > 0 说明已存在的 Chunk, 准备更新 Region 文件中的 Chunk 数据块
-            if (directoryEntry.Offset > 0)
+            using (var reader = new BinaryReader(regionStream, Encoding.UTF8, leaveOpen: true))
+            using (var writer = new BinaryWriter(regionStream, Encoding.UTF8, leaveOpen: true))
             {
-                // 查找下一个 Chunk 数据块用于计算当前更新数据块的真实大小 realChunkSize
-                var nextChunkIndex = FindNextEntryIndex(entries, chunkIndex);
-                // 下一个数据块的索引如果 >= 0 说明当前数据块不是最后一个数据块, 准备更新当前数据块，
-                if (nextChunkIndex >= 0)
+                var chunkIndex = chunkPosition.X + 16 * chunkPosition.Y;
+                var entries = ReadDirectoryEntries(reader);
+                var directoryEntry = entries[chunkIndex];
+
+                DirectoryEntry entry;
+                // 如果 Offset > 0 说明已存在的 Chunk, 准备更新 Region 文件中的 Chunk 数据块
+                if (directoryEntry.Offset > 0)
                 {
-                    // 计算数据块的真实大小，下一个数据块 - 当前数据块 - Chunk魔数标识(4 Byte)
-                    var realChunkSize = entries[nextChunkIndex].Offset - directoryEntry.Offset - 4;
-                    // 如果新的数据的大小小于当前数据块的真实大小，直接覆盖原数据，并调整当前 Chunk 数据块的大小 Size
-                    if (size <= realChunkSize)
+                    // 查找下一个 Chunk 数据块用于计算当前更新数据块的真实大小 realChunkSize
+                    var nextChunkIndex = FindNextEntryIndex(entries, chunkIndex);
+                    // 下一个数据块的索引如果 >= 0 说明当前数据块不是最后一个数据块, 准备更新当前数据块，
+                    if (nextChunkIndex >= 0)
                     {
+                        // 计算数据块的真实大小，下一个数据块 - 当前数据块 - Chunk魔数标识(4 Byte)
+                        var realChunkSize = entries[nextChunkIndex].Offset - directoryEntry.Offset - 4;
+                        // 如果新的数据的大小小于当前数据块的真实大小，直接覆盖原数据，并调整当前 Chunk 数据块的大小 Size
+                        if (size <= realChunkSize)
+                        {
+                            WriteData(writer, directoryEntry.Offset, buffer, size);
+                            entry = new DirectoryEntry
+                            {
+                                Offset = directoryEntry.Offset,
+                                Size = size
+                            };
+                            WriteDirectoryEntry(writer, chunkPosition, entry);
+                            regionStream.Flush();
+                        }
+                        // 如果更新数据块的尺寸大于当前数据块的真实大小，则创建新的 Region 文件并在处理完更新和复制
+                        // 旧 Region 文件中的 Chunk 数据块之后，替换旧的 Region 文件
+                        else
+                        {
+                            // 新的 Region 文件名
+                            newRegionFileName = GetRegionPath(region);
+                            using var stream = Storage.OpenFile(TmpFilePath, OpenFileMode.Create);
+                            using var binaryWriter = new BinaryWriter(stream);
+
+                            var newEntries = new DirectoryEntry[entries.Length];
+
+                            // Region 文件 Chunk 数据块默认的最小偏移
+                            var localRegionDataOffset = RegionDataOffset;
+                            for (var i = 0; i < entries.Length; i++)
+                            {
+                                // 索引 i 等于当前 chunkIndex，更新当前的 Chunk 数据块映射条目的偏移和大小
+                                if (i == chunkIndex)
+                                {
+                                    newEntries[i].Offset = localRegionDataOffset;
+                                    newEntries[i].Size = size;
+                                    // 增加一定的余量的 Chunk 数据块的真实大小，以避免频繁的重建 Region 文件
+                                    localRegionDataOffset += CalculateIdealEntrySpace(newEntries[i].Size);
+                                }
+                                // 否则，将偏移 > 0 的数据块 Chunk 数据块映射条目的偏移和大小修正
+                                else if (entries[i].Offset > 0)
+                                {
+                                    newEntries[i].Offset = localRegionDataOffset;
+                                    newEntries[i].Size = entries[i].Size;
+                                    // 增加一定的余量的 Chunk 数据块的真实大小，以避免频繁的重建 Region 文件
+                                    localRegionDataOffset += CalculateIdealEntrySpace(newEntries[i].Size);
+                                }
+                            }
+
+                            ResizeStream(stream, localRegionDataOffset);
+                            binaryWriter.Write(RegionMagic);
+
+                            // 写入 Chunk 数据块映射表
+                            WriteDirectoryEntries(binaryWriter, newEntries);
+
+                            var buffer2 = new byte[entries.Max(e => e.Size)];
+                            for (var j = 0; j < entries.Length; j++)
+                            {
+                                // 索引 i 等于当前 chunkIndex，根据 Chunk 数据块映射条目的偏移和大小更新数据块
+                                if (j == chunkIndex)
+                                {
+                                    WriteData(binaryWriter, newEntries[j].Offset, buffer, size);
+                                }
+                                // 否则，将偏移 > 0 的数据块 Chunk 数据块根据映射条目的偏移和大小复制到新的 Region 文件
+                                else if (entries[j].Offset > 0)
+                                {
+                                    ReadData(reader, entries[j].Offset, buffer2, entries[j].Size);
+                                    WriteData(binaryWriter, newEntries[j].Offset, buffer2, newEntries[j].Size);
+                                }
+                            }
+                        }
+                    }
+                    // 下一个数据 < 0，一般是 -1 代表是最后一个 Chunk 数据块，直接往 Region 文件的末尾写入数据，并更新数据块的 Size
+                    // 同时，增加最后一个数据块的真实大小备用
+                    else
+                    {
+                        if (directoryEntry.Offset + 4 + size > regionStream.Length)
+                        {
+                            ResizeStream(regionStream, directoryEntry.Offset + CalculateIdealEntrySpace(size));
+                        }
+
                         WriteData(writer, directoryEntry.Offset, buffer, size);
                         entry = new DirectoryEntry
                         {
                             Offset = directoryEntry.Offset,
                             Size = size
                         };
+
+                        // 写入单个 Chunk 数据块映射条目
                         WriteDirectoryEntry(writer, chunkPosition, entry);
                         regionStream.Flush();
                     }
-                    // 如果更新数据块的尺寸大于当前数据块的真实大小，则创建新的 Region 文件并在处理完更新和复制
-                    // 旧 Region 文件中的 Chunk 数据块之后，替换旧的 Region 文件
-                    else
-                    {
-                        // 新的 Region 文件名
-                        newRegionFileName = GetRegionPath(region);
-                        using var stream = Storage.OpenFile(TmpFilePath, OpenFileMode.Create);
-                        using var binaryWriter = new BinaryWriter(stream);
-
-                        var newEntries = new DirectoryEntry[entries.Length];
-
-                        // Region 文件 Chunk 数据块默认的最小偏移
-                        var localRegionDataOffset = RegionDataOffset;
-                        for (var i = 0; i < entries.Length; i++)
-                        {
-                            // 索引 i 等于当前 chunkIndex，更新当前的 Chunk 数据块映射条目的偏移和大小
-                            if (i == chunkIndex)
-                            {
-                                newEntries[i].Offset = localRegionDataOffset;
-                                newEntries[i].Size = size;
-                                // 增加一定的余量的 Chunk 数据块的真实大小，以避免频繁的重建 Region 文件
-                                localRegionDataOffset += CalculateIdealEntrySpace(newEntries[i].Size);
-                            }
-                            // 否则，将偏移 > 0 的数据块 Chunk 数据块映射条目的偏移和大小修正
-                            else if (entries[i].Offset > 0)
-                            {
-                                newEntries[i].Offset = localRegionDataOffset;
-                                newEntries[i].Size = entries[i].Size;
-                                // 增加一定的余量的 Chunk 数据块的真实大小，以避免频繁的重建 Region 文件
-                                localRegionDataOffset += CalculateIdealEntrySpace(newEntries[i].Size);
-                            }
-                        }
-
-                        ResizeStream(stream, localRegionDataOffset);
-                        binaryWriter.Write(RegionMagic);
-
-                        // 写入 Chunk 数据块映射表
-                        WriteDirectoryEntries(binaryWriter, newEntries);
-
-                        var buffer2 = new byte[entries.Max(e => e.Size)];
-                        for (var j = 0; j < entries.Length; j++)
-                        {
-                            // 索引 i 等于当前 chunkIndex，根据 Chunk 数据块映射条目的偏移和大小更新数据块
-                            if (j == chunkIndex)
-                            {
-                                WriteData(binaryWriter, newEntries[j].Offset, buffer, size);
-                            }
-                            // 否则，将偏移 > 0 的数据块 Chunk 数据块根据映射条目的偏移和大小复制到新的 Region 文件
-                            else if (entries[j].Offset > 0)
-                            {
-                                ReadData(reader, entries[j].Offset, buffer2, entries[j].Size);
-                                WriteData(binaryWriter, newEntries[j].Offset, buffer2, newEntries[j].Size);
-                            }
-                        }
-                    }
                 }
-                // 下一个数据 < 0，一般是 -1 代表是最后一个 Chunk 数据块，直接往 Region 文件的末尾写入数据，并更新数据块的 Size
-                // 同时，增加最后一个数据块的真实大小备用
+                // 如果 Offset <= 0 说明该 Chunk 数据块不存在，直接往 Region 文件的末尾写入新的 Region 数据块
                 else
                 {
-                    if (directoryEntry.Offset + 4 + size > regionStream.Length)
-                    {
-                        ResizeStream(regionStream, directoryEntry.Offset + CalculateIdealEntrySpace(size));
-                    }
-
-                    WriteData(writer, directoryEntry.Offset, buffer, size);
+                    var regionSize = (int)regionStream.Length;
+                    ResizeStream(regionStream, regionSize + CalculateIdealEntrySpace(size));
+                    WriteData(writer, regionSize, buffer, size);
                     entry = new DirectoryEntry
                     {
-                        Offset = directoryEntry.Offset,
+                        Offset = regionSize,
                         Size = size
                     };
 
@@ -269,22 +286,6 @@ public class TerrainSerializer24 : IDisposable
                     WriteDirectoryEntry(writer, chunkPosition, entry);
                     regionStream.Flush();
                 }
-            }
-            // 如果 Offset <= 0 说明该 Chunk 数据块不存在，直接往 Region 文件的末尾写入新的 Region 数据块
-            else
-            {
-                var regionSize = (int)regionStream.Length;
-                ResizeStream(regionStream, regionSize + CalculateIdealEntrySpace(size));
-                WriteData(writer, regionSize, buffer, size);
-                entry = new DirectoryEntry
-                {
-                    Offset = regionSize,
-                    Size = size
-                };
-
-                // 写入单个 Chunk 数据块映射条目
-                WriteDirectoryEntry(writer, chunkPosition, entry);
-                regionStream.Flush();
             }
 
             // 如果新的 Region 文件名称不为空，说明有新的 Region 文件生成，需要提替换旧的 Region 文件
@@ -700,8 +701,10 @@ public class TerrainSerializer24 : IDisposable
 
         // 压缩数据
         using var memoryStream = new MemoryStream(buffer);
-        using var deflateStream = new DeflateStream(memoryStream, CompressionLevel.Fastest, leaveOpen: true);
-        deflateStream.Write(m_compressBuffer, 0, bufferSize);
+        using (var deflateStream = new DeflateStream(memoryStream, CompressionLevel.Fastest, leaveOpen: true))
+        {
+            deflateStream.Write(m_compressBuffer, 0, bufferSize);
+        }
 
         // 返回压缩之后的大小
         return (int)memoryStream.Position;
@@ -882,7 +885,7 @@ public class TerrainSerializer24 : IDisposable
         if (count < 16)
         {
             // 注意: 在存档文件中，光照信息被清除并被用于存储 RLE 算法中 Cell 的重复次数
-            valueCountPair = Terrain.ReplaceLight(value, count);
+            valueCountPair = Terrain.ReplaceLight(value, count - 1);
             WriteIntToBuffer(buffer, i, valueCountPair);
             return i + 4;
         }
