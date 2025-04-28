@@ -11,7 +11,7 @@
             <ProjectDir>$(MSBuildProjectDirectory)\</ProjectDir>
             <ContentDir>$(ProjectDir)..\Content\</ContentDir>
             <ContentScpakPath>$(ProjectDir)\Content.scpak</ContentScpakPath>
-            <GitDiffCommand>git --no-pager diff --name-only HEAD -- $(ContentDir)</GitDiffCommand>
+            <GitDiffCommand>git --no-pager diff --name-only HEAD~1 -- $(ContentDir)</GitDiffCommand>
             <GitStatusCommand>git --no-pager status --porcelain -- $(ContentDir)</GitStatusCommand>
         </PropertyGroup>
 
@@ -33,7 +33,7 @@
         </PropertyGroup>
 
         <!-- 使用 git diff 检查自上次提交以来的改动 -->
-        <Exec Command="$(GitDiffCommand)" IgnoreExitCode="true" Condition="'$(FileExists)' != '0'">
+        <Exec Command="$(GitDiffCommand)" ConsoleToMSBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0'">
             <Output TaskParameter="ConsoleOutput" PropertyName="GitDiffOutput"/>
         </Exec>
 
@@ -43,7 +43,7 @@
         </PropertyGroup>
 
         <!-- 使用 git status 检查当前工作目录的状态 -->
-        <Exec Command="$(GitStatusCommand)" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(HasChanges)' == 'false'">
+        <Exec Command="$(GitStatusCommand)" ConsoleToMSBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(HasChanges)' == 'false'">
             <Output TaskParameter="ConsoleOutput" PropertyName="GitStatusOutput"/>
         </Exec>
 

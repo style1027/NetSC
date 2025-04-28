@@ -5,33 +5,53 @@ using System.Collections.Generic;
 
 namespace Game;
 
+/// <summary>
+/// 联机玩家列表组件
+/// </summary>
 public class NetPlayerListWidget : CanvasWidget
 {
-    public ListPanelWidget players = new ListPanelWidget() { Direction = LayoutDirection.Vertical };
-    private PlayerData MainPlayer;
-    private byte m_showType;
+
     /// <summary>
-    /// 
+    /// 玩家列表
     /// </summary>
-    /// <param name="Main"></param>
-    /// <param name="showType">0在线玩家列表 1队伍列表 2黑名单列表</param>
-    public NetPlayerListWidget(PlayerData Main, byte showType)
+    public readonly ListPanelWidget players = new() { Direction = LayoutDirection.Vertical };
+
+    /// <summary>
+    /// 主玩家
+    /// </summary>
+    private readonly PlayerData _mainPlayer;
+
+    /// <summary>
+    /// 展示类型
+    /// </summary>
+    private readonly NetPanelWidget.ShowType _showType;
+
+    /// <summary>
+    /// 构造函数
+    /// </summary>
+    /// <param name="main">主玩家</param>
+    /// <param name="showType">展示类型</param>
+    public NetPlayerListWidget(PlayerData main, NetPanelWidget.ShowType showType)
     {
-        m_showType = showType;
-        MainPlayer = Main;
         Size = new Vector2(220, 120);
-        Children.Add(players);
+
+        _showType = showType;
+
         VerticalAlignment = WidgetAlignment.Near;
         HorizontalAlignment = WidgetAlignment.Near;
+
+        Children.Add(players);
+
+        _mainPlayer = main;
         players.ItemSize = 30f;
-        players.ItemWidgetFactory = (obj) => {
-            return new PlayerItemWidget(obj as PlayerData, MainPlayer, this, showType);
-        };
-        Main.SubsystemPlayers.PlayerAdded += PlayerDataChange;
-        Main.SubsystemPlayers.PlayerRemoved += PlayerDataChange;
-        Main.EntityRemoved += () => {
-            Main.SubsystemPlayers.PlayerAdded -= PlayerDataChange;
-            Main.SubsystemPlayers.PlayerRemoved -= PlayerDataChange;
+        players.ItemWidgetFactory = (obj) => new PlayerItemWidget(obj as PlayerData, _mainPlayer, this, _showType);
+
+        _mainPlayer.SubsystemPlayers.PlayerAdded += PlayerDataChange;
+        _mainPlayer.SubsystemPlayers.PlayerRemoved += PlayerDataChange;
+        _mainPlayer.EntityRemoved += () =>
+        {
+            _mainPlayer.SubsystemPlayers.PlayerAdded -= PlayerDataChange;
+            _mainPlayer.SubsystemPlayers.PlayerRemoved -= PlayerDataChange;
         };
         RefreshList();
     }
@@ -43,34 +63,37 @@ public class NetPlayerListWidget : CanvasWidget
 
     public void RefreshList()
     {
-        switch (m_showType)
+        switch (_showType)
         {
-            case 0:
+            case NetPanelWidget.ShowType.OnlinePlayers:
                 SortOnlinePlayerList();
                 break;
-            case 1:
+            case NetPanelWidget.ShowType.Team:
                 SortGroupPlayerList();
                 break;
-            case 2:
+            case NetPanelWidget.ShowType.BlackList:
                 SortBlackPlayerList();
                 break;
+            default:
+                throw new ArgumentOutOfRangeException();
         }
     }
 
     public void SortGroupPlayerList()
     {
-        if (MainPlayer.GroupKey == string.Empty) return;
-        MainPlayer.SubsystemPlayers.ServerGroups.TryGetValue(MainPlayer.GroupKey, out var group);
-        if(group == null)
+        if (_mainPlayer.GroupKey == string.Empty) return;
+        _mainPlayer.SubsystemPlayers.ServerGroups.TryGetValue(_mainPlayer.GroupKey, out var group);
+        if (group == null)
         {
-            MainPlayer.GroupKey = string.Empty;
+            _mainPlayer.GroupKey = string.Empty;
             return;
         }
+
         players.ClearItems();
-        players.AddItem(MainPlayer);
-        foreach (PlayerData playerData in MainPlayer.SubsystemPlayers.PlayersData)
+        players.AddItem(_mainPlayer);
+        foreach (var playerData in _mainPlayer.SubsystemPlayers.PlayersData)
         {
-            if (playerData.Client != null && !playerData.IsMainPlayer && group.members.Contains(playerData.PlayerGUID))
+            if (!playerData.IsMainPlayer && group.members.Contains(playerData.PlayerGUID))
             {
                 players.AddItem(playerData);
             }
@@ -81,7 +104,7 @@ public class NetPlayerListWidget : CanvasWidget
     {
         players.ClearItems();
         var l = new List<string>();
-        foreach (var xc in MainPlayer.SubsystemPlayers.BlackPlayerGuidList)
+        foreach (var xc in _mainPlayer.SubsystemPlayers.BlackPlayerGuidList)
         {
             try
             {
@@ -93,15 +116,15 @@ public class NetPlayerListWidget : CanvasWidget
                 l.Add(xc.Key);
             }
         }
-        foreach (var c in l) MainPlayer.SubsystemPlayers.BlackPlayerGuidList.Remove(c);
+
+        foreach (var c in l) _mainPlayer.SubsystemPlayers.BlackPlayerGuidList.Remove(c);
     }
 
     public void SortOnlinePlayerList()
     {
         players.ClearItems();
-        foreach (PlayerData playerData in MainPlayer.SubsystemPlayers.PlayersData)
+        foreach (PlayerData playerData in _mainPlayer.SubsystemPlayers.PlayersData)
         {
-            if (playerData.Client == null) continue;
             if (!playerData.IsMainPlayer)
             {
                 players.AddItem(playerData);

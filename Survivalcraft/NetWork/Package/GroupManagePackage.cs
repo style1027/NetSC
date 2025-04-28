@@ -16,7 +16,7 @@ public class GroupManagePackage : IPackage
         ExitGroup,
         RenameGroup
     }
-    
+
     public Client To { get; set; }
     public Client Except { get; set; }
     public Client From { get; set; }
@@ -130,7 +130,7 @@ public class GroupManagePackage : IPackage
                 {
                     netNode.QueuePackage(new GroupManagePackage(fromPlayer, groupName, false) { To = pl.Client });
                 }
-                if (flag) DialogsManager.Alert(msg);
+                if (flag) DialogsManager.Alert(msg, pl.GameWidget.GuiWidget);
             }
             else
             {
@@ -140,7 +140,7 @@ public class GroupManagePackage : IPackage
                 {
                     netNode.QueuePackage(new GroupManagePackage(fromPlayer, groupName, true));
                 }
-                if (flag) DialogsManager.Alert(msg);
+                if (flag) DialogsManager.Alert(msg, pl.GameWidget.GuiWidget);
             }
         }
         else
@@ -150,7 +150,7 @@ public class GroupManagePackage : IPackage
             {
                 netNode.QueuePackage(new GroupManagePackage(fromPlayer, groupName, false) { To = pl.Client });
             }
-            if (flag) DialogsManager.Alert(msg);
+            if (flag) DialogsManager.Alert(msg, pl.GameWidget.GuiWidget);
         }
         if (flag)
         {
@@ -194,7 +194,7 @@ public class GroupManagePackage : IPackage
             }
             if (flag)
             {
-                DialogsManager.Alert("退出队伍成功");
+                DialogsManager.Alert("退出队伍成功", pl.GameWidget.GuiWidget);
             }
             foreach (var m in notifyList)
             {
@@ -209,7 +209,7 @@ public class GroupManagePackage : IPackage
         else
         {
             string msg = "不存在队伍" + groupKey;
-            if (flag) DialogsManager.Alert(msg);
+            if (flag) DialogsManager.Alert(msg, pl.GameWidget.GuiWidget);
             if (isServer && pl != null && pl.Client != null) netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayer, false) { To = pl.Client });
         }
     }
@@ -224,7 +224,7 @@ public class GroupManagePackage : IPackage
             if (group.members.Contains(fromPlayer))
             {
                 string msg = "你已在队伍[" + group.Name + "]中";
-                if (flag) DialogsManager.Alert(msg);
+                if (flag) DialogsManager.Alert(msg, pl.GameWidget.GuiWidget);
                 if (isServer && pl != null && pl.Client != null)
                 {
                     netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayer, true) { To = pl.Client });
@@ -241,7 +241,7 @@ public class GroupManagePackage : IPackage
                 }
                 if (flag)
                 {
-                    DialogsManager.Alert(msg);
+                    DialogsManager.Alert(msg, pl.GameWidget.GuiWidget);
                 }
                 foreach (var m in group.members)
                 {
@@ -257,7 +257,7 @@ public class GroupManagePackage : IPackage
         else
         {
             string msg = "不存在队伍" + groupKey;
-            if (flag) DialogsManager.Alert(msg);
+            if (flag) DialogsManager.Alert(msg, pl.GameWidget.GuiWidget);
             if (isServer && pl != null && pl.Client != null)
             {
                 netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayer, true) { To = pl.Client });

@@ -588,6 +588,30 @@ public class ComponentGui : Component, IUpdateable, IDrawable
                 DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, m_keyboardHelpDialog);
             }
         }
+        // 创建队伍
+        if (playerInput.CreateTeam)
+        {
+            var netPanelWidget = m_componentPlayer.GuiWidget.Children.Find<NetPanelWidget>(null, throwIfNotFound: false);
+            netPanelWidget?.CreateTeam();
+        }
+        // 加入队伍
+        if (playerInput.JoinTeam)
+        {
+            var netPanelWidget = m_componentPlayer.GuiWidget.Children.Find<NetPanelWidget>(null, throwIfNotFound: false);
+            netPanelWidget?.JoinTeam();
+        }
+        // 离开队伍
+        if (playerInput.LeaveTeam)
+        {
+            var netPanelWidget = m_componentPlayer.GuiWidget.Children.Find<NetPanelWidget>(null, throwIfNotFound: false);
+            netPanelWidget?.LeaveTeam();
+        }
+        // 切换玩家展示类型
+        if (playerInput.TogglePlayerShowType)
+        {
+            var netPanelWidget = m_componentPlayer.GuiWidget.Children.Find<NetPanelWidget>(null, throwIfNotFound: false);
+            netPanelWidget?.CycleSwitch();
+        }
         if (playerInput.GamepadHelp)
         {
             if (m_gamepadHelpDialog == null)

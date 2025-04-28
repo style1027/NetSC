@@ -106,27 +106,27 @@ public static class DialogsManager
             HideDialog(array[i]);
         }
     }
-    
-    public static void Alert(string title, string msg)
+
+    public static void Alert(string title, string msg, ContainerWidget parentWidget = null)
     {
-        ShowDialog(null, new MessageDialog(title, msg, LanguageControl.Ok, null, null));
+        ShowDialog(parentWidget, new MessageDialog(title, msg, LanguageControl.Ok, null, null));
     }
 
-    public static void Alert(string msg)
+    public static void Alert(string msg, ContainerWidget parentWidget = null)
     {
-        Alert("提示",msg);
+        Alert("提示", msg, parentWidget);
     }
 
-    public static void Confirm(string msg, Action<MessageDialogButton> clickEvent)
+    public static void Confirm(string msg, Action<MessageDialogButton> clickEvent, ContainerWidget parentWidget = null)
     {
         MessageDialog dialog = null;
         dialog = new MessageDialog("提示", msg, LanguageControl.Yes, LanguageControl.No, e => { HideDialog(dialog); clickEvent(e); });
-        ShowDialog(null, dialog);
+        ShowDialog(parentWidget, dialog);
     }
 
-    public static void Promit(string title, string defaultValue, Action<string> Ok, int maxTextLength = 64)
+    public static void Promit(string title, string defaultValue, Action<string> Ok, int maxTextLength = 64, ContainerWidget parentWidget = null)
     {
-        ShowDialog(null, new TextBoxDialog(title, defaultValue, maxTextLength, Ok));
+        ShowDialog(parentWidget, new TextBoxDialog(title, defaultValue, maxTextLength, Ok));
     }
 
     public static void Loading(string title, string msg)

@@ -3560,9 +3560,13 @@
             "50": "OK",
             "51": "Help",
             "52": "J",
-            "53": "K",
-            "54": "toggle fog (creative)",
-            "55": "toggle rain/snow (creative)"
+            "53": "join team",
+            "54": "N",
+            "55": "create team",
+            "56": "B",
+            "57": "exit team",
+            "58": "Z",
+            "59": "toggle show list"
         },
         "LevelFactorDialog": {
             "1": "Current multipliers:",

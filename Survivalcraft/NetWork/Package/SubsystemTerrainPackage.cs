@@ -197,7 +197,7 @@ public class SubsystemTerrainPackage : IPackage
         {
             chunk.Cells[i] = reader.ReadInt32();
         }
-        for (int i = 0; i < 512; i++)
+        for (int i = 0; i < 256; i++)
         {
             chunk.Shafts[i] = reader.ReadInt64();
         }

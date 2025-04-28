@@ -3312,10 +3312,14 @@
             "49": "Exibir o menu do jogo",
             "50": "Determinação",
             "51": "Ajuda",
-            "52": "J.",
-            "53": "K",
-            "54": "Switch Mist (Criado)",
-            "55": "Switch Rain / Snow (tradução)"
+            "52": "J",
+            "53": "Juntar-se à equipa",
+            "54": "N",
+            "55": "Criar uma equipa",
+            "56": "B",
+            "57": "Sair da equipa",
+            "58": "Z",
+            "59": "Alternar lista de jogadores"
         },
         "LevelFactorDialog": {
             "1": "Multiplicador atual:",
@@ -3737,7 +3741,7 @@
             "Branco",
             "Ciano Claro",
             "Rosa",
-            "Azul Claro",  
+            "Azul Claro",
             "Amarelo",
             "Verde Claro",
             "Salmão",

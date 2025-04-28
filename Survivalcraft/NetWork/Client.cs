@@ -104,12 +104,12 @@ public class Client
 
     public override int GetHashCode() => GUID.GetHashCode();
 
-    public static bool operator ==(Client a, Client b)
+    public static bool operator ==(Client? a, Client? b)
     {
         return a is null && b is null || !(a is null) && !(b is null) && a.ID == b.ID;
     }
 
-    public static bool operator !=(Client a, Client b) => !(a == b);
+    public static bool operator !=(Client? a, Client? b) => !(a == b);
 
     public override string ToString() => $"Client : {{ID : {ID}, GUID : {GUID}}}";
 
