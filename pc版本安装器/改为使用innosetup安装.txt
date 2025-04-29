@@ -9,17 +9,71 @@
 
 每个人的目录不一样只要修改目录就行
 [Files]下面的目录
-C:\SC-DEV\sc2.2network-2.4Multiplayer-Remaster\Survivalcraft\bin\HotContentDebug
-C:\SC-DEV\sc2.2network-2.4Multiplayer-Remaster\Survivalcraft\bin\Release
+C:\SC-DEV\sc2.2network\Survivalcraft\bin\Debug\net9.0-windows
 脚本说明
 AppName：你的应用名称。
 AppVersion：应用版本号。
 DefaultDirName：默认的安装目录。
 DefaultGroupName：开始菜单中的程序组名称。
 OutputBaseFilename：生成的安装程序的文件名。
+Compression ：设置压缩方式
+SolidCompression ：设置为 yes 表示使用固态压缩
+PrivilegesRequired ：设置为 admin，表明安装程序需要管理员权限才能运行
+
+[Tasks] 部分
+定义了一个名为 desktopicon 的任务，描述为 “创建桌面快捷方式”，并将其归类在 “快捷方式” 这个分组描述下，
+Flags 设置为 unchecked 表示该任务默认不被勾选，即安装时默认不会创建桌面快捷方式，
+用户可以根据需要在安装界面选择是否勾选此任务来创建桌面快捷方式。
+
+[Files] 部分
+指定源文件路径为 C:\SC - DEV\sc2.2network\Survivalcraft\bin\Debug\net9.0 - windows*，
+即将该目录下的所有文件（* 号代表所有文件）复制到目标目录 {app} 中，{app} 是 Inno Setup 中代表安装目录的常量，
+Flags 设置为 ignoreversion recursesubdirs，ignoreversion 表示在复制文件时不检查文件版本，
+recursesubdirs 表示递归复制所有子目录及其内容，确保将源文件夹下的所有文件和子文件夹完整地复制到安装目录。
 [Files]：指定要包含在安装程序中的文件。这里的路径应指向你的项目生成的可执行文件和其他相关文件的路径。
+
+[Icons] 部分
+第一条：在程序组（{group}）中创建一个名为 “Survivalcraft” 的快捷方式，
+指向 {app}\Survivalcraft.exe，即安装目录下的 Survivalcraft.exe 可执行文件，方便用户在开始菜单的程序组中快速启动应用程序。
+第二条：在公共桌面（{commondesktop}）上创建指向 {app}\Survivalcraft.exe 的快捷方式，
+但只有当桌面快捷方式任务（desktopicon）被勾选时才会创建，Tasks: desktopicon 表示此快捷方式的创建与 desktopicon 任务相关联，
+任务被勾选时执行该快捷方式的创建操作。
+
+Run] 部分
+在安装完成后，会运行 {app}\Survivalcraft.exe 这个程序，
+即安装的应用程序本身，Description 设置为 “启动 Survivalcraft”，
+让用户知道运行这个操作是启动应用程序。Flags 设置有多个参数，postinstall 表示该操作在安装完成后执行，
+skipifsilent 表示在静默安装模式下跳过该操作，runascurrentuser 表示使用当前用户的权限运行该程序，
+nowait 表示不等待该程序执行完成就继续后续操作，这样可以方便用户在安装完成后直接启动应用程序使用。
+
 4. 编译安装程序
 在Inno Setup中打开你的脚本文件，然后点击“编译”按钮。这将生成一个安装程序文件（.exe），你可以用它来安装你的应用程序。
 
 默认生成的安装程序在脚本旁边的
 Output文件夹
+
+
+
+使用 Inno Setup 编译器生成 GUID
+打开 Inno Setup 编译器：
+
+启动 Inno Setup Compiler。
+
+访问 GUID 生成工具：
+
+在菜单栏中，点击 工具(Tools) > 生成 GUID(Generate GUID)。
+
+这将弹出一个对话框，显示一个新的 GUID，例如：
+
+复制
+编辑
+{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
+复制并粘贴 GUID：
+
+将生成的 GUID 复制到您的脚本中的 [Setup] 部分，作为 AppId 的值。例如：
+
+ini
+复制
+编辑
+[Setup]
+AppId={{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}}
