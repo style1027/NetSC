@@ -42,6 +42,7 @@
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <OutputFileName>SCNET$(Version).zip</OutputFileName>
         <UsePackOutputTarget>true</UsePackOutputTarget>
+        <UseGenInstallerTarget>true</UseGenInstallerTarget>
     </PropertyGroup>
 
     <ItemGroup>

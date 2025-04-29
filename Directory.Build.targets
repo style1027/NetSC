@@ -13,6 +13,8 @@
             <ContentScpakPath>$(ProjectDir)\Content.scpak</ContentScpakPath>
             <GitDiffCommand>git --no-pager diff --name-only HEAD~1 -- $(ContentDir)</GitDiffCommand>
             <GitStatusCommand>git --no-pager status --porcelain -- $(ContentDir)</GitStatusCommand>
+            <InnoSetupDir>$(ProjectDir)..\Publish\InnoSetup\</InnoSetupDir>
+            <GenInstallerCommand>.\bin\ISCC.exe .\ScInstaller.iss</GenInstallerCommand>
         </PropertyGroup>
 
         <!-- 检查 Content.scpak 文件是否存在 -->
@@ -93,5 +95,15 @@
         <Move SourceFiles="$(OutputPath)$(ApplicationId)-Signed.apk" DestinationFiles="$(OutputPath)..\$(OutputApkName)"/>
         <!-- 删除临时输出目录 -->
         <RemoveDir Directories="$(OutputPath)"/>
+    </Target>
+
+    <!-- 检查是否需要生成安装器-->
+    <PropertyGroup>
+        <UseGenInstallerTarget Condition="'$(UseGenInstallerTarget)' == ''">false</UseGenInstallerTarget>
+    </PropertyGroup>
+
+    <!-- 只有当 UseGenInstallerTarget 为 true 时才导入目标 -->
+    <Target Name="GenInstaller" AfterTargets="Build" Condition="'$(UseGenInstallerTarget)' == 'true'">
+        <Exec Command="cd $(InnoSetupDir) &amp;&amp; $(GenInstallerCommand)"/>
     </Target>
 </Project>

@@ -342,3 +342,5 @@ Content.zip
 Content.scpak
 Publish/
 !Publish/Publish.csproj
+!Publish/InnoSetup/*
+!Publish/InnoSetup/bin/*
