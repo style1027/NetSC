@@ -1,7 +1,7 @@
 [Setup]
 AppName=生存战争2.4联机版
 AppVersion=1.0
-DefaultDirName={pf}\Survivalcraft
+DefaultDirName={pf}\SurvivalcraftNET
 DefaultGroupName=生存战争2.4联机版
 OutputBaseFilename=生存战争2.4联机版安装助手
 Compression=lzma
