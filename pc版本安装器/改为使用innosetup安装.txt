@@ -10,7 +10,7 @@
 每个人的目录不一样只要修改目录就行
 [Files]下面的目录
 C:\SC-DEV\sc2.2network-2.4Multiplayer-Remaster\Survivalcraft\bin\HotContentDebug
-
+C:\SC-DEV\sc2.2network-2.4Multiplayer-Remaster\Survivalcraft\bin\Release
 脚本说明
 AppName：你的应用名称。
 AppVersion：应用版本号。
