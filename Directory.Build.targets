@@ -14,7 +14,7 @@
             <GitDiffCommand>git --no-pager diff --name-only HEAD~1 -- $(ContentDir)</GitDiffCommand>
             <GitStatusCommand>git --no-pager status --porcelain -- $(ContentDir)</GitStatusCommand>
             <InnoSetupDir>$(ProjectDir)..\Publish\InnoSetup\</InnoSetupDir>
-            <GenInstallerCommand>.\bin\ISCC.exe .\ScInstaller.iss</GenInstallerCommand>
+            <GenInstallerCommand>.\bin\ISCC.exe /Q .\ScInstaller.iss</GenInstallerCommand>
         </PropertyGroup>
 
         <!-- 检查 Content.scpak 文件是否存在 -->
@@ -29,39 +29,50 @@
 
         <Message Text="Content.scpak does not exist, preparing to pack." Condition="'$(FileExists)' == '0'" Importance="high"/>
 
-        <!-- 如果文件存在，则检查是否有改动 -->
-        <PropertyGroup Condition="'$(FileExists)' != '0'">
+        <!-- 判断打包文件是否过期，如果是则重新打包，默认过期时间 1 天-->
+        <PropertyGroup>
+            <LastWriteTime>$([System.IO.File]::GetLastWriteTime('$(ContentScpakPath)').Ticks)</LastWriteTime>
+            <CurrentTime>$([System.DateTime]::Now.Ticks)</CurrentTime>
+            <TimeDiff>$([MSBuild]::Subtract($(CurrentTime), $(LastWriteTime)))</TimeDiff>
+            <IsExpired Condition="'$(TimeDiff)' > '864000000000'">true</IsExpired>
+            <IsExpired Condition="'$(IsExpired)' == ''">false</IsExpired>
+        </PropertyGroup>
+
+        <Message Text="Content.scpak is expired, preparing to repack, $(TimeDiff)" Condition="'$(IsExpired)' == 'true'" Importance="high"/>
+
+        <!-- 如果文件存在，且文件没有过期，则检查是否有改动 -->
+        <PropertyGroup Condition="'$(FileExists)' != '0' AND '$(IsExpired)' == 'false'">
             <HasChanges>false</HasChanges>
         </PropertyGroup>
 
         <!-- 使用 git diff 检查自上次提交以来的改动 -->
-        <Exec Command="$(GitDiffCommand)" ConsoleToMSBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0'">
+        <Exec Command="$(GitDiffCommand)" ConsoleToMSBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(IsExpired)' == 'false'">
             <Output TaskParameter="ConsoleOutput" PropertyName="GitDiffOutput"/>
         </Exec>
 
         <!-- 更新 HasChanges 属性 -->
-        <PropertyGroup Condition="'$(FileExists)' != '0' AND '$(GitDiffOutput)' != ''">
+        <PropertyGroup Condition="'$(FileExists)' != '0' AND '$(GitDiffOutput)' != '' AND '$(IsExpired)' == 'false'">
             <HasChanges>true</HasChanges>
         </PropertyGroup>
 
         <!-- 使用 git status 检查当前工作目录的状态 -->
-        <Exec Command="$(GitStatusCommand)" ConsoleToMSBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(HasChanges)' == 'false'">
+        <Exec Command="$(GitStatusCommand)" ConsoleToMSBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(HasChanges)' == 'false' AND '$(IsExpired)' == 'false'">
             <Output TaskParameter="ConsoleOutput" PropertyName="GitStatusOutput"/>
         </Exec>
 
         <!-- 更新 HasChanges 属性 -->
-        <PropertyGroup Condition="'$(FileExists)' != '0' AND '$(GitStatusOutput)' != ''">
+        <PropertyGroup Condition="'$(FileExists)' != '0' AND '$(GitStatusOutput)' != '' AND '$(IsExpired)' == 'false'">
             <HasChanges>true</HasChanges>
         </PropertyGroup>
 
         <!-- 输出调试信息 -->
-        <Message Text="Git Diff Output: $(GitDiffOutput)" Importance="high" Condition="'$(FileExists)' != '0'"/>
-        <Message Text="Git Status Output: $(GitStatusOutput)" Importance="high" Condition="'$(FileExists)' != '0'"/>
-        <Message Text="Content directory has changes: $(HasChanges)" Importance="high" Condition="'$(FileExists)' != '0'"/>
+        <Message Text="Git Diff Output: $(GitDiffOutput)" Importance="high" Condition="'$(FileExists)' != '0' AND '$(IsExpired)' == 'false'"/>
+        <Message Text="Git Status Output: $(GitStatusOutput)" Importance="high" Condition="'$(FileExists)' != '0' AND '$(IsExpired)' == 'false'"/>
+        <Message Text="Content directory has changes: $(HasChanges)" Importance="high" Condition="'$(FileExists)' != '0' AND '$(IsExpired)' == 'false'"/>
 
         <!-- 条件执行打包操作 -->
         <ItemGroup Condition="'$(FileExists)' != '0'">
-            <ShouldPack Include="true" Condition="'$(HasChanges)' == 'true'"/>
+            <ShouldPack Include="true" Condition="'$(HasChanges)' == 'true' OR '$(IsExpired)' == 'true'"/>
         </ItemGroup>
 
         <Message Text="No changes detected in Content directory, skipping packing." Condition="'$(HasChanges)' != 'true' AND '$(FileExists)' != '0'" Importance="high"/>
