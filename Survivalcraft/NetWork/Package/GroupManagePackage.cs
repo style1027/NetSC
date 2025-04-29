@@ -283,22 +283,34 @@ public class GroupManagePackage : IPackage
                     {
                         if (toPlayerData.IsMainPlayer)
                         {
-                            CheckboxWidget checkbox = new CheckboxWidget() { Text = "不再接收此消息", HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 40f) };
-                            DialogsManager.Confirm(string.Format("{0}申请加入你的队伍，是否同意?", fromPlayerData.Name), btn => {
-                                if (btn == MessageDialogButton.Button1)
+                            var checkbox = new CheckboxWidget
+                            {
+                                Text = "不再接收此消息",
+                                HorizontalAlignment = WidgetAlignment.Center,
+                                Margin = new Vector2(0f, 40f)
+                            };
+                            DialogsManager.Confirm(
+                                msg: $"{fromPlayerData.Name}申请加入你的队伍，是否同意?",
+                                clickEvent: btn =>
                                 {
-                                    //同意
-                                    if (isServer)
+                                    if (btn == MessageDialogButton.Button1)
                                     {
-                                        JoinGroup(isServer, subsystemPlayers, netNode, fromPlayerData.PlayerGUID, groupKey);
+                                        //同意
+                                        if (isServer)
+                                        {
+                                            JoinGroup(isServer, subsystemPlayers, netNode, fromPlayerData.PlayerGUID,
+                                                groupKey);
+                                        }
+                                        else
+                                        {
+                                            toPlayerData.GameWidget.NetPanelWidget.RefreshView();
+                                            netNode.QueuePackage(new GroupManagePackage(groupKey,
+                                                fromPlayerData.PlayerGUID, true));
+                                        }
                                     }
-                                    else
-                                    {
-                                        toPlayerData.GameWidget.NetPanelWidget.RefreshView();
-                                        netNode.QueuePackage(new GroupManagePackage(groupKey, fromPlayerData.PlayerGUID, true));
-                                    }
-                                }
-                            });
+                                },
+                                parentWidget: toPlayerData.GameWidget.GuiWidget
+                            );
                         }
                     }
                     if (isServer)
@@ -317,22 +329,32 @@ public class GroupManagePackage : IPackage
                     {
                         if (toPlayerData.IsMainPlayer)
                         {
-                            CheckboxWidget checkbox = new CheckboxWidget() { Text = "不再接收此消息", HorizontalAlignment = WidgetAlignment.Center, Margin = new Vector2(0f, 40f) };
-                            DialogsManager.Confirm(string.Format("{0}想邀请你加入队伍{1}，是否同意?", fromPlayerData.Name, fromGroup.Name), btn => {
-                                if (btn == MessageDialogButton.Button1)
+                            var checkbox = new CheckboxWidget
+                            {
+                                Text = "不再接收此消息",
+                                HorizontalAlignment = WidgetAlignment.Center,
+                                Margin = new Vector2(0f, 40f)
+                            };
+                            DialogsManager.Confirm(
+                                msg: $"{fromPlayerData.Name}想邀请你加入队伍{fromGroup.Name}，是否同意?",
+                                clickEvent: btn =>
                                 {
-                                    //同意
-                                    if (isServer)
+                                    if (btn == MessageDialogButton.Button1)
                                     {
-                                        JoinGroup(isServer, subsystemPlayers, netNode, toPlayer, groupKey);
+                                        //同意
+                                        if (isServer)
+                                        {
+                                            JoinGroup(isServer, subsystemPlayers, netNode, toPlayer, groupKey);
+                                        }
+                                        else
+                                        {
+                                            toPlayerData.GameWidget.NetPanelWidget.RefreshView();
+                                            netNode.QueuePackage(new GroupManagePackage(groupKey, toPlayer, true));
+                                        }
                                     }
-                                    else
-                                    {
-                                        toPlayerData.GameWidget.NetPanelWidget.RefreshView();
-                                        netNode.QueuePackage(new GroupManagePackage(groupKey, toPlayer, true));
-                                    }
-                                }
-                            });
+                                },
+                                parentWidget: toPlayerData.GameWidget.GuiWidget
+                            );
                         }
                     }
                     if (isServer)
