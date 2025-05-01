@@ -27,7 +27,7 @@ SolidCompression=yes
 PrivilegesRequired=admin
 
 [Tasks]
-Name: desktopicon; Description: "{cm:DesktopIcon}"; GroupDescription: "{cm:DesktopIconGroup}"; Flags: unchecked
+Name: desktopicon; Description: "{cm:DesktopIcon}"; GroupDescription: "{cm:DesktopIconGroup}"; Flags: 
 
 [Files]
 Source: "..\Desktop\Content\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
