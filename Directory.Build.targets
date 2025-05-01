@@ -103,9 +103,9 @@
     <!-- 只有当 UsePackOutputTarget 为 true 时才导入目标 -->
     <Target Name="RenameApk" AfterTargets="Build" Condition="'$(UseRenameApkTarget)' == 'true'">
         <!-- 重命名 Apk -->
-        <Move SourceFiles="$(OutputPath)$(ApplicationId)-Signed.apk" DestinationFiles="$(OutputPath)..\$(OutputApkName)"/>
+        <COPY SourceFiles="$(OutputPath)$(ApplicationId)-Signed.apk" DestinationFiles="$(OutputPath)..\$(OutputApkName)"/>
         <!-- 删除临时输出目录 -->
-        <RemoveDir Directories="$(OutputPath)"/>
+        <!--<RemoveDir Directories="$(OutputPath)"/>-->
     </Target>
 
     <!-- 检查是否需要生成安装器-->
