@@ -806,6 +806,8 @@ namespace TerminalEntry
                     Console.WriteLine($"{b.Name} : ListPanel");
                     Console.WriteLine($"ListPanelWidget: {b.Name}, Children Count: {((ListPanelWidget)b).m_widgetsByIndex.Count}");
                     var list = b as ListPanelWidget;
+                    // 索引偏移量
+                    var indexOffset = interactives.Count;
                     for (int i = 0; i < list.m_items.Count; i++)
                     {
                         // 获取当前列表项
@@ -821,7 +823,7 @@ namespace TerminalEntry
                         }
 
                         // 输出控件信息
-                        Console.WriteLine($"[{i}]:\n{FindAllText(widget)}");
+                        Console.WriteLine($"[{i + indexOffset}]:\n{FindAllText(widget)}");
                         if (list.SelectedIndex == i)
                         {
                             Console.WriteLine("  [√]");

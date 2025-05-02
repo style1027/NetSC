@@ -283,10 +283,10 @@ namespace TerminalEntry
 						case ConsoleKey.Backspace:
 							if (consoleIn.Length > 0)
 							{
-								consoleIn.Remove(consoleIn.Length - 1, 1);
-								Console.CursorLeft -= 1;
-								Console.Write(' ');
-								Console.CursorLeft -= 1;
+							consoleIn.Remove(consoleIn.Length - 1, 1);
+                            Console.CursorLeft = Math.Max(0, Console.CursorLeft - 1);
+                            Console.Write(' ');
+                            Console.CursorLeft = Math.Max(0, Console.CursorLeft - 1);
 							}
 							break;
 						case ConsoleKey.LeftArrow:
