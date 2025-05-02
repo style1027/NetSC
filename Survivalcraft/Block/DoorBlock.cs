@@ -1,6 +1,7 @@
 using Engine;
 using Engine.Graphics;
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Game
 {
@@ -96,55 +97,98 @@ namespace Game
 			return 4;
 		}
 
-		public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain, ComponentMiner componentMiner, int value, TerrainRaycastResult raycastResult)
-		{
-			Vector3 forward = Matrix.CreateFromQuaternion(componentMiner.ComponentCreature.ComponentCreatureModel.EyeRotation).Forward;
-			float num = Vector3.Dot(forward, Vector3.UnitZ);
-			float num2 = Vector3.Dot(forward, Vector3.UnitX);
-			float num3 = Vector3.Dot(forward, -Vector3.UnitZ);
-			float num4 = Vector3.Dot(forward, -Vector3.UnitX);
-			int num5 = 0;
-			if (num == MathUtils.Max(num, num2, num3, num4))
-			{
-				num5 = 2;
-			}
-			else if (num2 == MathUtils.Max(num, num2, num3, num4))
-			{
-				num5 = 3;
-			}
-			else if (num3 == MathUtils.Max(num, num2, num3, num4))
-			{
-				num5 = 0;
-			}
-			else if (num4 == MathUtils.Max(num, num2, num3, num4))
-			{
-				num5 = 1;
-			}
-			Point3 point = CellFace.FaceToPoint3(raycastResult.CellFace.Face);
-			int num6 = raycastResult.CellFace.X + point.X;
-			int y = raycastResult.CellFace.Y + point.Y;
-			int num7 = raycastResult.CellFace.Z + point.Z;
-			bool rightHanded = true;
-			switch (num5)
-			{
-			case 0:
-				rightHanded = BlocksManager.Blocks[subsystemTerrain.Terrain.GetCellContents(num6 - 1, y, num7)].IsTransparent;
-				break;
-			case 1:
-				rightHanded = BlocksManager.Blocks[subsystemTerrain.Terrain.GetCellContents(num6, y, num7 + 1)].IsTransparent;
-				break;
-			case 2:
-				rightHanded = BlocksManager.Blocks[subsystemTerrain.Terrain.GetCellContents(num6 + 1, y, num7)].IsTransparent;
-				break;
-			case 3:
-				rightHanded = BlocksManager.Blocks[subsystemTerrain.Terrain.GetCellContents(num6, y, num7 - 1)].IsTransparent;
-				break;
-			}
-			int data = SetRightHanded(SetOpen(SetRotation(0, num5), open: false), rightHanded);
-			BlockPlacementData result = default;
-			result.Value = Terrain.ReplaceData(Terrain.ReplaceContents(0, BlockIndex), data);
-			result.CellFace = raycastResult.CellFace;
-			return result;
+/// <summary>
+    /// 获取放置参数
+    /// </summary>
+    /// <param name="subsystemTerrain"> 地形子系统 </param>
+    /// <param name="componentMiner"> 矿工对象 </param>
+    /// <param name="value"> 方块 Data 值，在 DoorBlock 门方块中，该值未使用 </param>
+    /// <param name="raycastResult"> 光线投射结果 </param>
+    /// <returns> 方块放置参数 </returns>
+    public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain, ComponentMiner componentMiner, int value, TerrainRaycastResult raycastResult)
+    {
+        // 获取矿工（这是应该是玩家）的面朝向量，即前面的方向
+        var forward = Matrix.CreateFromQuaternion(componentMiner.ComponentCreature.ComponentCreatureModel.EyeRotation).Forward;
+
+        // 计算面朝向量在各个轴方向上的投影值
+        var projectionZPositive = Vector3.Dot(forward, Vector3.UnitZ); // 面朝向量在 +Z 方向的投影
+        var projectionXPositive = Vector3.Dot(forward, Vector3.UnitX); // 面朝向量在 +X 方向的投影
+        var projectionZNegative = Vector3.Dot(forward, -Vector3.UnitZ); // 面朝向量在 -Z 方向的投影
+        var projectionXNegative = Vector3.Dot(forward, -Vector3.UnitX); // 面朝向量在 -X 方向的投影
+
+        // 计算最大投影长度以确定门最终的朝向
+        var maxProjection = MathUtils.Max(projectionZPositive, projectionXPositive, projectionZNegative, projectionXNegative);
+
+        // 门的朝向，0-前 1-右 2-后 3-左
+        //          2-back
+        //          +----+
+        //  3-left  |    | 1-right
+        //          +----+
+        //         0-forward
+        var rotation = 0;
+
+        // 门的朝向根据 x, z 轴投影长度最大值确定
+        if (maxProjection == projectionZPositive)
+        {
+            rotation = 2;
+        }
+        else if (maxProjection == projectionXPositive)
+        {
+            rotation = 3;
+        }
+        else if (maxProjection == projectionZNegative)
+        {
+            rotation = 0;
+        }
+        else if (maxProjection == projectionXNegative)
+        {
+            rotation = 1;
+        }
+
+        // 通过 CellFace 获取放置门方块的坐标
+        var point = CellFace.FaceToPoint3(raycastResult.CellFace.Face);
+        var x = raycastResult.CellFace.X + point.X;
+        var y = raycastResult.CellFace.Y + point.Y;
+        var z = raycastResult.CellFace.Z + point.Z;
+
+        // 获取左边相邻方块的 x, z 坐标
+        var leftNeighborX = 0;
+        var leftNeighborY  = 0;
+        switch (rotation)
+        {
+            case 0:
+                leftNeighborX = x - 1;
+                leftNeighborY = z;
+                break;
+            case 1:
+                leftNeighborX = x;
+                leftNeighborY = z + 1;
+                break;
+            case 2:
+                leftNeighborX = x + 1;
+                leftNeighborY = z;
+                break;
+            case 3:
+                leftNeighborX = x;
+                leftNeighborY = z - 1;
+                break;
+        }
+
+            // 根据左边相邻方块是否透明设置门方块的手性，左边或者右边
+            var neighborBlock = BlocksManager.Blocks[subsystemTerrain.Terrain.GetCellContents(leftNeighborX, y, leftNeighborY)];
+            var rightHanded = neighborBlock.IsTransparent;
+            // AlphaTestCubeBlock 等透明方块例如玻璃，树叶等不受方块是否透明的限制
+            if (neighborBlock is AlphaTestCubeBlock)
+            {
+                rightHanded = false;
+            }
+
+            var data = SetRightHanded(SetOpen(SetRotation(0, rotation), open: false), rightHanded);
+        var result = new BlockPlacementData
+        {
+            Value = Terrain.ReplaceData(Terrain.ReplaceContents(0, BlockIndex), data),
+            CellFace = raycastResult.CellFace
+        };			return result;
 		}
 
 		public override BoundingBox[] GetCustomCollisionBoxes(SubsystemTerrain terrain, int value)
