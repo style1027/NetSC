@@ -40,12 +40,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LiteNetLib", "LiteNetLib\Li
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LinuxTerminalEntry", "LinuxTerminalEntry\LinuxTerminalEntry.csproj", "{DE173A81-9A78-4D5D-8377-1A852025D939}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pc版本安装器", "pc版本安装器", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
-	ProjectSection(SolutionItems) = preProject
-		pc版本安装器\改为使用innosetup安装.txt = pc版本安装器\改为使用innosetup安装.txt
-		pc版本安装器\生存战争安装脚本.iss = pc版本安装器\生存战争安装脚本.iss
-	EndProjectSection
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		AndroidDebug|Any CPU = AndroidDebug|Any CPU
