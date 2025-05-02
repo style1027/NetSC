@@ -2212,7 +2212,7 @@ if "$(ConfigurationName)" == "HotContentDebug" (call "$(SolutionDir)Survivalcraf
     <Target Name="GenInstaller" AfterTargets="CopyToPublish" Condition="'$(Configuration)' == 'Release'">
         <PropertyGroup>
             <InnoSetupDir>$([System.IO.Path]::GetFullPath($(MSBuildProjectDirectory)\..\Publish\InnoSetup\))</InnoSetupDir>
-            <SetupOutputFile>C:\SC-DEV\SurvivalcraftApi\Publish\Desktop\SurvivalcraftNET2.4.exe</SetupOutputFile>
+            <SetupOutputFile>C:\SC-DEV\SurvivalcraftApi\Publish\Desktop\[电脑版]SCNETx25.01.17b6.exe</SetupOutputFile>
         </PropertyGroup>
         <MakeDir Directories="$(InnoSetupDir)" />
         <Exec Command="ping -n 6 127.0.0.1 > nul" />
