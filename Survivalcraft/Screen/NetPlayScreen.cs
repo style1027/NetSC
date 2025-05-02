@@ -59,6 +59,8 @@ namespace Game
             public bool fromCommunityOther;
             public Int64 level;
             public string modServerAddress;
+            public Season season; // 添加季节属性
+            public float timeOfSeason; // 季节进度
 
             public override int GetHashCode() => ip.GetHashCode();
             public override bool Equals(object obj)
@@ -109,7 +111,29 @@ namespace Game
         public float m_refreshTime = 0;
 
         public bool m_isLoadingList = false;
-
+        private string GetSeasonText(Season season, float timeOfSeason)
+        {
+            string seasonName;
+            switch (season)
+            {
+                case Season.Summer:
+                    seasonName = timeOfSeason < 0.33f ? "立夏" : (timeOfSeason < 0.67f ? "盛夏" : "末夏");
+                    break;
+                case Season.Autumn:
+                    seasonName = timeOfSeason < 0.33f ? "初秋" : (timeOfSeason < 0.67f ? "桂秋" : "深秋");
+                    break;
+                case Season.Winter:
+                    seasonName = timeOfSeason < 0.33f ? "开冬" : (timeOfSeason < 0.67f ? "仲冬" : "腊冬");
+                    break;
+                case Season.Spring:
+                    seasonName = timeOfSeason < 0.33f ? "新春" : (timeOfSeason < 0.67f ? "春半" : "暮春");
+                    break;
+                default:
+                    seasonName = "未知";
+                    break;
+            }
+            return LanguageControl.Get("SubsystemSeasons", seasonName);
+        }
         public NetPlayScreen()
         {
             XElement node = ContentManager.Get<XElement>("Screens/NetPlayScreen");
@@ -156,16 +180,21 @@ namespace Game
                 var stackPanelWidget = new StackPanelWidget() { Direction = LayoutDirection.Vertical };
                 var labelWidget = new LabelWidget { Name = "line1" };
                 var labelWidget2 = new LabelWidget { Name = "line2" };
+
                 string needLogin = connect.IsNeedLoginCommunity ? " | " + LanguageControl.Get("NetPlayScreen", 16) : "";
                 string timeOfDay = $" | {SubsystemTimeOfDay.GetTimeOfDayText(connect.TimeOfDay)}";
                 string validTime = !string.IsNullOrEmpty(connect.ValidTime) ? $" | 展示到期时间:{connect.ValidTime}" : "";
+                // 获取季节文本
+                string seasonText = GetSeasonText(connect.season, connect.timeOfSeason); // 调用 GetSeasonText 方法
+
+
                 switch (connect.state)
                 {
                     case ConnectState.Avaliable:
                         {
                             labelWidget.Text = $"{connect} ({(connect.usedTime / 2):0} ms)";
                             labelWidget.Color = Color.LightGreen;
-                            labelWidget2.Text = $"{connect.version} | {LanguageControl.Get("NetPlayScreen", 13)} {connect.playerCount}/{connect.maxCount} | {LanguageControl.Get("NetPlayScreen", 14)}: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}{timeOfDay}{needLogin}{validTime}";
+                            labelWidget2.Text = $"{connect.version} | {LanguageControl.Get("NetPlayScreen", 13)} {connect.playerCount}/{connect.maxCount} | {LanguageControl.Get("NetPlayScreen", 14)}: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}{timeOfDay} | 季节: {seasonText}{needLogin}{validTime}";
                             break;
                         }
                     case ConnectState.Checking:

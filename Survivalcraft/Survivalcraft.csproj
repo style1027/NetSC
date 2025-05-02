@@ -53,10 +53,10 @@
     <Prefer32Bit>false</Prefer32Bit>
     <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
     <LangVersion>7.2</LangVersion>
-	<SourceDir>$(MSBuildProjectDirectory)\bin\Release</SourceDir>
-        <DestDir>$(MSBuildProjectDirectory)\..\Publish\Desktop\Content</DestDir>
-        <InnoSetupDir>$(MSBuildProjectDirectory)\..\Publish\InnoSetup\</InnoSetupDir>
-        <GenInstallerCommand>.\bin\ISCC.exe .\ScInstaller.iss</GenInstallerCommand>
+    <SourceDir>$(MSBuildProjectDirectory)\bin\Release</SourceDir>
+    <DestDir>$(MSBuildProjectDirectory)\..\Publish\Desktop\Content</DestDir>
+    <InnoSetupDir>$(MSBuildProjectDirectory)\..\Publish\InnoSetup\</InnoSetupDir>
+    <GenInstallerCommand>.\bin\ISCC.exe .\ScInstaller.iss</GenInstallerCommand>
   </PropertyGroup>
   <PropertyGroup>
     <StartupObject>Game.Program</StartupObject>
@@ -764,7 +764,7 @@
     <Compile Include="Component\ComponentBehavior.cs" />
     <Compile Include="Component\ComponentBehaviorSelector.cs" />
     <Compile Include="Component\ComponentBirdModel.cs" />
-     <Compile Include="Component\ComponentBlockEntity.cs" />
+    <Compile Include="Component\ComponentBlockEntity.cs" />
     <Compile Include="Component\ComponentBlockHighlight.cs" />
     <Compile Include="Component\ComponentBoat.cs" />
     <Compile Include="Component\ComponentBody.cs" />
@@ -774,7 +774,7 @@
     <Compile Include="Component\ComponentChest.cs" />
     <Compile Include="Component\ComponentClothing.cs" />
     <Compile Include="Component\ComponentCraftingTable.cs" />
-     <Compile Include="Component\ComponentCreativeInventory.cs" />
+    <Compile Include="Component\ComponentCreativeInventory.cs" />
     <Compile Include="Component\ComponentCreature.cs" />
     <Compile Include="Component\ComponentCreatureModel.cs" />
     <Compile Include="Component\ComponentCreatureSounds.cs" />
@@ -842,7 +842,7 @@
     <Compile Include="Component\ComponentSummonBehavior.cs" />
     <Compile Include="Component\ComponentSwimAroundBehavior.cs" />
     <Compile Include="Component\ComponentSwimAwayBehavior.cs" />
-     <Compile Include="Component\ComponentUdder.cs" />
+    <Compile Include="Component\ComponentUdder.cs" />
     <Compile Include="Component\ComponentVitalStats.cs" />
     <Compile Include="Component\ComponentVrHandsModel.cs" />
     <Compile Include="Component\ComponentWalkAroundBehavior.cs" />
@@ -1311,6 +1311,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="Content\Assets\Lang\en-US.json" />
+    <None Include="Content\Assets\Lang\pt-PT.json" />
     <None Include="Content\Assets\Lang\ru-RU.json" />
     <None Include="Content\Assets\Lang\zh-CN.json" />
     <None Include="Content\Assets\Models\Arrows.dae" />
@@ -2199,25 +2200,25 @@ if "$(ConfigurationName)" == "HotContentDebug" (call "$(SolutionDir)Survivalcraf
     <PostBuildEvent>
     </PostBuildEvent>
   </PropertyGroup>
-      <Target Name="CopyToPublish" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
-        <PropertyGroup>
-            <SourceDir>$([System.IO.Path]::GetFullPath($(MSBuildProjectDirectory)\bin\Release))</SourceDir>
-            <DestDir>$([System.IO.Path]::GetFullPath($(MSBuildProjectDirectory)\..\Publish\Desktop\Content))</DestDir>
-        </PropertyGroup>
-        <MakeDir Directories="$(DestDir)" />
-        <Exec Command="ping -n 6 127.0.0.1 > nul" />
-        <Exec Command="robocopy &quot;$(SourceDir)&quot; &quot;$(DestDir)&quot; /E /LOG+:&quot;$(DestDir)\CopyLog.txt&quot;" IgnoreExitCode="true" />
-        <Message Text="robocopy exited with code %ErrorLevel%" Importance="high" />
-    </Target>
-    <Target Name="GenInstaller" AfterTargets="CopyToPublish" Condition="'$(Configuration)' == 'Release'">
-        <PropertyGroup>
-            <InnoSetupDir>$([System.IO.Path]::GetFullPath($(MSBuildProjectDirectory)\..\Publish\InnoSetup\))</InnoSetupDir>
-            <SetupOutputFile>C:\SC-DEV\SurvivalcraftApi\Publish\Desktop\[电脑版]SCNETx25.01.17b6.exe</SetupOutputFile>
-        </PropertyGroup>
-        <MakeDir Directories="$(InnoSetupDir)" />
-        <Exec Command="ping -n 6 127.0.0.1 > nul" />
-        <Exec Command="cd /d &quot;$(InnoSetupDir)&quot; &amp;&amp; .\bin\ISCC.exe .\ScInstaller.iss" />
-        <Exec Command="if exist &quot;$(SetupOutputFile)&quot; exit 0 else exit 1" />
-        <Message Text="安装程序生成完成!" Importance="high" />
-    </Target>
+  <Target Name="CopyToPublish" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <SourceDir>$([System.IO.Path]::GetFullPath($(MSBuildProjectDirectory)\bin\Release))</SourceDir>
+      <DestDir>$([System.IO.Path]::GetFullPath($(MSBuildProjectDirectory)\..\Publish\Desktop\Content))</DestDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(DestDir)" />
+    <Exec Command="ping -n 6 127.0.0.1 &gt; nul" />
+    <Exec Command="robocopy &quot;$(SourceDir)&quot; &quot;$(DestDir)&quot; /E /LOG+:&quot;$(DestDir)\CopyLog.txt&quot;" IgnoreExitCode="true" />
+    <Message Text="robocopy exited with code %ErrorLevel%" Importance="high" />
+  </Target>
+  <Target Name="GenInstaller" AfterTargets="CopyToPublish" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <InnoSetupDir>$([System.IO.Path]::GetFullPath($(MSBuildProjectDirectory)\..\Publish\InnoSetup\))</InnoSetupDir>
+      <SetupOutputFile>C:\SC-DEV\SurvivalcraftApi\Publish\Desktop\[电脑版]SCNETx25.01.17b6.exe</SetupOutputFile>
+    </PropertyGroup>
+    <MakeDir Directories="$(InnoSetupDir)" />
+    <Exec Command="ping -n 6 127.0.0.1 &gt; nul" />
+    <Exec Command="cd /d &quot;$(InnoSetupDir)&quot; &amp;&amp; .\bin\ISCC.exe .\ScInstaller.iss" />
+    <Exec Command="if exist &quot;$(SetupOutputFile)&quot; exit 0 else exit 1" />
+    <Message Text="安装程序生成完成!" Importance="high" />
+  </Target>
 </Project>
