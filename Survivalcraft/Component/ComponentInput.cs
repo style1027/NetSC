@@ -186,6 +186,7 @@ namespace Game
                 m_playerInput.ToggleCreativeFly |= input.IsKeyDownOnce(Key.F);
                 m_playerInput.PickBlockType = input.IsMouseButtonDownOnce(MouseButton.Middle) ? new Ray3?(new Ray3(viewPosition, viewDirection)) : m_playerInput.PickBlockType;
             }
+
             if (!DialogsManager.HasDialogs(m_componentPlayer.GuiWidget) && AllowHandleInput)
             {
                 m_playerInput.ToggleInventory |= input.IsKeyDownOnce(Key.E);
@@ -197,6 +198,10 @@ namespace Game
                 m_playerInput.Drop |= input.IsKeyDownOnce(Key.Q);
                 m_playerInput.EditItem |= input.IsKeyDownOnce(Key.G);
                 m_playerInput.KeyboardHelp |= input.IsKeyDownOnce(Key.H);
+                m_playerInput.CreateTeam |= input.IsKeyDownOnce(Key.N);
+                m_playerInput.JoinTeam |= input.IsKeyDownOnce(Key.J);
+                m_playerInput.LeaveTeam |= input.IsKeyDownOnce(Key.B);
+                m_playerInput.TogglePlayerShowType |= input.IsKeyDownOnce(Key.Z);
 
                 if (input.IsKeyDownOnce(Key.Number1))
                 {

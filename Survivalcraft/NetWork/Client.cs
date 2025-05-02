@@ -102,16 +102,26 @@ namespace Game.NetWork
 
         public override bool Equals(object obj) => obj is Client c && c.ID == ID;
 
-		public override int GetHashCode() => GUID.GetHashCode();
+        public override int GetHashCode() => GUID.GetHashCode();
 
-		public static bool operator ==(Client a, Client b)
+        public static bool operator ==(Client a, Client b)
         {
-            return a is null && b is null || !(a is null) && !(b is null) && a.ID == b.ID;
+            if (ReferenceEquals(a, b))
+            {
+                return true;
+            }
+
+            if (ReferenceEquals(a, null) || ReferenceEquals(b, null))
+            {
+                return false;
+            }
+
+            return a.ID == b.ID;
         }
 
-		public static bool operator !=(Client a, Client b) => !(a == b);
+        public static bool operator !=(Client a, Client b) => !(a == b);
 
-		public override string ToString() => $"Client : {{ID : {ID}, GUID : {GUID}}}";
+        public override string ToString() => $"Client : {{ID : {ID}, GUID : {GUID}}}";
 
-	}
+    }
 }

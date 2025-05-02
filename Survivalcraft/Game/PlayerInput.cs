@@ -2,65 +2,85 @@ using Engine;
 
 namespace Game
 {
-	public struct PlayerInput
-	{
-		public Vector2 Look;
+    public struct PlayerInput
+    {
+        public Vector2 Look;
 
-		public Vector3 Move;
+        public Vector3 Move;
 
-		public Vector3 SneakMove;
+        public Vector3 SneakMove;
 
-		public Vector3? VrMove;
+        public Vector3? VrMove;
 
-		public Vector2? VrLook;
+        public Vector2? VrLook;
 
-		public Vector2 CameraLook;
+        public Vector2 CameraLook;
 
-		public Vector3 CameraMove;
+        public Vector3 CameraMove;
 
-		public Vector3 CameraSneakMove;
+        public Vector3 CameraSneakMove;
 
-		public bool ToggleCreativeFly;
+        public bool ToggleCreativeFly;
 
-		public bool ToggleSneak;
+        public bool ToggleSneak;
 
-		public bool ToggleMount;
+        public bool ToggleMount;
 
-		public bool EditItem;
+        public bool EditItem;
 
-		public bool Jump;
+        public bool Jump;
 
-		public int ScrollInventory;
+        public int ScrollInventory;
 
-		public bool ToggleInventory;
+        public bool ToggleInventory;
 
-		public bool ToggleClothing;
+        public bool ToggleClothing;
 
-		public bool TakeScreenshot;
+        public bool TakeScreenshot;
 
-		public bool SwitchCameraMode;
+        public bool SwitchCameraMode;
 
-		public bool TimeOfDay;
+        public bool TimeOfDay;
 
-		public bool Lighting;
+        public bool Lighting;
 
-		public bool KeyboardHelp;
+        public bool KeyboardHelp;
 
-		public bool GamepadHelp;
+        public bool GamepadHelp;
 
-		public Ray3? Dig;
+        /// <summary>
+        /// 创建队伍
+        /// </summary>
+        public bool CreateTeam;
 
-		public Ray3? Hit;
+        /// <summary>
+        /// 加入队伍
+        /// </summary>
+        public bool JoinTeam;
 
-		public Ray3? Aim;
+        /// <summary>
+        /// 离开队伍
+        /// </summary>
+        public bool LeaveTeam;
 
-		public Ray3? Interact;
+        /// <summary>
+        /// 切换玩家展示类型
+        /// </summary>
+        public bool TogglePlayerShowType;
 
-		public Ray3? PickBlockType;
+        public Ray3? Dig;
 
-		public bool Drop;
+        public Ray3? Hit;
 
-		public int? SelectInventorySlot;
+        public Ray3? Aim;
+
+        public Ray3? Interact;
+
+        public Ray3? PickBlockType;
+
+        public bool Drop;
+
+        public int? SelectInventorySlot;
 
         public bool Precipitation;
 

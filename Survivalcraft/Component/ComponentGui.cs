@@ -251,10 +251,10 @@ namespace Game
             //进入菜单不暂停游戏
             //foreach (Dialog dialog in DialogsManager.Dialogs)
             //{
-            //	if (dialog.ParentWidget == m_componentPlayer.GuiWidget && dialog is GameMenuDialog)
-            //	{
-            //		return true;
-            //	}
+            //    if (dialog.ParentWidget == m_componentPlayer.GuiWidget && dialog is GameMenuDialog)
+            //    {
+            //        return true;
+            //    }
             //}
             return false;
         }
@@ -587,6 +587,30 @@ namespace Game
                 {
                     DialogsManager.ShowDialog(m_componentPlayer.GuiWidget, m_keyboardHelpDialog);
                 }
+            }
+            // 创建队伍
+            if (playerInput.CreateTeam)
+            {
+                var netPanelWidget = m_componentPlayer.GuiWidget.Children.Find<NetPanelWidget>(null, throwIfNotFound: false);
+                netPanelWidget?.CreateTeam();
+            }
+            // 加入队伍
+            if (playerInput.JoinTeam)
+            {
+                var netPanelWidget = m_componentPlayer.GuiWidget.Children.Find<NetPanelWidget>(null, throwIfNotFound: false);
+                netPanelWidget?.JoinTeam();
+            }
+            // 离开队伍
+            if (playerInput.LeaveTeam)
+            {
+                var netPanelWidget = m_componentPlayer.GuiWidget.Children.Find<NetPanelWidget>(null, throwIfNotFound: false);
+                netPanelWidget?.LeaveTeam();
+            }
+            // 切换玩家展示类型
+            if (playerInput.TogglePlayerShowType)
+            {
+                var netPanelWidget = m_componentPlayer.GuiWidget.Children.Find<NetPanelWidget>(null, throwIfNotFound: false);
+                netPanelWidget?.CycleSwitch();
             }
             if (playerInput.GamepadHelp)
             {
