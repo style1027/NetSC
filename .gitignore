@@ -340,3 +340,5 @@ healthchecksdb
 ~*
 /Survivalcraft/Content.zip
 /Survivalcraft/Content.scpak
+!Publish/InnoSetup/*
+!Publish/InnoSetup/bin/*

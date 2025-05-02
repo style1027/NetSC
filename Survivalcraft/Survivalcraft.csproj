@@ -53,6 +53,10 @@
     <Prefer32Bit>false</Prefer32Bit>
     <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
     <LangVersion>7.2</LangVersion>
+	<SourceDir>$(MSBuildProjectDirectory)\bin\Release</SourceDir>
+        <DestDir>$(MSBuildProjectDirectory)\..\Publish\Desktop\Content</DestDir>
+        <InnoSetupDir>$(MSBuildProjectDirectory)\..\Publish\InnoSetup\</InnoSetupDir>
+        <GenInstallerCommand>.\bin\ISCC.exe .\ScInstaller.iss</GenInstallerCommand>
   </PropertyGroup>
   <PropertyGroup>
     <StartupObject>Game.Program</StartupObject>
@@ -2195,4 +2199,25 @@ if "$(ConfigurationName)" == "HotContentDebug" (call "$(SolutionDir)Survivalcraf
     <PostBuildEvent>
     </PostBuildEvent>
   </PropertyGroup>
+      <Target Name="CopyToPublish" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+        <PropertyGroup>
+            <SourceDir>$([System.IO.Path]::GetFullPath($(MSBuildProjectDirectory)\bin\Release))</SourceDir>
+            <DestDir>$([System.IO.Path]::GetFullPath($(MSBuildProjectDirectory)\..\Publish\Desktop\Content))</DestDir>
+        </PropertyGroup>
+        <MakeDir Directories="$(DestDir)" />
+        <Exec Command="ping -n 6 127.0.0.1 > nul" />
+        <Exec Command="robocopy &quot;$(SourceDir)&quot; &quot;$(DestDir)&quot; /E /LOG+:&quot;$(DestDir)\CopyLog.txt&quot;" IgnoreExitCode="true" />
+        <Message Text="robocopy exited with code %ErrorLevel%" Importance="high" />
+    </Target>
+    <Target Name="GenInstaller" AfterTargets="CopyToPublish" Condition="'$(Configuration)' == 'Release'">
+        <PropertyGroup>
+            <InnoSetupDir>$([System.IO.Path]::GetFullPath($(MSBuildProjectDirectory)\..\Publish\InnoSetup\))</InnoSetupDir>
+            <SetupOutputFile>C:\SC-DEV\SurvivalcraftApi\Publish\Desktop\SurvivalcraftNET2.4.exe</SetupOutputFile>
+        </PropertyGroup>
+        <MakeDir Directories="$(InnoSetupDir)" />
+        <Exec Command="ping -n 6 127.0.0.1 > nul" />
+        <Exec Command="cd /d &quot;$(InnoSetupDir)&quot; &amp;&amp; .\bin\ISCC.exe .\ScInstaller.iss" />
+        <Exec Command="if exist &quot;$(SetupOutputFile)&quot; exit 0 else exit 1" />
+        <Message Text="安装程序生成完成!" Importance="high" />
+    </Target>
 </Project>
