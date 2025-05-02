@@ -110,7 +110,7 @@ namespace Game
 
 		public bool DetermineHydration(int x, int y, int z, int steps)
 		{
-			if (steps > 0 && y > 0 && y < 510)
+			if (steps > 0 && y > 0 && y < 254)
 			{
 				if (DetermineHydrationHelper(x - 1, y, z, steps - 1))
 				{

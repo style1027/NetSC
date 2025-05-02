@@ -61,7 +61,7 @@ namespace Game
                     text = text + text2.Trim() + " ";
                 }
                 text = text.Replace("\r", "");
-                text = text.Replace("â€™", "'");
+                text = text.Replace("’", "'");
                 text = text.Replace("\\n", "\n");
                 var helpTopic = new HelpTopic
                 {

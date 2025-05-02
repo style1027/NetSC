@@ -239,7 +239,7 @@ namespace Game
 						{
 							for (int l = 0; l < 16; l++)
 							{
-								//*ptr3 = m_terrain.GetShaftValue(k + chunk.Origin.X, l + chunk.Origin.Y);
+								*ptr3 = m_terrain.GetShaftValue(k + chunk.Origin.X, l + chunk.Origin.Y);
 								ptr3++;
 							}
 						}

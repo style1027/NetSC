@@ -40,7 +40,7 @@ namespace Game
 		public void CreateFallenLeaves(Point3 p, bool applyImmediately)
 		{
 			int? num = null;
-			while (p.Y >= 1 && p.Y < 512)
+			while (p.Y >= 1 && p.Y < 256)
 			{
 				int cellValue = m_subsystemTerrain.Terrain.GetCellValue(p.X, p.Y, p.Z);
 				if (num.HasValue)

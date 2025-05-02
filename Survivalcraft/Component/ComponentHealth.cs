@@ -280,7 +280,7 @@ namespace Game
 			if (BreathingMode == BreathingMode.Air)
 			{
 				int cellContents = m_subsystemTerrain.Terrain.GetCellContents(Terrain.ToCell(position.X), Terrain.ToCell(m_componentCreature.ComponentCreatureModel.EyePosition.Y), Terrain.ToCell(position.Z));
-				Air = BlocksManager.Blocks[cellContents] is FluidBlock || position.Y > 700f ? MathUtils.Saturate(Air - dt / AirCapacity) : 1f;
+				Air = BlocksManager.Blocks[cellContents] is FluidBlock || position.Y > 259f ? MathUtils.Saturate(Air - dt / AirCapacity) : 1f;
             }
 			else if (BreathingMode == BreathingMode.Water)
 			{

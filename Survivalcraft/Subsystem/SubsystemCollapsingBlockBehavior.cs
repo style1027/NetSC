@@ -90,7 +90,7 @@ namespace Game
 				return;
 			}
 			var list = new List<MovingBlock>();
-			for (int i = p.Y; i < 512; i++)
+			for (int i = p.Y; i < 256; i++)
 			{
 				int cellValue2 = SubsystemTerrain.Terrain.GetCellValue(p.X, i, p.Z);
 				if (!IsCollapsibleBlock(cellValue2))

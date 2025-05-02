@@ -30,7 +30,7 @@ namespace Game
 		{
 			InitSubsets();
            // Draws = new Dictionary<Texture2D, TerrainGeometry[]>(); // 初始化 Draws
-        }
+		}
 
 		public void InitSubsets()
 		{
@@ -86,8 +86,8 @@ namespace Game
             }
             if (!Draws.TryGetValue(texture, out var geometries))
             {
-                geometries = new TerrainGeometry[32];
-                for (int i = 0; i < 32; i++)
+                geometries = new TerrainGeometry[16];
+                for (int i = 0; i < 16; i++)
                 {
                     var t = new TerrainGeometry(Draws, i); geometries[i] = t;
                 }

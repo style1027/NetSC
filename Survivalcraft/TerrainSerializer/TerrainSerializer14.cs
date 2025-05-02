@@ -191,7 +191,7 @@ namespace Game
 				{
 					for (int m = 0; m < 16; m++)
 					{
-						long shaftValue = terrain.GetShaftValue(l + chunk.Origin.X, m + chunk.Origin.Y);
+						int shaftValue = terrain.GetShaftValue(l + chunk.Origin.X, m + chunk.Origin.Y);
 						m_buffer[num3++] = (byte)shaftValue;
 						m_buffer[num3++] = (byte)(shaftValue >> 8);
 						m_buffer[num3++] = (byte)(shaftValue >> 16);

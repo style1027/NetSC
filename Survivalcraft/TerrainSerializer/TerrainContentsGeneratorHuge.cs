@@ -259,7 +259,7 @@ namespace Game
 
         public bool TGCavesAndPockets;
 
-        public int OceanLevel => 64 + m_worldSettings.SeaLevelOffset;
+        public int OceanLevel => 20 + m_worldSettings.SeaLevelOffset;
 
         static TerrainContentsGeneratorHuge()
         {
@@ -366,14 +366,14 @@ namespace Game
             this.TGDensityBias = 55f; //密度偏差 55
             this.TGHeightBias = 1f;  //高度偏差 1
             this.TGRiversStrength = 5f; //河流（高度）强度  原来数据1-------   
-            this.TGMountainsStrength = 380f; //山脉高度------原来220
+            this.TGMountainsStrength = 250f; //山脉高度------原来220
             this.TGMountainRangeFreq = 0.0006f;// 山脉频率 0.0006
-            this.TGMountainsPercentage = 0.2f;//山区百分比 0.15     这个是山体的宽度
-            TGMountainsDetailFreq = 0.0015f;//山体明细频率 0.003
-            TGMountainsDetailOctaves = 1;//山脉细节 3 改为0 会导致全部变成地下世界。  值越高，山体越喀斯特
-            TGMountainsDetailPersistence = 0.28f; //控制山脉细节的持久性，影响细节的显著程度。
-            TGHillsPercentage = 0.2f;//山丘百分比 0.32         0.15          
-            TGHillsStrength = 20f;//山体强度 32 
+            this.TGMountainsPercentage = 0.13f;//山区百分比 0.15     这个是山体的宽度
+            TGMountainsDetailFreq = 0.003f;//山体明细频率 0.003
+            TGMountainsDetailOctaves = 4;//山脉细节 3 改为0 会导致全部变成地下世界。
+            TGMountainsDetailPersistence = 0.53f; //控制山脉细节的持久性，影响细节的显著程度。
+            TGHillsPercentage = 0.28f;//山丘百分比 0.32         0.15          
+            TGHillsStrength = 32f;//山体强度 32 
             TGHillsOctaves = 1; //控制丘陵细节的层次或倍频程。
             TGHillsFrequency = 0.014f;//山体频率  0.014
             TGHillsPersistence = 0.5f;//山丘持久性 0.5
@@ -448,7 +448,6 @@ namespace Game
             if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //虚空模式
             GenerateSurfaceParameters(chunk, 0, 8, 16, 16);
             GenerateTerrain(chunk, 0, 8, 16, 16);
-            GenerateBasin(chunk);
         }
 
         public void GenerateChunkContentsPass3(TerrainChunk chunk)
@@ -474,7 +473,6 @@ namespace Game
             GeneratePumpkins(chunk);
             GenerateKelp(chunk);
             GenerateSeagrass(chunk);
-            //GenerateUnderwaterCoal(chunk);
             GenerateBottomSuckers(chunk);
             GenerateTraps(chunk);
             GenerateIvy(chunk);
@@ -488,7 +486,10 @@ namespace Game
         {
             int x = chunk.Origin.X; 
             int y = chunk.Origin.Y;
-            
+            if(CalculateHeight(x, y) < 66)
+            {
+                return;
+            }
             for (int i = 0; i < 16; i++)
             {
                 for (int j = 0; j < 16; j++)
@@ -499,23 +500,17 @@ namespace Game
                     bool flag = num3 < 0.29;//代表着原本就是低洼地带
                     if (flag)
                     {
-                        float oceanDistance = CalculateOceanShoreDistance(num, num2);
-                        if (oceanDistance < 23f)
-                        {
-                            // 当前点为海洋区域，跳过盆地生成
-                            continue;
-                        }
                         float num4 = MathUtils.Pow((0.3f - num3 + 0.01f) * 125f, 2f) / 100f;
                         bool flag2 = num4 > 1f;
                         if (flag2)
                         {
                             num4 = 1f;
                         }
-                        int num5 = (int)(num4 * 20f);//深度
+                        int num5 = (int)(num4 * 10f);//深度
                         int num6 = 0;
                         int num7 = 0;
                         bool flag3 = false;
-                        for (int k = 500; k > 0; k--)
+                        for (int k = 245; k > 0; k--)
                         {
                             int cellContentsFast = chunk.GetCellContentsFast(i, k, j);
                             bool flag4 = cellContentsFast != 0;
@@ -584,17 +579,7 @@ namespace Game
 
         public float CalculateMountainRangeFactor(float x, float z)
         {
-            float baseNoise = SimplexNoise.OctavedNoise(
-         x + m_mountainsOffset.X,
-         z + m_mountainsOffset.Y,
-         TGMountainRangeFreq / TGBiomeScaling,
-         3,
-         1.91f,
-         0.75f,
-         ridged: true
-     );
-            // 添加平滑函数
-            return MathUtils.SmoothStep(0.0f, 1.0f, baseNoise);
+            return SimplexNoise.OctavedNoise(x + m_mountainsOffset.X, z + m_mountainsOffset.Y, TGMountainRangeFreq / TGBiomeScaling, 3, 1.91f, 0.75f, ridged: true);
         }
 
         public float CalculateHeight(float x, float z)
@@ -608,14 +593,11 @@ namespace Game
             float v = CalculateMountainRangeFactor(x, z);
             float f = (1f - num3) * SimplexNoise.OctavedNoise(x, z, 0.001f / TGBiomeScaling, 2, 2f, 0.5f);
             float f2 = (1f - num3) * SimplexNoise.OctavedNoise(x, z, 0.0017f / TGBiomeScaling, 2, 4f, 0.7f);
-            float num7 = (1f - num6) * (1f - num3) * Squish(v, 1f - TGHillsPercentage, 1f - TGMountainsPercentage*0.8f);//new
-            float num8 = (1f - num6) * Squish(v, 1f - TGMountainsPercentage*0.8f, 1f);
+            float num7 = (1f - num6) * (1f - num3) * Squish(v, 1f - TGHillsPercentage, 1f - TGMountainsPercentage);
+            float num8 = (1f - num6) * Squish(v, 1f - TGMountainsPercentage, 1f);
             float num9 = 1f * SimplexNoise.OctavedNoise(x, z, TGHillsFrequency, TGHillsOctaves, 1.93f, TGHillsPersistence);
             float amplitudeStep = MathUtils.Lerp(0.75f * TGMountainsDetailPersistence, 1.33f * TGMountainsDetailPersistence, f);
-
             float num10 = 1.5f * SimplexNoise.OctavedNoise(x, z, TGMountainsDetailFreq, TGMountainsDetailOctaves, 1.98f, amplitudeStep) - 0.5f;
-            //num10 = MathUtils.SmoothStep(-1f,1f, num10); // 平滑处理
-
             float num11 = MathUtils.Lerp(80f, 35f, MathUtils.Saturate(1f * num8 + 0.5f * num7 + MathUtils.Saturate(1f - num2 / 30f)));
             float x2 = MathUtils.Lerp(-2f, -4f, MathUtils.Saturate(num8 + 0.5f * num7));
             float num12 = MathUtils.Saturate(1.5f - num11 * MathUtils.Abs(2f * SimplexNoise.OctavedNoise(x + m_riversOffset.X, z + m_riversOffset.Y, 0.001f, 4, 2f, 0.5f) - 1f));
@@ -627,7 +609,7 @@ namespace Game
             float f3 = TGRiversStrength * num12;
             float num18 = num13 + num14 + num15 + num17 + num16;
             float num19 = MathUtils.Min(MathUtils.Lerp(num18, x2, f3), num18);
-            return MathUtils.Clamp(64f + num19, 10f, 510f);
+            return MathUtils.Clamp(64f + num19, 10f, 251f);
         }
 
         public int CalculateTemperature(float x, float z)
@@ -755,7 +737,7 @@ namespace Game
                     grid2d2.Set(j, i, CalculateMountainRangeFactor(j + num3, i + num4));
                 }
             }
-            Grid3d grid3d = new Grid3d(num / 4 + 1, 65, num2 / 4 + 1);
+            Grid3d grid3d = new Grid3d(num / 4 + 1, 33, num2 / 4 + 1);
             for (int k = 0; k < grid3d.SizeX; k++)
             {
                 for (int l = 0; l < grid3d.SizeZ; l++)
@@ -768,12 +750,9 @@ namespace Game
                     for (int m = 0; m < grid3d.SizeY; m++)
                     {
                         int num9 = m * 8;
-                        float num10 = TGTurbulenceStrength * num8 * MathUtils.Saturate(num7 - (float)num9) * (2f * SimplexNoise.NewOctavedNoise(num5, num9, num6, TGTurbulenceFreq, TGTurbulenceOctaves, 4f, TGTurbulencePersistence) - 1f);
+                        float num10 = TGTurbulenceStrength * num8 * MathUtils.Saturate(num7 - (float)num9) * (2f * SimplexNoise.OctavedNoise(num5, num9, num6, TGTurbulenceFreq, TGTurbulenceOctaves, 4f, TGTurbulencePersistence) - 1f);
                         float num11 = (float)num9 + num10;
                         float num12 = num7 - num11;
-                        num12 = MathUtils.Lerp(num12, MathUtils.SmoothStep(0f, 1f, num12), 0.5f); // 添加平滑过渡
-                        float baseWidth = MathUtils.Lerp(0.5f, 1.0f, Squish(v, 0.8f, 1.0f));
-                        num12 += baseWidth; // 增加基底宽度
                         num12 += MathUtils.Max(4f * (TGDensityBias - (float)num9), 0f);
                         grid3d.Set(k, m, l, num12);
                     }
@@ -859,8 +838,8 @@ namespace Game
                 {
                     int num = i + chunk.Origin.X;
                     int num2 = j + chunk.Origin.Y;
-                    int num3 = TerrainChunk.CalculateCellIndex(i, 510, j);
-                    int num4 = 510;
+                    int num3 = TerrainChunk.CalculateCellIndex(i, 254, j);
+                    int num4 = 254;
                     while (num4 >= 0)
                     {
                         int num5 = Terrain.ExtractContents(chunk.GetCellValueFast(num3));
@@ -895,7 +874,7 @@ namespace Game
                             {
                                 int num8 = temperature / 4;
                                 int num9;
-                                if (num4 + 1 < 511)
+                                if (num4 + 1 < 255)
                                 {
                                     num9 = chunk.GetCellContentsFast(i, num4 + 1, j);
                                 }
@@ -904,24 +883,14 @@ namespace Game
                                     num9 = 0;
                                 }
 
-                                if (num4 > 400 && SubsystemWeather.IsPlaceFrozen(temperature, num4))//如果高度大于170且为冰封区
+                                if (num4 > 170 && SubsystemWeather.IsPlaceFrozen(temperature, num4))//如果高度大于170且为冰封区
                                 {
                                     num7 = 62;//设置为冰块
                                 }
-                               
-                                //else if (num9 != 18 || humidity >= 2 ||num4<=300)
-                                //{
-                                //    if(num4>200)
-                                //    {
-                                //        int a = 0;
-                                //    }
-                                //    num7 = 2;//泥土
-                                //}
-                                else if ((num4 < 400 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1)
+                                else if ((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1)
                                 {
                                     num7 = 66;//石灰石
                                 }
-
                                 else if (num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0)
                                 {
                                     num7 = 2;//泥土
@@ -930,14 +899,6 @@ namespace Game
                                 {
                                     num7 = 72;//粘土
                                 }
-                                //if (num9 != 18 || num4 <= 300&&num4>=118)
-                                //{
-                                //    if (num4 > 200)
-                                //    {
-                                //        int a = 0;
-                                //    }
-                                //    num7 = 2;//泥土
-                                //}
                             }
                             int num10;
                             if (num7 == 62)
@@ -983,55 +944,53 @@ namespace Game
                 for (int j = y - 1; j <= y + 1; j++)
                 {
                     Random random = new Random(m_seed + i + 119 * j);
-                    
+                    int num = random.Int(0, 10);
+                    for (int k = 0; k < num; k++)
+                    {
+                        random.Int(0, 1);
+                    }
                     float num2 = CalculateMountainRangeFactor(i * 16, j * 16);
-                    int num3 = (int)(20f + 3f * num2 * SimplexNoise.OctavedNoise(i, j, 0.33f, 1, 1f, 1f));
+                    int num3 = (int)(5f + 3f * num2 * SimplexNoise.OctavedNoise(i, j, 0.33f, 1, 1f, 1f));
                     for (int l = 0; l < num3; l++)
                     {
                         int x2 = i * 16 + random.Int(0, 15);
-                        int y2 = random.Int(5, 500);
+                        int y2 = random.Int(5, 200);
                         int z = j * 16 + random.Int(0, 15);
                         m_coalBrushes[random.Int(0, m_coalBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z, 3);
-                        m_coalBrushes[random.Int(0, m_coalBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z, 67);
                     }
-                    int num4 = (int)(16f + 2f * num2 * SimplexNoise.OctavedNoise(i + 1211, j + 396, 0.33f, 1, 1f, 1f));
+                    int num4 = (int)(6f + 2f * num2 * SimplexNoise.OctavedNoise(i + 1211, j + 396, 0.33f, 1, 1f, 1f));
                     for (int m = 0; m < num4; m++)
                     {
                         int x3 = i * 16 + random.Int(0, 15);
-                        int y3 = random.Int(20, 400);
+                        int y3 = random.Int(20, 65);
                         int z2 = j * 16 + random.Int(0, 15);
                         m_copperBrushes[random.Int(0, m_copperBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z2, 3);
-                        m_copperBrushes[random.Int(0, m_copperBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z2, 67);
-
-
                     }
-                    int num5 = (int)(15f + 2f * num2 * SimplexNoise.OctavedNoise(i + 713, j + 211, 0.33f, 1, 1f, 1f));
+                    int num5 = (int)(5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 713, j + 211, 0.33f, 1, 1f, 1f));
                     for (int n = 0; n < num5; n++)
                     {
                         int x4 = i * 16 + random.Int(0, 15);
-                        int y4 = random.Int(2, 400);
+                        int y4 = random.Int(2, 40);
                         int z3 = j * 16 + random.Int(0, 15);
                         m_ironBrushes[random.Int(0, m_ironBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z3, 67);
-                        m_ironBrushes[random.Int(0, m_ironBrushes.Count - 1)].PaintFastSelective(chunk, x4, y4, z3, 3);
                     }
-                    int num6 = (int)(13f + 3f * num2 * SimplexNoise.OctavedNoise(i + 915, j + 272, 0.33f, 1, 1f, 1f));
+                    int num6 = (int)(3f + 3f * num2 * SimplexNoise.OctavedNoise(i + 915, j + 272, 0.33f, 1, 1f, 1f));
                     for (int num7 = 0; num7 < num6; num7++)
                     {
                         int x5 = i * 16 + random.Int(0, 15);
-                        int y5 = random.Int(50, 400);
+                        int y5 = random.Int(50, 90);
                         int z4 = j * 16 + random.Int(0, 15);
                         m_saltpeterBrushes[random.Int(0, m_saltpeterBrushes.Count - 1)].PaintFastSelective(chunk, x5, y5, z4, 4);
                     }
-                    int num8 = (int)(13f + 2f * num2 * SimplexNoise.OctavedNoise(i + 711, j + 1194, 0.33f, 1, 1f, 1f));
+                    int num8 = (int)(3f + 2f * num2 * SimplexNoise.OctavedNoise(i + 711, j + 1194, 0.33f, 1, 1f, 1f));
                     for (int num9 = 0; num9 < num8; num9++)
                     {
                         int x6 = i * 16 + random.Int(0, 15);
-                        int y6 = random.Int(2, 400);
+                        int y6 = random.Int(2, 40);
                         int z5 = j * 16 + random.Int(0, 15);
                         m_sulphurBrushes[random.Int(0, m_sulphurBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z5, 67);
-                        m_sulphurBrushes[random.Int(0, m_sulphurBrushes.Count - 1)].PaintFastSelective(chunk, x6, y6, z5, 63);
                     }
-                    int num10 = (int)(1.5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 432, j + 907, 0.33f, 1, 1f, 1f));
+                    int num10 = (int)(0.5f + 2f * num2 * SimplexNoise.OctavedNoise(i + 432, j + 907, 0.33f, 1, 1f, 1f));
                     for (int num11 = 0; num11 < num10; num11++)
                     {
                         int x7 = i * 16 + random.Int(0, 15);
@@ -1039,14 +998,13 @@ namespace Game
                         int z6 = j * 16 + random.Int(0, 15);
                         m_diamondBrushes[random.Int(0, m_diamondBrushes.Count - 1)].PaintFastSelective(chunk, x7, y7, z6, 67);
                     }
-                    int num12 = (int)(13f + 2f * num2 * SimplexNoise.OctavedNoise(i + 799, j + 131, 0.33f, 1, 1f, 1f));
+                    int num12 = (int)(3f + 2f * num2 * SimplexNoise.OctavedNoise(i + 799, j + 131, 0.33f, 1, 1f, 1f));
                     for (int num13 = 0; num13 < num12; num13++)
                     {
                         int x8 = i * 16 + random.Int(0, 15);
-                        int y8 = random.Int(2, 400);
+                        int y8 = random.Int(2, 50);
                         int z7 = j * 16 + random.Int(0, 15);
                         m_germaniumBrushes[random.Int(0, m_germaniumBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z7, 67);
-                        m_germaniumBrushes[random.Int(0, m_germaniumBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z7, 3);
                     }
                 }
             }
@@ -1074,21 +1032,21 @@ namespace Game
                     for (int l = 0; l < 5; l++)
                     {
                         int x = num * 16 + random.Int(0, 15);
-                        int y = random.Int(50, 400);
+                        int y = random.Int(50, 150);
                         int z = num2 * 16 + random.Int(0, 15);
                         m_dirtPocketBrushes[random.Int(0, m_dirtPocketBrushes.Count - 1)].PaintFastSelective(chunk, x, y, z, 3);
                     }
                     for (int m = 0; m < 30; m++)
                     {
                         int x2 = num * 16 + random.Int(0, 15);
-                        int y2 = random.Int(20, 400);
+                        int y2 = random.Int(20, 160);
                         int z2 = num2 * 16 + random.Int(0, 15);
                         m_gravelPocketBrushes[random.Int(0, m_gravelPocketBrushes.Count - 1)].PaintFastSelective(chunk, x2, y2, z2, 3);
                     }
                     for (int n = 0; n < 5; n++)
                     {
                         int x3 = num * 16 + random.Int(0, 15);
-                        int y3 = random.Int(10, 400);
+                        int y3 = random.Int(10, 200);
                         int z3 = num2 * 16 + random.Int(0, 15);
                         m_limestonePocketBrushes[random.Int(0, m_limestonePocketBrushes.Count - 1)].PaintFastSelective(chunk, x3, y3, z3, 3);
                     }
@@ -1116,28 +1074,28 @@ namespace Game
                     for (int num8 = 0; num8 < 3; num8++)
                     {
                         int x7 = num * 16 + random.Int(0, 15);
-                        int y7 = random.Int(20, 100);
+                        int y7 = random.Int(20, 40);
                         int z7 = num2 * 16 + random.Int(0, 15);
                         m_basaltPocketBrushes[random.Int(0, m_basaltPocketBrushes.Count - 1)].PaintFastSelective(chunk, x7, y7, z7, 3);
                     }
                     for (int num9 = 0; num9 < 6; num9++)
                     {
                         int x8 = num * 16 + random.Int(0, 15);
-                        int y8 = random.Int(4, 400);
+                        int y8 = random.Int(4, 50);
                         int z8 = num2 * 16 + random.Int(0, 15);
                         m_granitePocketBrushes[random.Int(0, m_granitePocketBrushes.Count - 1)].PaintFastSelective(chunk, x8, y8, z8, 67);
                     }
                     for (int num10 = 0; num10 < 30; num10++)
                     {
                         int x9 = num * 16 + random.Int(0, 15);
-                        int y9 = random.Int(4, 400);
+                        int y9 = random.Int(4, 180);
                         int z9 = num2 * 16 + random.Int(0, 15);
                         m_gravelPocketBrushes[random.Int(0, m_gravelPocketBrushes.Count - 1)].PaintFastSelective(chunk, x9, y9, z9, 67);
                     }
                     if (random.Bool(0.02f + 0.01f * num4))
                     {
                         int num11 = num * 16;
-                        int num12 = random.Int(30, 35);
+                        int num12 = random.Int(40, 60);
                         int num13 = num2 * 16;
                         int num14 = random.Int(1, 3);
                         for (int num15 = 0; num15 < num14; num15++)
@@ -1309,9 +1267,9 @@ namespace Game
                                 Length = random.Int(40, 180)
                             });
                         }
-                        if (cavePoint.StepsTaken >= cavePoint.Length || MathUtils.Abs(num9) > 100f || MathUtils.Abs(num10) > 100f || cavePoint.Position.Y < 5f || cavePoint.Position.Y > 500f)
+                        if (cavePoint.StepsTaken >= cavePoint.Length || MathUtils.Abs(num9) > 34f || MathUtils.Abs(num10) > 34f || cavePoint.Position.Y < 5f || cavePoint.Position.Y > 246f)
                         {
-                            if (list.Count < 20) // Ensure we do not exceed a reasonable number of cave points MathUtils.Abs(num9) > 34f || MathUtils.Abs(num10) > 34f ||
+                            if (list.Count < 20) // Ensure we do not exceed a reasonable number of cave points
                             {
                                 list.Add(new CavePoint
                                 {
@@ -1561,7 +1519,7 @@ namespace Game
                     {
                         chunk.SetCellValueFast(i, k, j, value);
                     }
-                    chunk.SetCellValueFast(i, 511, j, 0);
+                    chunk.SetCellValueFast(i, 255, j, 0);
                 }
             }
         }
@@ -1577,7 +1535,7 @@ namespace Game
             {
                 for (int j = 0; j < 16; j++)
                 {
-                    for (int num = 500; num >= 0; num--)
+                    for (int num = 254; num >= 0; num--)
                     {
                         int cellValueFast = chunk.GetCellValueFast(i, num, j);
                         int num2 = Terrain.ExtractContents(cellValueFast);
@@ -1593,10 +1551,6 @@ namespace Game
                                     chunk.SetCellValueFast(i, num + 1, j, num3);
                                 }
                                 if (num2 == 2)
-                                {
-                                    chunk.SetCellValueFast(i, num, j, Terrain.MakeBlockValue(8, 0, 0));
-                                }
-                                if (num2 == 3&&num>118&&num<301)
                                 {
                                     chunk.SetCellValueFast(i, num, j, Terrain.MakeBlockValue(8, 0, 0));
                                 }
@@ -1926,66 +1880,7 @@ namespace Game
                 }
             }
         }
-        public void GenerateUnderwaterCoal(TerrainChunk chunk)
-        {
-            
 
-            int x = chunk.Coords.X;
-            int y = chunk.Coords.Y;
-            Random random = new Random(m_seed + x + 11111 * y);
-
-            for (int i = 0; i < 4; i++) // 每个区块生成 4 个煤炭群
-            {
-                int num = random.Int(1, 14);
-                int num2 = random.Int(1, 14);
-                int num3 = chunk.Origin.X + num;
-                int num4 = chunk.Origin.Y + num2;
-
-               // bool nearShore = CalculateOceanShoreDistance(num3, num4) < 10f;
-                int clusterSize = random.Int(2, 5); // 每个煤炭群包含 2 到 5 个方块
-
-                for (int j = 0; j < clusterSize; j++)
-                {
-                    int x2 = num + random.Int(-1, 1);
-                    int z = num2 + random.Int(-1, 1);
-                    int waterDepth = 0;
-
-                    for (int yLevel = 254; yLevel >= 0; yLevel--)
-                    {
-                        int blockId = Terrain.ExtractContents(chunk.GetCellValueFast(x2, yLevel, z));
-
-                        switch (blockId)
-                        {
-                            case 18: // 水体
-                                waterDepth++;
-                                if (waterDepth > 32)
-                                {
-                                    break;
-                                }
-                                continue;
-
-                            default:
-                                // 如果水体下方是泥土、沙子或花岗岩，则生成煤炭
-                                if (waterDepth > 9 && (blockId == 2 || blockId == 7 || blockId == 3))
-                                {
-                                    int coalCount = random.Int(1, MathUtils.Min(waterDepth, 5)); // 煤炭数量
-                                    for (int k = 0; k < coalCount; k++)
-                                    {
-                                        chunk.SetCellValueFast(x2, yLevel -2 + k, z, Terrain.MakeBlockValue(16)); // 煤炭方块
-                                        //m_coalBrushes[random.Int(0, m_coalBrushes.Count - 1)].PaintFastSelective(chunk, x2, yLevel, z, 3);
-                                        //m_coalBrushes[random.Int(0, m_coalBrushes.Count - 1)].PaintFastSelective(chunk, x2, yLevel, z, 2);
-                                    }
-                                }
-                                break;
-
-                            case 0: // 空气
-                                continue;
-                        }
-                        break;
-                    }
-                }
-            }
-        }
         public void GenerateIvy(TerrainChunk chunk)
         {
             if (!TGExtras)
@@ -2342,7 +2237,7 @@ namespace Game
                     {
                         continue;
                     }
-                    for (int k = num + 1; k < 511; k++)
+                    for (int k = num + 1; k < 256; k++)
                     {
                         if (Terrain.ExtractContents(chunk.GetCellValueFast(i, k, j)) == 0)
                         {
@@ -2353,9 +2248,9 @@ namespace Game
                     }
                 }
             }
-            if (num >= 400 && num <= 511 && point.X >= 1 && point.X < 15 && point.Y >= 1 && point.Y < 15)
+            if (num >= 190 && num <= 255 && point.X >= 1 && point.X < 15 && point.Y >= 1 && point.Y < 15)
             {
-                int data = MathUtils.Clamp((int)(4f * MathUtils.LinearStep(400f, 512f, num)), 0, 3);
+                int data = MathUtils.Clamp((int)(4f * MathUtils.LinearStep(190f, 256f, num)), 0, 3);
                 chunk.SetCellValueFast(point.X, num, point.Y, Terrain.MakeBlockValue(258, 0, data));
             }
         }
@@ -2368,7 +2263,7 @@ namespace Game
                 {
                     int num = i + chunk.Origin.X;
                     int num2 = j + chunk.Origin.Y;
-                    for (int num3 = 510; num3 >= 0; num3--)
+                    for (int num3 = 254; num3 >= 0; num3--)
                     {
                         int cellValueFast = chunk.GetCellValueFast(i, num3, j);
                         int num4 = Terrain.ExtractContents(cellValueFast);
@@ -2421,9 +2316,9 @@ namespace Game
             {
                 for (int j = 0; j < 16; j++)
                 {
-                    int num = TerrainChunk.CalculateCellIndex(i, 511, j);
+                    int num = TerrainChunk.CalculateCellIndex(i, 255, j);
                     int num2 = 0;
-                    int num3 = 511;
+                    int num3 = 255;
                     while (num3 >= 0)
                     {
                         int num4 = Terrain.ExtractContents(chunk.GetCellValueFast(num));
@@ -2446,9 +2341,9 @@ namespace Game
             {
                 for (int j = 0; j < 16; j++)
                 {
-                    int num = TerrainChunk.CalculateCellIndex(i, 511, j);
+                    int num = TerrainChunk.CalculateCellIndex(i, 255, j);
                     int num2 = 0;
-                    int num3 = 511;
+                    int num3 = 255;
                     while (num3 >= 0)
                     {
                         int cellValueFast = chunk.GetCellValueFast(num);

@@ -35,7 +35,7 @@ namespace Game.NetWork.Packages
         public int[] Shafts;
 
         public int m_X;
-        public int m_Y;
+        public byte m_Y;
         public int m_Z;
         public int m_value;
 
@@ -78,7 +78,7 @@ namespace Game.NetWork.Packages
         {
             m_type = request ? DataType.RequestChangeCell : DataType.ChangeCell;
             m_X = x;
-            m_Y = y;
+            m_Y = (byte)y;
             m_Z = z;
             m_value = v;
         }
@@ -120,7 +120,7 @@ namespace Game.NetWork.Packages
                     foreach (CellChange cellChange in cellChanges)
                     {
                         writer.Write(cellChange.X);
-                        writer.Write(cellChange.Y);
+                        writer.Write((byte)cellChange.Y);
                         writer.Write(cellChange.Z);
                         writer.Write(cellChange.Value);
                     }
@@ -148,7 +148,7 @@ namespace Game.NetWork.Packages
                 case DataType.RequestChangeCell:
                 case DataType.ChangeCell:
                     m_X = reader.ReadInt32();
-                    m_Y = reader.ReadInt32();
+                    m_Y = reader.ReadByte();
                     m_Z = reader.ReadInt32();
                     m_value = reader.ReadInt32();
                     break;
@@ -166,7 +166,7 @@ namespace Game.NetWork.Packages
                     {
                         CellChange cellChange = new CellChange();
                         cellChange.X = reader.ReadInt32();
-                        cellChange.Y = reader.ReadInt32();
+                        cellChange.Y = reader.ReadByte();
                         cellChange.Z = reader.ReadInt32();
                         cellChange.Value = reader.ReadInt32();
                         cellChanges.Add(cellChange);
@@ -193,13 +193,13 @@ namespace Game.NetWork.Packages
         {
             var p = reader.ReadPoint2();
             TerrainChunk chunk = new TerrainChunk(null, p.X, p.Y);
-            for (int i = 0; i < 131072; i++)
+            for (int i = 0; i < 65536; i++)
             {
                 chunk.Cells[i] = reader.ReadInt32();
             }
-            for (int i = 0; i < 512; i++)
+            for (int i = 0; i < 256; i++)
             {
-                chunk.Shafts[i] = reader.ReadInt64();
+                chunk.Shafts[i] = reader.ReadInt32();
             }
             Chunks.Add(chunk);
         }

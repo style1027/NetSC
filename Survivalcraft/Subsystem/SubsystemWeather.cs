@@ -153,7 +153,7 @@ namespace Game
 
 		public PrecipitationShaftInfo GetPrecipitationShaftInfo(int x, int z)
 		{
-			long shaftValue = SubsystemTerrain.Terrain.GetShaftValue(x, z);
+			int shaftValue = SubsystemTerrain.Terrain.GetShaftValue(x, z);
 			int seasonalTemperature = SubsystemTerrain.Terrain.GetSeasonalTemperature(shaftValue);
 			int num = Terrain.ExtractTopHeight(shaftValue);
 			PrecipitationShaftInfo result;
@@ -219,7 +219,11 @@ namespace Game
 
         public void ManualFogStart()
         {
-            
+            if (NetWork.CommonLib.WorkType == (NetWork.WorkType.Client))//如果是客户端，不执行开启天气
+            {
+				return;
+
+            }
             m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime;
             m_fogEndTime = double.PositiveInfinity;
             m_fogRampTime = 3f;
@@ -227,7 +231,11 @@ namespace Game
 
         public void ManualFogEnd()
         {
-            
+            if (NetWork.CommonLib.WorkType == (NetWork.WorkType.Client))//如果是客户端，不执行开启天气
+            {
+                return;
+
+            }
             m_fogRampTime = 3f;
             m_fogEndTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)m_fogRampTime;
 
@@ -301,41 +309,55 @@ namespace Game
 				}
 			}
 		}
-		
+		public void UpdateFogNet(float dt)
+		{
+            FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
+            if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
+            {
+                if (IsFogStarted)
+                {
+                    FogIntensity = MathUtils.Saturate(FogIntensity + dt / m_fogRampTime);
+                    FogProgress += dt / (float)(m_fogEndTime - m_fogStartTime);
+                }
+                else
+                {
+                    FogIntensity = MathUtils.Saturate(FogIntensity - dt / m_fogRampTime);
+                }
+            }
+            else
+            {
+                FogIntensity = 0f;
+            }
+        }
         public void UpdateFog(float dt)
         {
             
             if (m_subsystemGameInfo.TotalElapsedGameTime > m_fogEndTime)
             {
-                //客户端禁用天气生成
-                //客户端禁用天气生成
-                if (NetWork.CommonLib.WorkType != (NetWork.WorkType.Client))//如果是客户端，不执行开启天气
-				{
-                    float num = ((m_subsystemSeasons.Season == Season.Autumn || m_subsystemSeasons.Season == Season.Winter) ? 1.75f : 1f);
-                    if (m_fogEndTime == 0.0 && m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
-                    {
-                        m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(1f, 10f) / num);//1,10
-                    }
-                    else
-                    {
-                        m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(10f, 40f) / num);//10,40
-                    }
-                    m_fogEndTime = m_fogStartTime + (double)(60f * m_random.Float(4f, 8f) * num);//4,8
-                    m_fogRampTime = m_random.Float(20f, 40f);
-                    FogProgress = 0f;
-
-                    Log.Information($"雾气信息: 开始时间={m_fogStartTime}, 结束={m_fogEndTime},当前时间={m_subsystemGameInfo.TotalElapsedGameTime}");
-
-                    NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(m_fogStartTime, m_fogRampTime, m_fogEndTime));
+				//客户端禁用天气生成
+				
+                float num = ((m_subsystemSeasons.Season == Season.Autumn || m_subsystemSeasons.Season == Season.Winter) ? 1.75f : 1f);
+                if (m_fogEndTime == 0.0 && m_subsystemGameInfo.WorldSettings.StartingPositionMode == StartingPositionMode.Hard)
+                {
+                    m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(1f, 10f) / num);
                 }
+                else
+                {
+                    m_fogStartTime = m_subsystemGameInfo.TotalElapsedGameTime + (double)(60f * m_random.Float(10f, 40f) / num);
+                }
+                m_fogEndTime = m_fogStartTime + (double)(60f * m_random.Float(4f, 8f) * num);
+                m_fogRampTime = m_random.Float(20f, 40f);
+                FogProgress = 0f;
                    
+               
+                
+                
+
+                    
+                NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemWeatherPackage(m_fogStartTime, m_fogRampTime, m_fogEndTime));
             }
-			//if(Time.PeriodicEvent(20.0,0.0))
-			//{
-   //             Log.Information($"客户端雾气预报: 当前时间={m_subsystemGameInfo.TotalElapsedGameTime}");
-   //         }
-           
-            FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
+			
+				FogSeed = MathUtils.Hash((int)MathUtils.Remainder(m_fogStartTime, 1000000.0));
                 if (m_subsystemGameInfo.WorldSettings.AreWeatherEffectsEnabled)
                 {
                     if (IsFogStarted)
@@ -464,9 +486,15 @@ namespace Game
 			{
 				m_rainSound.Pause();
 			}
-            
+            if (NetWork.CommonLib.WorkType == (NetWork.WorkType.Client))//如果是客户端，不执行开启天气
+            {
+                UpdateFogNet(dt);
+                
+            }
+			else
+			{
 				UpdateFog(dt);
-            
+            }
            
         }
 

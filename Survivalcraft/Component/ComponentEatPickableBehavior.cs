@@ -292,7 +292,7 @@ namespace Game
 			foreach (Pickable key in m_pickables.Keys)
 			{
 				float num = Vector3.DistanceSquared(position, key.Position);
-				if (m_random.Float(0f, 1f) > num / 512f)
+				if (m_random.Float(0f, 1f) > num / 256f)
 				{
 					return key;
 				}
@@ -303,7 +303,7 @@ namespace Game
 		public bool TryAddPickable(Pickable pickable)
 		{
 			Block block = BlocksManager.Blocks[Terrain.ExtractContents(pickable.Value)];
-			if (m_foodFactors[(int)block.FoodType] > 0f && Vector3.DistanceSquared(pickable.Position, m_componentCreature.ComponentBody.Position) < 512f)
+			if (m_foodFactors[(int)block.FoodType] > 0f && Vector3.DistanceSquared(pickable.Position, m_componentCreature.ComponentBody.Position) < 256f)
 			{
 				m_pickables.Add(pickable, value: true);
 				return true;

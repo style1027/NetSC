@@ -128,7 +128,7 @@ namespace Game
                     m.Translation = m_componentPlayer.ComponentCreatureModel.EyePosition;
                     if (m_value != 0)
                     {
-                        if (num5 >= 0 && num5 <= 511)
+                        if (num5 >= 0 && num5 <= 255)
                         {
                             TerrainChunk chunkAtCell = m_subsystemTerrain.Terrain.GetChunkAtCell(x, z);
                             if (chunkAtCell != null && chunkAtCell.State >= TerrainChunkState.InvalidVertices1)

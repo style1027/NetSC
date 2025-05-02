@@ -41,7 +41,7 @@ namespace Game
 			int num4 = (int)MathUtils.Ceiling(p.Y);
 			int z = (int)MathUtils.Ceiling(p.Z);
 			Terrain terrain = subsystemTerrain.Terrain;
-			if (num2 >= 0 && num4 <= 511)
+			if (num2 >= 0 && num4 <= 255)
 			{
 				TerrainChunk chunkAtCell = terrain.GetChunkAtCell(num, num3);
 				TerrainChunk chunkAtCell2 = terrain.GetChunkAtCell(x, num3);

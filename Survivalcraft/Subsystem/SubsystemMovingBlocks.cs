@@ -596,7 +596,6 @@ namespace Game
 
 		public void GenerateGeometry(MovingBlockSet movingBlockSet)
 		{
-
 			Point3 point = default(Point3);
 			point.X = ((movingBlockSet.CurrentVelocity.X > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.X)) : (point.X = (int)MathUtils.Ceiling(movingBlockSet.Position.X)));
 			point.Y = ((movingBlockSet.CurrentVelocity.Y > 0f) ? ((int)MathUtils.Floor(movingBlockSet.Position.Y)) : (point.Y = (int)MathUtils.Ceiling(movingBlockSet.Position.Y)));
@@ -607,9 +606,8 @@ namespace Game
 			}
 			Point3 p = new Point3(movingBlockSet.Box.Left, movingBlockSet.Box.Top, movingBlockSet.Box.Near);
 			Point3 point2 = new Point3(movingBlockSet.Box.Width, movingBlockSet.Box.Height, movingBlockSet.Box.Depth);
-			point2.Y = MathUtils.Min(point2.Y, 510);
-            int numk = point.Y + p.Y;
-            if (m_blockGeometryGenerator == null)
+			point2.Y = MathUtils.Min(point2.Y, 254);
+			if (m_blockGeometryGenerator == null)
 			{
 				int x = 2;
 				x = (int)MathUtils.NextPowerOf2((uint)x);
@@ -629,7 +627,7 @@ namespace Game
 				{
 					int x2 = k + p.X + point.X - 1;
 					int z = l + p.Z + point.Z - 1;
-					long shaftValue = terrain.GetShaftValue(x2, z);
+					int shaftValue = terrain.GetShaftValue(x2, z);
 					m_blockGeometryGenerator.Terrain.SetTemperature(k, l, Terrain.ExtractTemperature(shaftValue));
 					m_blockGeometryGenerator.Terrain.SetHumidity(k, l, Terrain.ExtractHumidity(shaftValue));
 					for (int m = 0; m < point2.Y + 2; m++)
@@ -659,16 +657,12 @@ namespace Game
 				{
 					for (int num2 = 1; num2 < point2.Z + 1; num2++)
 					{
-                        if (num + numk > 0 && num + numk < 511)
+						int cellValueFast = m_blockGeometryGenerator.Terrain.GetCellValueFast(n, num, num2);
+						int num3 = Terrain.ExtractContents(cellValueFast);
+						if (num3 != 0)
 						{
-                            int cellValueFast = m_blockGeometryGenerator.Terrain.GetCellValueFast(n, num, num2);
-                            int num3 = Terrain.ExtractContents(cellValueFast);
-                            if (num3 != 0)
-                            {
-                                BlocksManager.Blocks[num3].GenerateTerrainVertices(m_blockGeometryGenerator, movingBlockSet.Geometry, cellValueFast, n, num, num2);
-                            }
-                        }
-                            
+							BlocksManager.Blocks[num3].GenerateTerrainVertices(m_blockGeometryGenerator, movingBlockSet.Geometry, cellValueFast, n, num, num2);
+						}
 					}
 				}
 			}

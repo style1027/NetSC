@@ -145,7 +145,7 @@ namespace Game
 		public override string GetDisplayName(SubsystemTerrain subsystemTerrain, int value)
 		{
 			int value2 = Terrain.ExtractData(value);
-			return SubsystemPalette.GetName(subsystemTerrain, value2, "ตุฬบ");
+			return SubsystemPalette.GetName(subsystemTerrain, value2, "地毯");
 		}
 
 		public static int GetColor(int data)

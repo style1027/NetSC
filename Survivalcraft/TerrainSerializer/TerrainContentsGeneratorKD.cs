@@ -287,65 +287,65 @@ namespace Game
             CreateBrushes();
         }
 
-//        TGBiomeScaling: å¯èƒ½ç”¨äºæ§åˆ¶ç”Ÿç‰©ç¾¤è½çš„å¤§å°æˆ–æ‰©å±•æ¯”ä¾‹ã€‚ç”Ÿç‰©ç¾¤è½ï¼ˆBiomeï¼‰æ˜¯åœ°å½¢ç”Ÿæˆä¸­ä¸åŒåŒºåŸŸçš„ç±»å‹ï¼ˆå¦‚æ£®æ—ã€æ²™æ¼ ç­‰ï¼‰ã€‚
+//        TGBiomeScaling: ¿ÉÄÜÓÃÓÚ¿ØÖÆÉúÎïÈºÂäµÄ´óĞ¡»òÀ©Õ¹±ÈÀı¡£ÉúÎïÈºÂä£¨Biome£©ÊÇµØĞÎÉú³ÉÖĞ²»Í¬ÇøÓòµÄÀàĞÍ£¨ÈçÉ­ÁÖ¡¢É³Ä®µÈ£©¡£
 
-//TGShoreFluctuations: å¯èƒ½ç”¨äºæ§åˆ¶æµ·å²¸çº¿çš„æ³¢åŠ¨æˆ–å˜åŒ–å¹…åº¦ã€‚è¾ƒå¤§çš„å€¼å¯èƒ½æ„å‘³ç€æ›´ä¸è§„åˆ™çš„æµ·å²¸çº¿ã€‚
+//TGShoreFluctuations: ¿ÉÄÜÓÃÓÚ¿ØÖÆº£°¶ÏßµÄ²¨¶¯»ò±ä»¯·ù¶È¡£½Ï´óµÄÖµ¿ÉÄÜÒâÎ¶×Å¸ü²»¹æÔòµÄº£°¶Ïß¡£
 
-//TGShoreFluctuationsScaling: å¯èƒ½ç”¨äºè°ƒæ•´æµ·å²¸çº¿æ³¢åŠ¨çš„æ¯”ä¾‹æˆ–é¢‘ç‡ã€‚
+//TGShoreFluctuationsScaling: ¿ÉÄÜÓÃÓÚµ÷Õûº£°¶Ïß²¨¶¯µÄ±ÈÀı»òÆµÂÊ¡£
 
-//TGOceanSlope: æ§åˆ¶æµ·æ´‹åŒºåŸŸçš„å¡åº¦ï¼Œå³æµ·æ´‹ä»æµ…åˆ°æ·±çš„å˜åŒ–ç‡ã€‚
+//TGOceanSlope: ¿ØÖÆº£ÑóÇøÓòµÄÆÂ¶È£¬¼´º£Ñó´ÓÇ³µ½ÉîµÄ±ä»¯ÂÊ¡£
 
-//TGOceanSlopeVariation: æ§åˆ¶æµ·æ´‹å¡åº¦çš„å˜åŒ–ç¨‹åº¦ï¼Œå¯èƒ½ç”¨äºå¢åŠ æµ·æ´‹åœ°å½¢çš„å¤šæ ·æ€§ã€‚
+//TGOceanSlopeVariation: ¿ØÖÆº£ÑóÆÂ¶ÈµÄ±ä»¯³Ì¶È£¬¿ÉÄÜÓÃÓÚÔö¼Óº£ÑóµØĞÎµÄ¶àÑùĞÔ¡£
 
-//TGIslandsFrequency: æ§åˆ¶å²›å±¿å‡ºç°çš„é¢‘ç‡ã€‚è¾ƒé«˜çš„å€¼å¯èƒ½æ„å‘³ç€æ›´å¤šçš„å²›å±¿ã€‚
+//TGIslandsFrequency: ¿ØÖÆµºÓì³öÏÖµÄÆµÂÊ¡£½Ï¸ßµÄÖµ¿ÉÄÜÒâÎ¶×Å¸ü¶àµÄµºÓì¡£
 
-//TGDensityBias: å¯èƒ½ç”¨äºè°ƒæ•´åœ°å½¢å¯†åº¦çš„åŸºå‡†å€¼ï¼Œå½±å“åœ°å½¢çš„æ•´ä½“å¯†é›†ç¨‹åº¦ã€‚
+//TGDensityBias: ¿ÉÄÜÓÃÓÚµ÷ÕûµØĞÎÃÜ¶ÈµÄ»ù×¼Öµ£¬Ó°ÏìµØĞÎµÄÕûÌåÃÜ¼¯³Ì¶È¡£
 
-//TGHeightBias: æ§åˆ¶åœ°å½¢é«˜åº¦çš„åç§»é‡ï¼Œå½±å“æ•´ä½“åœ°å½¢çš„å¹³å‡é«˜åº¦ã€‚
+//TGHeightBias: ¿ØÖÆµØĞÎ¸ß¶ÈµÄÆ«ÒÆÁ¿£¬Ó°ÏìÕûÌåµØĞÎµÄÆ½¾ù¸ß¶È¡£
 
-//TGRiversStrength: æ§åˆ¶æ²³æµåœ¨åœ°å½¢ä¸­çš„å¼ºåº¦æˆ–å½±å“èŒƒå›´ï¼Œå¯èƒ½å½±å“æ²³æµçš„æ·±åº¦æˆ–å®½åº¦ã€‚
+//TGRiversStrength: ¿ØÖÆºÓÁ÷ÔÚµØĞÎÖĞµÄÇ¿¶È»òÓ°Ïì·¶Î§£¬¿ÉÄÜÓ°ÏìºÓÁ÷µÄÉî¶È»ò¿í¶È¡£
 
-//TGMountainsStrength: æ§åˆ¶å±±è„‰çš„é«˜åº¦æˆ–æ˜¾è‘—æ€§ã€‚
+//TGMountainsStrength: ¿ØÖÆÉ½ÂöµÄ¸ß¶È»òÏÔÖøĞÔ¡£
 
-//TGMountainRangeFreq: æ§åˆ¶å±±è„‰å‡ºç°çš„é¢‘ç‡æˆ–åˆ†å¸ƒã€‚
+//TGMountainRangeFreq: ¿ØÖÆÉ½Âö³öÏÖµÄÆµÂÊ»ò·Ö²¼¡£
 
-//TGMountainsPercentage: æ§åˆ¶å±±è„‰å æ®çš„åœ°å½¢æ¯”ä¾‹ï¼Œå¯èƒ½å½±å“å±±è„‰çš„å®½åº¦æˆ–è¦†ç›–èŒƒå›´ã€‚
+//TGMountainsPercentage: ¿ØÖÆÉ½ÂöÕ¼¾İµÄµØĞÎ±ÈÀı£¬¿ÉÄÜÓ°ÏìÉ½ÂöµÄ¿í¶È»ò¸²¸Ç·¶Î§¡£
 
-//TGMountainsDetailFreq: æ§åˆ¶å±±è„‰ç»†èŠ‚çš„é¢‘ç‡ï¼Œå½±å“å±±è„‰çš„å¤æ‚æ€§ã€‚
+//TGMountainsDetailFreq: ¿ØÖÆÉ½ÂöÏ¸½ÚµÄÆµÂÊ£¬Ó°ÏìÉ½ÂöµÄ¸´ÔÓĞÔ¡£
 
-//TGMountainsDetailOctaves: æ§åˆ¶å±±è„‰ç»†èŠ‚çš„å±‚æ¬¡æˆ–å€é¢‘ç¨‹ï¼Œå½±å“å±±è„‰çš„çº¹ç†ç»†èŠ‚ã€‚
+//TGMountainsDetailOctaves: ¿ØÖÆÉ½ÂöÏ¸½ÚµÄ²ã´Î»ò±¶Æµ³Ì£¬Ó°ÏìÉ½ÂöµÄÎÆÀíÏ¸½Ú¡£
 
-//TGMountainsDetailPersistence: æ§åˆ¶å±±è„‰ç»†èŠ‚çš„æŒä¹…æ€§ï¼Œå½±å“ç»†èŠ‚çš„æ˜¾è‘—ç¨‹åº¦ã€‚
+//TGMountainsDetailPersistence: ¿ØÖÆÉ½ÂöÏ¸½ÚµÄ³Ö¾ÃĞÔ£¬Ó°ÏìÏ¸½ÚµÄÏÔÖø³Ì¶È¡£
 
-//TGHillsPercentage: æ§åˆ¶ä¸˜é™µå æ®åœ°å½¢çš„æ¯”ä¾‹ã€‚
+//TGHillsPercentage: ¿ØÖÆÇğÁêÕ¼¾İµØĞÎµÄ±ÈÀı¡£
 
-//TGHillsStrength: æ§åˆ¶ä¸˜é™µçš„é«˜åº¦æˆ–æ˜¾è‘—æ€§ã€‚
+//TGHillsStrength: ¿ØÖÆÇğÁêµÄ¸ß¶È»òÏÔÖøĞÔ¡£
 
-//TGHillsOctaves: æ§åˆ¶ä¸˜é™µç»†èŠ‚çš„å±‚æ¬¡æˆ–å€é¢‘ç¨‹ã€‚
+//TGHillsOctaves: ¿ØÖÆÇğÁêÏ¸½ÚµÄ²ã´Î»ò±¶Æµ³Ì¡£
 
-//TGHillsFrequency: æ§åˆ¶ä¸˜é™µç»†èŠ‚çš„é¢‘ç‡ã€‚
+//TGHillsFrequency: ¿ØÖÆÇğÁêÏ¸½ÚµÄÆµÂÊ¡£
 
-//TGHillsPersistence: æ§åˆ¶ä¸˜é™µç»†èŠ‚çš„æŒä¹…æ€§ã€‚
+//TGHillsPersistence: ¿ØÖÆÇğÁêÏ¸½ÚµÄ³Ö¾ÃĞÔ¡£
 
-//TGTurbulenceStrength: æ§åˆ¶æ¹æµï¼ˆåœ°å½¢å™ªå£°ï¼‰çš„å¼ºåº¦ã€‚
+//TGTurbulenceStrength: ¿ØÖÆÍÄÁ÷£¨µØĞÎÔëÉù£©µÄÇ¿¶È¡£
 
-//TGTurbulenceFreq: æ§åˆ¶æ¹æµçš„é¢‘ç‡ã€‚
+//TGTurbulenceFreq: ¿ØÖÆÍÄÁ÷µÄÆµÂÊ¡£
 
-//TGTurbulenceOctaves: æ§åˆ¶æ¹æµçš„å±‚æ¬¡æˆ–å€é¢‘ç¨‹ã€‚
+//TGTurbulenceOctaves: ¿ØÖÆÍÄÁ÷µÄ²ã´Î»ò±¶Æµ³Ì¡£
 
-//TGTurbulencePersistence: æ§åˆ¶æ¹æµçš„æŒä¹…æ€§ã€‚
+//TGTurbulencePersistence: ¿ØÖÆÍÄÁ÷µÄ³Ö¾ÃĞÔ¡£
 
-//TGMinTurbulence: æ§åˆ¶æ¹æµçš„æœ€å°å€¼ã€‚
+//TGMinTurbulence: ¿ØÖÆÍÄÁ÷µÄ×îĞ¡Öµ¡£
 
-//TGTurbulenceZero: å¯èƒ½ç”¨äºå®šä¹‰æ¹æµçš„é›¶ç‚¹æˆ–åŸºå‡†ã€‚
+//TGTurbulenceZero: ¿ÉÄÜÓÃÓÚ¶¨ÒåÍÄÁ÷µÄÁãµã»ò»ù×¼¡£
 
-//TGSurfaceMultiplier: æ§åˆ¶åœ°å½¢è¡¨é¢çš„å€å¢å™¨ï¼Œå¯èƒ½å½±å“åœ°å½¢çš„èµ·ä¼ç¨‹åº¦ã€‚
+//TGSurfaceMultiplier: ¿ØÖÆµØĞÎ±íÃæµÄ±¶ÔöÆ÷£¬¿ÉÄÜÓ°ÏìµØĞÎµÄÆğ·ü³Ì¶È¡£
 
-//TGWater: ä¸€ä¸ªå¸ƒå°”å€¼ï¼ŒæŒ‡ç¤ºæ˜¯å¦ç”Ÿæˆæ°´ä½“ã€‚
+//TGWater: Ò»¸ö²¼¶ûÖµ£¬Ö¸Ê¾ÊÇ·ñÉú³ÉË®Ìå¡£
 
-//TGExtras: ä¸€ä¸ªå¸ƒå°”å€¼ï¼Œå¯èƒ½ç”¨äºæ§åˆ¶æ˜¯å¦ç”Ÿæˆé¢å¤–çš„åœ°å½¢ç‰¹å¾ã€‚
+//TGExtras: Ò»¸ö²¼¶ûÖµ£¬¿ÉÄÜÓÃÓÚ¿ØÖÆÊÇ·ñÉú³É¶îÍâµÄµØĞÎÌØÕ÷¡£
 
-//TGCavesAndPockets: ä¸€ä¸ªå¸ƒå°”å€¼ï¼ŒæŒ‡ç¤ºæ˜¯å¦ç”Ÿæˆæ´ç©´å’Œç©ºæ´ã€‚
+//TGCavesAndPockets: Ò»¸ö²¼¶ûÖµ£¬Ö¸Ê¾ÊÇ·ñÉú³É¶´Ñ¨ºÍ¿Õ¶´¡£
         public TerrainContentsGeneratorKD(SubsystemTerrain subsystemTerrain)
         {
             m_subsystemTerrain = subsystemTerrain;
@@ -364,33 +364,33 @@ namespace Game
             TGBiomeScaling = ((m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Island) ? 1f : 1.75f) * m_worldSettings.BiomeSize;
             TGShoreFluctuations = MathUtils.Clamp(2f * num, 0f, 150f);
             TGShoreFluctuationsScaling = MathUtils.Clamp(0.04f * num, 0.5f, 3f);
-            TGOceanSlope = 0.006f; //æµ·æ´‹å¡åº¦
-            TGOceanSlopeVariation = 0.004f; //æµ·æ´‹å¡åº¦å˜åŒ–
-            TGIslandsFrequency = 0.01f; //å²›å±¿é¢‘ç‡
-            this.TGDensityBias = 96f; //å¯†åº¦åå·®
-            this.TGHeightBias = 1f; //é«˜åº¦åå·®
-            this.TGRiversStrength = 1f; //æ²³æµï¼ˆé«˜åº¦ï¼‰å¼ºåº¦
-            this.TGMountainsStrength = 220f; //å±±è„‰é«˜åº¦
-            this.TGMountainRangeFreq = 0.009f; // å±±è„‰é¢‘ç‡
-            this.TGMountainsPercentage = 60f; //å±±åŒºç™¾åˆ†æ¯”
-            TGMountainsDetailFreq = 0.01f; //å±±ä½“æ˜ç»†é¢‘ç‡
-            TGMountainsDetailOctaves = 3; //å±±è„‰ç»†èŠ‚
-            TGMountainsDetailPersistence = 0.83f; //æ§åˆ¶å±±è„‰ç»†èŠ‚çš„æŒä¹…æ€§ï¼Œå½±å“ç»†èŠ‚çš„æ˜¾è‘—ç¨‹åº¦
-            TGHillsPercentage = 0.5f; //å±±ä¸˜ç™¾åˆ†æ¯”
-            TGHillsStrength = 32f;//å±±ä½“å¼ºåº¦ 32 
-            TGHillsOctaves = 1; //æ§åˆ¶ä¸˜é™µç»†èŠ‚çš„å±‚æ¬¡æˆ–å€é¢‘ç¨‹ã€‚
-            TGHillsFrequency = 0.014f;//å±±ä½“é¢‘ç‡  0.014
-            TGHillsPersistence = 0.5f;//å±±ä¸˜æŒä¹…æ€§ 0.5
-            TGTurbulenceStrength = 55f;//æ¹æµå¼ºåº¦ 55  
-            TGTurbulenceFreq = 0.03f;//æ¹æµé¢‘ç‡ 0.03
-            TGTurbulenceOctaves = 1;//æ¹æµå€é¢‘ç¨‹ 1
-            TGTurbulencePersistence = 0.5f;//æ¹æµæŒç»­æ€§ 0.5
-            TGMinTurbulence = 0.04f;//æœ€å°æ¹æµ 0.04
-            TGTurbulenceZero = 0.84f;//æ¹æµä¸ºé›¶ 0.84
-            TGSurfaceMultiplier = 2f;//æ›²é¢å€å¢å™¨ 2
-            TGWater = false; //å¤§æµ·
-            TGExtras = true; //æ¤ç‰©ã€æ ‘æœ¨ã€è‰ã€çŸ³å¤´
-            TGCavesAndPockets = true; //æ´ç©´å’Œç©ºæ´
+            TGOceanSlope = 0.006f; //º£ÑóÆÂ¶È
+            TGOceanSlopeVariation = 0.004f; //º£ÑóÆÂ¶È±ä»¯
+            TGIslandsFrequency = 0.01f; //µºÓìÆµÂÊ
+            this.TGDensityBias = 96f; //ÃÜ¶ÈÆ«²î
+            this.TGHeightBias = 1f; //¸ß¶ÈÆ«²î
+            this.TGRiversStrength = 1f; //ºÓÁ÷£¨¸ß¶È£©Ç¿¶È
+            this.TGMountainsStrength = 220f; //É½Âö¸ß¶È
+            this.TGMountainRangeFreq = 0.009f; // É½ÂöÆµÂÊ
+            this.TGMountainsPercentage = 60f; //É½Çø°Ù·Ö±È
+            TGMountainsDetailFreq = 0.01f; //É½ÌåÃ÷Ï¸ÆµÂÊ
+            TGMountainsDetailOctaves = 3; //É½ÂöÏ¸½Ú
+            TGMountainsDetailPersistence = 0.83f; //¿ØÖÆÉ½ÂöÏ¸½ÚµÄ³Ö¾ÃĞÔ£¬Ó°ÏìÏ¸½ÚµÄÏÔÖø³Ì¶È
+            TGHillsPercentage = 0.5f; //É½Çğ°Ù·Ö±È
+            TGHillsStrength = 32f;//É½ÌåÇ¿¶È 32 
+            TGHillsOctaves = 1; //¿ØÖÆÇğÁêÏ¸½ÚµÄ²ã´Î»ò±¶Æµ³Ì¡£
+            TGHillsFrequency = 0.014f;//É½ÌåÆµÂÊ  0.014
+            TGHillsPersistence = 0.5f;//É½Çğ³Ö¾ÃĞÔ 0.5
+            TGTurbulenceStrength = 55f;//ÍÄÁ÷Ç¿¶È 55  
+            TGTurbulenceFreq = 0.03f;//ÍÄÁ÷ÆµÂÊ 0.03
+            TGTurbulenceOctaves = 1;//ÍÄÁ÷±¶Æµ³Ì 1
+            TGTurbulencePersistence = 0.5f;//ÍÄÁ÷³ÖĞøĞÔ 0.5
+            TGMinTurbulence = 0.04f;//×îĞ¡ÍÄÁ÷ 0.04
+            TGTurbulenceZero = 0.84f;//ÍÄÁ÷ÎªÁã 0.84
+            TGSurfaceMultiplier = 2f;//ÇúÃæ±¶ÔöÆ÷ 2
+            TGWater = false; //´óº£
+            TGExtras = true; //Ö²Îï¡¢Ê÷Ä¾¡¢²İ¡¢Ê¯Í·
+            TGCavesAndPockets = true; //¶´Ñ¨ºÍ¿Õ¶´
         }
 
         public Vector3 FindCoarseSpawnPosition()
@@ -429,7 +429,7 @@ namespace Game
 
         public void GenerateChunkContentsPass1(TerrainChunk chunk)
         {
-            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility)//è™šç©ºæ¨¡å¼
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility)//Ğé¿ÕÄ£Ê½
             {
                 for (int i = 0; i < 16; i++)
                 {
@@ -449,14 +449,14 @@ namespace Game
 
         public void GenerateChunkContentsPass2(TerrainChunk chunk)
         {
-            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //è™šç©ºæ¨¡å¼
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //Ğé¿ÕÄ£Ê½
             GenerateSurfaceParameters(chunk, 0, 8, 16, 16);
             GenerateTerrain(chunk, 0, 8, 16, 16);
         }
 
         public void GenerateChunkContentsPass3(TerrainChunk chunk)
         {
-            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //è™šç©ºæ¨¡å¼
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //Ğé¿ÕÄ£Ê½
            
            
             GenerateCaves(chunk);
@@ -468,7 +468,7 @@ namespace Game
 
         public void GenerateChunkContentsPass4(TerrainChunk chunk)
         {
-            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //è™šç©ºæ¨¡å¼
+            if (m_worldSettings.TerrainGenerationMode == TerrainGenerationMode.Nihility) return; //Ğé¿ÕÄ£Ê½
             GenerateGrassAndPlants(chunk);
            
             GenerateLogs(chunk);
@@ -568,7 +568,7 @@ namespace Game
             float num18 = num13 + num14 + num15 + num17 + num16;
             float num19 = MathUtils.Min(MathUtils.Lerp(num18, x2, f3), num18);
             float num100 = MathUtils.Clamp(64f + num19, 10f, 251f);
-            float invertedHeight = 220f - num100; // å€’ç½®é«˜åº¦
+            float invertedHeight = 220f - num100; // µ¹ÖÃ¸ß¶È
             if(invertedHeight < 0)
             {
                 invertedHeight = 0;
@@ -770,12 +770,12 @@ namespace Game
         }
 
 
-        //GenerateTerrain æ˜¯ä¸€ä¸ªåŸºç¡€åœ°å½¢ç”Ÿæˆæ–¹æ³•ï¼Œç”Ÿæˆåœ°å½¢çš„è¿‡ç¨‹åˆ†ä¸ºä»¥ä¸‹å‡ ä¸ªä¸»è¦æ­¥éª¤ï¼š
+        //GenerateTerrain ÊÇÒ»¸ö»ù´¡µØĞÎÉú³É·½·¨£¬Éú³ÉµØĞÎµÄ¹ı³Ì·ÖÎªÒÔÏÂ¼¸¸öÖ÷Òª²½Öè£º
 
-        //åˆå§‹åŒ–ç½‘æ ¼æ•°æ®ï¼šé€šè¿‡ Grid2d å’Œ Grid3d è®¡ç®—åœ°å½¢çš„è¾…åŠ©å‚æ•°ï¼ˆå¦‚æµ·å²¸è·ç¦»ã€å±±è„‰å› å­ç­‰ï¼‰ã€‚
-        //è®¡ç®—åœ°å½¢é«˜åº¦ï¼šè°ƒç”¨ ANTICalculateHeight æ–¹æ³•ï¼ˆå€’ç½®é«˜åº¦è®¡ç®—ï¼‰æ¥ç¡®å®šæ¯ä¸ª(x, z) åæ ‡çš„åœ°å½¢é«˜åº¦ã€‚
-        //ç”Ÿæˆå¯†åº¦ç½‘æ ¼ï¼šé€šè¿‡å™ªå£°å‡½æ•°å’Œå…¶ä»–å‚æ•°ç”Ÿæˆåœ°å½¢çš„å¯†åº¦å€¼ï¼ˆç”¨äºç¡®å®šå®å¿ƒæˆ–ç©ºæ°”æ–¹å—ï¼‰ã€‚
-        //å¡«å……åŒºå—ï¼šæ ¹æ®å¯†åº¦å€¼å¡«å……åŒºå—ä¸­çš„æ–¹å—ç±»å‹ï¼ˆå¦‚å²©çŸ³ã€ç©ºæ°”ã€æ°´ç­‰ï¼‰
+        //³õÊ¼»¯Íø¸ñÊı¾İ£ºÍ¨¹ı Grid2d ºÍ Grid3d ¼ÆËãµØĞÎµÄ¸¨Öú²ÎÊı£¨Èçº£°¶¾àÀë¡¢É½ÂöÒò×ÓµÈ£©¡£
+        //¼ÆËãµØĞÎ¸ß¶È£ºµ÷ÓÃ ANTICalculateHeight ·½·¨£¨µ¹ÖÃ¸ß¶È¼ÆËã£©À´È·¶¨Ã¿¸ö(x, z) ×ø±êµÄµØĞÎ¸ß¶È¡£
+        //Éú³ÉÃÜ¶ÈÍø¸ñ£ºÍ¨¹ıÔëÉùº¯ÊıºÍÆäËû²ÎÊıÉú³ÉµØĞÎµÄÃÜ¶ÈÖµ£¨ÓÃÓÚÈ·¶¨ÊµĞÄ»ò¿ÕÆø·½¿é£©¡£
+        //Ìî³äÇø¿é£º¸ù¾İÃÜ¶ÈÖµÌî³äÇø¿éÖĞµÄ·½¿éÀàĞÍ£¨ÈçÑÒÊ¯¡¢¿ÕÆø¡¢Ë®µÈ£©
         public void GenerateTerrain(TerrainChunk chunk, int x1, int z1, int x2, int z2)
         {
             int num = x2 - x1;
@@ -783,13 +783,13 @@ namespace Game
             _ = m_subsystemTerrain.Terrain;
             int num3 = chunk.Origin.X + x1;
             int num4 = chunk.Origin.Y + z1;
-            //  num å’Œ num2ï¼šå½“å‰ç”ŸæˆåŒºåŸŸçš„å®½åº¦å’Œæ·±åº¦ï¼ˆx2 - x1 å’Œ z2 -z1ï¼‰ã€‚
-            //chunk.Origin.X å’Œ chunk.Origin.Yï¼šåŒºå—çš„èµ·å§‹åæ ‡ï¼ˆå…¨å±€åæ ‡ï¼‰ã€‚
-            //num3 å’Œ num4ï¼šå½“å‰ç”ŸæˆåŒºåŸŸçš„å…¨å±€èµ·å§‹åæ ‡ã€‚
+            //  num ºÍ num2£ºµ±Ç°Éú³ÉÇøÓòµÄ¿í¶ÈºÍÉî¶È£¨x2 - x1 ºÍ z2 -z1£©¡£
+            //chunk.Origin.X ºÍ chunk.Origin.Y£ºÇø¿éµÄÆğÊ¼×ø±ê£¨È«¾Ö×ø±ê£©¡£
+            //num3 ºÍ num4£ºµ±Ç°Éú³ÉÇøÓòµÄÈ«¾ÖÆğÊ¼×ø±ê¡£
             Grid2d grid2d = new Grid2d(num, num2);
             Grid2d grid2d2 = new Grid2d(num, num2);
-            // grid2dï¼šç”¨äºå­˜å‚¨æ¯ä¸ª(x, z) åæ ‡çš„æµ·å²¸è·ç¦»ã€‚
-            //grid2d2ï¼šç”¨äºå­˜å‚¨æ¯ä¸ª(x, z) åæ ‡çš„å±±è„‰å› å­ã€‚
+            // grid2d£ºÓÃÓÚ´æ´¢Ã¿¸ö(x, z) ×ø±êµÄº£°¶¾àÀë¡£
+            //grid2d2£ºÓÃÓÚ´æ´¢Ã¿¸ö(x, z) ×ø±êµÄÉ½ÂöÒò×Ó¡£
             for (int i = 0; i < num2; i++)
             {
                 for (int j = 0; j < num; j++)
@@ -798,17 +798,17 @@ namespace Game
                     grid2d2.Set(j, i, CalculateMountainRangeFactor(j + num3, i + num4));
                 }
             }
-//            å¤–å±‚å¾ªç¯ i å’Œå†…å±‚å¾ªç¯ j éå†å½“å‰ç”ŸæˆåŒºåŸŸçš„æ‰€æœ‰(x, z) åæ ‡ã€‚
-//CalculateOceanShoreDistanceï¼š
-//è®¡ç®—å½“å‰ç‚¹åˆ°æœ€è¿‘æµ·å²¸çº¿çš„è·ç¦»ï¼Œç»“æœå­˜å‚¨åœ¨ grid2dã€‚
-//CalculateMountainRangeFactorï¼š
-//è®¡ç®—å½“å‰ç‚¹çš„å±±è„‰å› å­ï¼ˆ0 ~1 çš„æµ®ç‚¹å€¼ï¼‰ï¼Œç»“æœå­˜å‚¨åœ¨ grid2d2ã€‚
+//            Íâ²ãÑ­»· i ºÍÄÚ²ãÑ­»· j ±éÀúµ±Ç°Éú³ÉÇøÓòµÄËùÓĞ(x, z) ×ø±ê¡£
+//CalculateOceanShoreDistance£º
+//¼ÆËãµ±Ç°µãµ½×î½üº£°¶ÏßµÄ¾àÀë£¬½á¹û´æ´¢ÔÚ grid2d¡£
+//CalculateMountainRangeFactor£º
+//¼ÆËãµ±Ç°µãµÄÉ½ÂöÒò×Ó£¨0 ~1 µÄ¸¡µãÖµ£©£¬½á¹û´æ´¢ÔÚ grid2d2¡£
 
             Grid3d grid3d = new Grid3d(num / 4 + 1, 33, num2 / 4 + 1);
-            //            grid3dï¼šä¸‰ç»´å¯†åº¦ç½‘æ ¼ï¼Œç”¨äºå­˜å‚¨åœ°å½¢çš„å¯†åº¦å€¼ã€‚
-            //SizeX = num / 4 + 1ï¼šX æ–¹å‘çš„å¤§å°ã€‚
-            //SizeY = 33ï¼šY æ–¹å‘çš„å¤§å°ï¼ˆæ¯å±‚é«˜åº¦ä¸º 8ï¼Œå…± 33 * 8 = 264ï¼Œç•¥å¤§äº 256ï¼‰ã€‚
-            //SizeZ = num2 / 4 + 1ï¼šZ æ–¹å‘çš„å¤§å°ã€‚
+            //            grid3d£ºÈıÎ¬ÃÜ¶ÈÍø¸ñ£¬ÓÃÓÚ´æ´¢µØĞÎµÄÃÜ¶ÈÖµ¡£
+            //SizeX = num / 4 + 1£ºX ·½ÏòµÄ´óĞ¡¡£
+            //SizeY = 33£ºY ·½ÏòµÄ´óĞ¡£¨Ã¿²ã¸ß¶ÈÎª 8£¬¹² 33 * 8 = 264£¬ÂÔ´óÓÚ 256£©¡£
+            //SizeZ = num2 / 4 + 1£ºZ ·½ÏòµÄ´óĞ¡¡£
             for (int k = 0; k < grid3d.SizeX; k++)
             {
                 for (int l = 0; l < grid3d.SizeZ; l++)
@@ -829,20 +829,20 @@ namespace Game
                     }
                 }
             }
-            //            å¤–å±‚å¾ªç¯ k å’Œå†…å±‚å¾ªç¯ l éå† Grid3d çš„ X å’Œ Z æ–¹å‘ã€‚
-            //num5 å’Œ num6ï¼šå½“å‰ç‚¹çš„å…¨å±€åæ ‡ã€‚
-            //num7ï¼šè°ƒç”¨ ANTICalculateHeight è®¡ç®—å€’ç½®åœ°å½¢çš„é«˜åº¦ã€‚
-            //vï¼šå½“å‰ç‚¹çš„å±±è„‰å› å­ã€‚
-            //num8ï¼šé€šè¿‡å±±è„‰å› å­è®¡ç®—æ¹æµå¼ºåº¦ï¼Œç”¨äºåœ°å½¢çš„éšæœºæ€§ã€‚
-            //            å†…å±‚å¾ªç¯ m éå† Grid3d çš„ Y æ–¹å‘ï¼ˆé«˜åº¦æ–¹å‘ï¼‰ã€‚
-            //num9 = m * 8ï¼šå½“å‰å±‚çš„èµ·å§‹é«˜åº¦ã€‚
-            //num10ï¼š
-            //æ¹æµåç§»é‡ï¼Œç”¨äºå¢åŠ åœ°å½¢çš„éšæœºæ€§ã€‚
-            //SimplexNoise ç”Ÿæˆçš„å™ªå£°å€¼å†³å®šäº†æ¹æµçš„å¹…åº¦ã€‚
-            //num11ï¼šå½“å‰å±‚çš„é«˜åº¦åç§»ã€‚
-            //num12ï¼šè®¡ç®—å½“å‰ç‚¹çš„å¯†åº¦å€¼ã€‚
-            //å¦‚æœå¯†åº¦å€¼å¤§äº 0ï¼Œåˆ™ä¸ºå®å¿ƒï¼ˆå²©çŸ³ï¼‰ï¼›å¦‚æœå°äº 0ï¼Œåˆ™ä¸ºç©ºæ°”ã€‚
-            //grid3d.Set(k, m, l, num12)ï¼šå°†å¯†åº¦å€¼å­˜å‚¨åˆ° Grid3dã€‚
+            //            Íâ²ãÑ­»· k ºÍÄÚ²ãÑ­»· l ±éÀú Grid3d µÄ X ºÍ Z ·½Ïò¡£
+            //num5 ºÍ num6£ºµ±Ç°µãµÄÈ«¾Ö×ø±ê¡£
+            //num7£ºµ÷ÓÃ ANTICalculateHeight ¼ÆËãµ¹ÖÃµØĞÎµÄ¸ß¶È¡£
+            //v£ºµ±Ç°µãµÄÉ½ÂöÒò×Ó¡£
+            //num8£ºÍ¨¹ıÉ½ÂöÒò×Ó¼ÆËãÍÄÁ÷Ç¿¶È£¬ÓÃÓÚµØĞÎµÄËæ»úĞÔ¡£
+            //            ÄÚ²ãÑ­»· m ±éÀú Grid3d µÄ Y ·½Ïò£¨¸ß¶È·½Ïò£©¡£
+            //num9 = m * 8£ºµ±Ç°²ãµÄÆğÊ¼¸ß¶È¡£
+            //num10£º
+            //ÍÄÁ÷Æ«ÒÆÁ¿£¬ÓÃÓÚÔö¼ÓµØĞÎµÄËæ»úĞÔ¡£
+            //SimplexNoise Éú³ÉµÄÔëÉùÖµ¾ö¶¨ÁËÍÄÁ÷µÄ·ù¶È¡£
+            //num11£ºµ±Ç°²ãµÄ¸ß¶ÈÆ«ÒÆ¡£
+            //num12£º¼ÆËãµ±Ç°µãµÄÃÜ¶ÈÖµ¡£
+            //Èç¹ûÃÜ¶ÈÖµ´óÓÚ 0£¬ÔòÎªÊµĞÄ£¨ÑÒÊ¯£©£»Èç¹ûĞ¡ÓÚ 0£¬ÔòÎª¿ÕÆø¡£
+            //grid3d.Set(k, m, l, num12)£º½«ÃÜ¶ÈÖµ´æ´¢µ½ Grid3d¡£
             int oceanLevel = OceanLevel;
             for (int n = 0; n < grid3d.SizeX - 1; n++)
             {
@@ -850,99 +850,99 @@ namespace Game
                 {
                     for (int num14 = 0; num14 < grid3d.SizeY - 28; num14++)
                     {
-                    //   å¤–å±‚å¾ªç¯ nã€num13 éå† Grid3d çš„ X å’Œ Z æ–¹å‘ã€‚
-                    //å†…å±‚å¾ªç¯ num14 éå† Grid3d çš„ Y æ–¹å‘ã€‚
-                    //grid3d.Get8ï¼šè·å–å½“å‰ç‚¹å’Œç›¸é‚» 7 ä¸ªç‚¹çš„å¯†åº¦å€¼ï¼Œç”¨äºæ’å€¼è®¡ç®—ã€‚
+                    //   Íâ²ãÑ­»· n¡¢num13 ±éÀú Grid3d µÄ X ºÍ Z ·½Ïò¡£
+                    //ÄÚ²ãÑ­»· num14 ±éÀú Grid3d µÄ Y ·½Ïò¡£
+                    //grid3d.Get8£º»ñÈ¡µ±Ç°µãºÍÏàÁÚ 7 ¸öµãµÄÃÜ¶ÈÖµ£¬ÓÃÓÚ²åÖµ¼ÆËã¡£
                         grid3d.Get8(n, num14, num13, out var v2, out var v3, out var v4, out var v5, out var v6, out var v7, out var v8, out var v9);
-                        //è·å–å½“å‰ç‚¹(n, num14, num13) åŠå…¶ç›¸é‚» 7 ä¸ªç‚¹çš„å¯†åº¦å€¼ã€‚
-                        //è¿”å›çš„ 8 ä¸ªå€¼åˆ†åˆ«æ˜¯ï¼š
-                        //v2, v3ï¼šX æ–¹å‘ç›¸é‚»ç‚¹çš„å¯†åº¦å€¼ã€‚
-                        //v4, v5ï¼šY æ–¹å‘ç›¸é‚»ç‚¹çš„å¯†åº¦å€¼ã€‚
-                        //v6, v7ï¼šZ æ–¹å‘ç›¸é‚»ç‚¹çš„å¯†åº¦å€¼ã€‚
-                        //v8, v9ï¼šå¯¹è§’çº¿æ–¹å‘çš„å¯†åº¦å€¼ã€‚
-                        float num15 = (v3 - v2) / 4f; // X æ–¹å‘å¯†åº¦æ’å€¼æ­¥é•¿
-                        float num16 = (v5 - v4) / 4f; // Y æ–¹å‘å¯†åº¦æ’å€¼æ­¥é•¿
-                        float num17 = (v7 - v6) / 4f;// Z æ–¹å‘å¯†åº¦æ’å€¼æ­¥é•¿
-                        float num18 = (v9 - v8) / 4f;// å¯¹è§’çº¿æ–¹å‘å¯†åº¦æ’å€¼æ­¥é•¿
-                        //  è®¡ç®—å½“å‰ç‚¹ä¸ç›¸é‚»ç‚¹ä¹‹é—´çš„å¯†åº¦å˜åŒ–ç‡ï¼ˆæ’å€¼æ­¥é•¿ï¼‰ã€‚
-                        //æ¯ä¸ªæ–¹å‘æ’å€¼ä¸º 4 æ­¥ï¼ˆå°†ä½åˆ†è¾¨ç‡çš„ç½‘æ ¼ç»†åŒ–ä¸ºé«˜åˆ†è¾¨ç‡çš„ç½‘æ ¼ï¼‰ã€‚
+                        //»ñÈ¡µ±Ç°µã(n, num14, num13) ¼°ÆäÏàÁÚ 7 ¸öµãµÄÃÜ¶ÈÖµ¡£
+                        //·µ»ØµÄ 8 ¸öÖµ·Ö±ğÊÇ£º
+                        //v2, v3£ºX ·½ÏòÏàÁÚµãµÄÃÜ¶ÈÖµ¡£
+                        //v4, v5£ºY ·½ÏòÏàÁÚµãµÄÃÜ¶ÈÖµ¡£
+                        //v6, v7£ºZ ·½ÏòÏàÁÚµãµÄÃÜ¶ÈÖµ¡£
+                        //v8, v9£º¶Ô½ÇÏß·½ÏòµÄÃÜ¶ÈÖµ¡£
+                        float num15 = (v3 - v2) / 4f; // X ·½ÏòÃÜ¶È²åÖµ²½³¤
+                        float num16 = (v5 - v4) / 4f; // Y ·½ÏòÃÜ¶È²åÖµ²½³¤
+                        float num17 = (v7 - v6) / 4f;// Z ·½ÏòÃÜ¶È²åÖµ²½³¤
+                        float num18 = (v9 - v8) / 4f;// ¶Ô½ÇÏß·½ÏòÃÜ¶È²åÖµ²½³¤
+                        //  ¼ÆËãµ±Ç°µãÓëÏàÁÚµãÖ®¼äµÄÃÜ¶È±ä»¯ÂÊ£¨²åÖµ²½³¤£©¡£
+                        //Ã¿¸ö·½Ïò²åÖµÎª 4 ²½£¨½«µÍ·Ö±æÂÊµÄÍø¸ñÏ¸»¯Îª¸ß·Ö±æÂÊµÄÍø¸ñ£©¡£
 
-                        //                        å‡è®¾å€¼ï¼š
+                        //                        ¼ÙÉèÖµ£º
 
-                        //v2 = 0.8, v3 = 0.4ï¼šX æ–¹å‘çš„å¯†åº¦å€¼ã€‚
-                        //v4 = 0.6, v5 = 0.2ï¼šY æ–¹å‘çš„å¯†åº¦å€¼ã€‚
-                        //num15 = (0.4 - 0.8) / 4 = -0.1ï¼šX æ–¹å‘å¯†åº¦æ¯æ­¥å‡å°‘ 0.1ã€‚
+                        //v2 = 0.8, v3 = 0.4£ºX ·½ÏòµÄÃÜ¶ÈÖµ¡£
+                        //v4 = 0.6, v5 = 0.2£ºY ·½ÏòµÄÃÜ¶ÈÖµ¡£
+                        //num15 = (0.4 - 0.8) / 4 = -0.1£ºX ·½ÏòÃÜ¶ÈÃ¿²½¼õÉÙ 0.1¡£
 
-                        float num19 = v2;// å½“å‰ç‚¹çš„åˆå§‹å¯†åº¦å€¼ï¼ˆX æ–¹å‘ï¼‰
-                        float num20 = v4;// å½“å‰ç‚¹çš„åˆå§‹å¯†åº¦å€¼ï¼ˆY æ–¹å‘ï¼‰
-                        float num21 = v6;// å½“å‰ç‚¹çš„åˆå§‹å¯†åº¦å€¼ï¼ˆZ æ–¹å‘ï¼‰
-                        float num22 = v8;// å½“å‰ç‚¹çš„åˆå§‹å¯†åº¦å€¼ï¼ˆå¯¹è§’çº¿æ–¹å‘ï¼‰
-                       // num19 = 0.8, num20 = 0.6, num21 = 0.4, num22 = 0.3ã€‚
+                        float num19 = v2;// µ±Ç°µãµÄ³õÊ¼ÃÜ¶ÈÖµ£¨X ·½Ïò£©
+                        float num20 = v4;// µ±Ç°µãµÄ³õÊ¼ÃÜ¶ÈÖµ£¨Y ·½Ïò£©
+                        float num21 = v6;// µ±Ç°µãµÄ³õÊ¼ÃÜ¶ÈÖµ£¨Z ·½Ïò£©
+                        float num22 = v8;// µ±Ç°µãµÄ³õÊ¼ÃÜ¶ÈÖµ£¨¶Ô½ÇÏß·½Ïò£©
+                       // num19 = 0.8, num20 = 0.6, num21 = 0.4, num22 = 0.3¡£
 
-                        for (int num23 = 0; num23 < 4; num23++)// ç¬¬ä¸€å±‚X æ–¹å‘æ’å€¼
+                        for (int num23 = 0; num23 < 4; num23++)// µÚÒ»²ãX ·½Ïò²åÖµ
                         {
-                            float num24 = (num21 - num19) / 4f;// Y æ–¹å‘æ’å€¼æ­¥é•¿
-                            float num25 = (num22 - num20) / 4f;// Z æ–¹å‘æ’å€¼æ­¥é•¿
-                            float num26 = num19;// å½“å‰ç‚¹çš„å¯†åº¦å€¼ï¼ˆX æ–¹å‘ï¼‰
-                            float num27 = num20; // å½“å‰ç‚¹çš„å¯†åº¦å€¼ï¼ˆY æ–¹å‘ï¼‰
-                                                 //  åœ¨ X æ–¹å‘ä¸Šç»†åŒ–å¯†åº¦å€¼ã€‚
-                                                 //num24 å’Œ num25ï¼šåˆ†åˆ«è¡¨ç¤º Y å’Œ Z æ–¹å‘çš„æ’å€¼æ­¥é•¿ã€‚
-                            //                            å‡è®¾å€¼ï¼š
+                            float num24 = (num21 - num19) / 4f;// Y ·½Ïò²åÖµ²½³¤
+                            float num25 = (num22 - num20) / 4f;// Z ·½Ïò²åÖµ²½³¤
+                            float num26 = num19;// µ±Ç°µãµÄÃÜ¶ÈÖµ£¨X ·½Ïò£©
+                            float num27 = num20; // µ±Ç°µãµÄÃÜ¶ÈÖµ£¨Y ·½Ïò£©
+                                                 //  ÔÚ X ·½ÏòÉÏÏ¸»¯ÃÜ¶ÈÖµ¡£
+                                                 //num24 ºÍ num25£º·Ö±ğ±íÊ¾ Y ºÍ Z ·½ÏòµÄ²åÖµ²½³¤¡£
+                            //                            ¼ÙÉèÖµ£º
 
-                            //num24 = (0.4 - 0.8) / 4 = -0.1ï¼Œæ¯æ¬¡å‡å°‘ 0.1ã€‚
-                            //num25 = (0.3 - 0.6) / 4 = -0.075ã€‚
-                            for (int num28 = 0; num28 < 4; num28++) //ç¬¬äºŒå±‚æ’å€¼ï¼ˆZ æ–¹å‘ï¼‰
+                            //num24 = (0.4 - 0.8) / 4 = -0.1£¬Ã¿´Î¼õÉÙ 0.1¡£
+                            //num25 = (0.3 - 0.6) / 4 = -0.075¡£
+                            for (int num28 = 0; num28 < 4; num28++) //µÚ¶ş²ã²åÖµ£¨Z ·½Ïò£©
                             {
-                                float num29 = (num27 - num26) / 8f;// å½“å‰ç‚¹çš„å¯†åº¦æ’å€¼æ­¥é•¿ï¼ˆZ æ–¹å‘ï¼‰
-                                float num30 = num26; // å½“å‰ç‚¹çš„å¯†åº¦å€¼ï¼ˆZ æ–¹å‘ï¼‰
-                                // ä½œç”¨ï¼š
+                                float num29 = (num27 - num26) / 8f;// µ±Ç°µãµÄÃÜ¶È²åÖµ²½³¤£¨Z ·½Ïò£©
+                                float num30 = num26; // µ±Ç°µãµÄÃÜ¶ÈÖµ£¨Z ·½Ïò£©
+                                // ×÷ÓÃ£º
 
-                                //åœ¨ Z æ–¹å‘ä¸Šç»†åŒ–å¯†åº¦å€¼ã€‚
-                                //num29ï¼šå½“å‰ç‚¹çš„å¯†åº¦å€¼å˜åŒ–ç‡ï¼ˆZ æ–¹å‘ï¼‰ã€‚
-                                //                                å‡è®¾å€¼ï¼š
+                                //ÔÚ Z ·½ÏòÉÏÏ¸»¯ÃÜ¶ÈÖµ¡£
+                                //num29£ºµ±Ç°µãµÄÃÜ¶ÈÖµ±ä»¯ÂÊ£¨Z ·½Ïò£©¡£
+                                //                                ¼ÙÉèÖµ£º
 
-                                //num29 = (0.6 - 0.8) / 8 = -0.025ï¼Œæ¯æ¬¡å‡å°‘ 0.025
+                                //num29 = (0.6 - 0.8) / 8 = -0.025£¬Ã¿´Î¼õÉÙ 0.025
                                 int num31 = num23 + n * 4;
                                 int num32 = num28 + num13 * 4;
-                                int x3 = x1 + num31;  // å½“å‰ç‚¹çš„å…¨å±€ X åæ ‡
-                                int z3 = z1 + num32;// å½“å‰ç‚¹çš„å…¨å±€ Z åæ ‡
-                                float x4 = grid2d.Get(num31, num32);// æµ·å²¸è·ç¦»
-                                float num33 = grid2d2.Get(num31, num32);// å±±è„‰å› å­
+                                int x3 = x1 + num31;  // µ±Ç°µãµÄÈ«¾Ö X ×ø±ê
+                                int z3 = z1 + num32;// µ±Ç°µãµÄÈ«¾Ö Z ×ø±ê
+                                float x4 = grid2d.Get(num31, num32);// º£°¶¾àÀë
+                                float num33 = grid2d2.Get(num31, num32);// É½ÂöÒò×Ó
                                 int temperatureFast = chunk.GetTemperatureFast(x3, z3);
                                 int humidityFast = chunk.GetHumidityFast(x3, z3);
                                 float f = num33 - 0.01f * (float)humidityFast;
-                                //   num33 æ˜¯å±±è„‰å› å­ï¼ˆé€šè¿‡ grid2d2.Get è·å–ï¼‰ã€‚
-                                //humidityFast æ˜¯å½“å‰ç‚¹çš„æ¹¿åº¦ã€‚
+                                //   num33 ÊÇÉ½ÂöÒò×Ó£¨Í¨¹ı grid2d2.Get »ñÈ¡£©¡£
+                                //humidityFast ÊÇµ±Ç°µãµÄÊª¶È¡£
 
-                                float num34 = MathUtils.Lerp(100f, 0f, f);// æ¹¿åº¦å½±å“
+                                float num34 = MathUtils.Lerp(100f, 0f, f);// Êª¶ÈÓ°Ïì
 
-                                float num35 = MathUtils.Lerp(300f, 30f, f);// æ¹¿åº¦å½±å“
+                                float num35 = MathUtils.Lerp(300f, 30f, f);// Êª¶ÈÓ°Ïì
                                 bool flag = (temperatureFast > 8 && humidityFast < 8 && num33 < 0.97f) || (MathUtils.Abs(x4) < 16f && num33 < 0.97f);
-                                // å¦‚æœæ¸©åº¦è¾ƒé«˜ï¼ˆtemperatureFast > 8ï¼‰ï¼Œæ¹¿åº¦è¾ƒä½ï¼ˆhumidityFast < 8ï¼‰ï¼Œä¸”å±±è„‰å› å­è¾ƒå°ï¼ˆnum33 < 0.97ï¼‰ï¼Œflag = trueã€‚
-                                //è¿™ç§æƒ…å†µå¯èƒ½å¯¹åº”æ²™æ¼ æˆ–å¹²æ—±åŒºåŸŸã€‚
+                                // Èç¹ûÎÂ¶È½Ï¸ß£¨temperatureFast > 8£©£¬Êª¶È½ÏµÍ£¨humidityFast < 8£©£¬ÇÒÉ½ÂöÒò×Ó½ÏĞ¡£¨num33 < 0.97£©£¬flag = true¡£
+                                //ÕâÖÖÇé¿ö¿ÉÄÜ¶ÔÓ¦É³Ä®»ò¸ÉºµÇøÓò¡£
 
-                                //  æ¡ä»¶ 2ï¼šMathUtils.Abs(x4) < 16f && num33 < 0.97f
-                                //å¦‚æœå½“å‰ç‚¹è·ç¦»æµ·å²¸çº¿è¾ƒè¿‘ï¼ˆMathUtils.Abs(x4) < 16fï¼‰ï¼Œä¸”å±±è„‰å› å­è¾ƒå°ï¼ˆnum33 < 0.97ï¼‰ï¼Œflag = trueã€‚
-                                //è¿™ç§æƒ…å†µå¯èƒ½å¯¹åº”æ²¿æµ·åŒºåŸŸã€‚
-                                //æ€»ç»“ flag çš„ä½œç”¨
-                                //flag è¡¨ç¤ºå½“å‰ç‚¹æ˜¯å¦å±äºç‰¹æ®Šåœ°å½¢ï¼ˆå¦‚æ²™æ¼ ã€æ²¿æµ·ç­‰ï¼‰ã€‚
-                                //å¦‚æœ flag = trueï¼Œç”Ÿæˆç ‚å²©ï¼ˆvalue = 4ï¼‰çš„æ¦‚ç‡æ›´é«˜ã€‚
-                                //å¦‚æœ flag = falseï¼Œç”Ÿæˆæ™®é€šåœ°å½¢ï¼ˆå¦‚çŸ³å¤´ã€æ³¥åœŸï¼‰çš„æ¦‚ç‡æ›´é«˜ã€‚
+                                //  Ìõ¼ş 2£ºMathUtils.Abs(x4) < 16f && num33 < 0.97f
+                                //Èç¹ûµ±Ç°µã¾àÀëº£°¶Ïß½Ï½ü£¨MathUtils.Abs(x4) < 16f£©£¬ÇÒÉ½ÂöÒò×Ó½ÏĞ¡£¨num33 < 0.97£©£¬flag = true¡£
+                                //ÕâÖÖÇé¿ö¿ÉÄÜ¶ÔÓ¦ÑØº£ÇøÓò¡£
+                                //×Ü½á flag µÄ×÷ÓÃ
+                                //flag ±íÊ¾µ±Ç°µãÊÇ·ñÊôÓÚÌØÊâµØĞÎ£¨ÈçÉ³Ä®¡¢ÑØº£µÈ£©¡£
+                                //Èç¹û flag = true£¬Éú³ÉÉ°ÑÒ£¨value = 4£©µÄ¸ÅÂÊ¸ü¸ß¡£
+                                //Èç¹û flag = false£¬Éú³ÉÆÕÍ¨µØĞÎ£¨ÈçÊ¯Í·¡¢ÄàÍÁ£©µÄ¸ÅÂÊ¸ü¸ß¡£
 
-                                //åˆ¤æ–­å½“å‰ç‚¹æ˜¯å¦ä¸ºç‰¹æ®Šåœ°å½¢ï¼ˆå¦‚æ²™æ¼ ã€å²©çŸ³ç­‰ï¼‰ã€‚
+                                //ÅĞ¶Ïµ±Ç°µãÊÇ·ñÎªÌØÊâµØĞÎ£¨ÈçÉ³Ä®¡¢ÑÒÊ¯µÈ£©¡£
                                 int num36 = TerrainChunk.CalculateCellIndex(x3, 0, z3);
                                 for (int num37 = 24; num37 < 32; num37++)
                                 {
-                                // å†…å±‚å¾ªç¯ num37 éå†å½“å‰é«˜åº¦å±‚çš„ 8 ä¸ªå­å±‚ã€‚
-                                //num38ï¼šå½“å‰å­å±‚çš„å…¨å±€é«˜åº¦ã€‚
-                                //valueï¼š
-                                //æ ¹æ®å¯†åº¦å€¼å’Œå…¶ä»–æ¡ä»¶å†³å®šæ–¹å—ç±»å‹ï¼š
-                                //18ï¼šæ°´ã€‚
-                                //67ï¼šçŸ³å¤´ã€‚
-                                //3ï¼šæ³¥åœŸã€‚
-                                //4ï¼šç ‚å²©ã€‚
-                                //chunk.SetCellValueFastï¼šå°†æ–¹å—ç±»å‹å¡«å……åˆ°åŒºå—ä¸­ã€‚
-                                    int num38 = num37 + num14 * 8; // å½“å‰é«˜åº¦
+                                // ÄÚ²ãÑ­»· num37 ±éÀúµ±Ç°¸ß¶È²ãµÄ 8 ¸ö×Ó²ã¡£
+                                //num38£ºµ±Ç°×Ó²ãµÄÈ«¾Ö¸ß¶È¡£
+                                //value£º
+                                //¸ù¾İÃÜ¶ÈÖµºÍÆäËûÌõ¼ş¾ö¶¨·½¿éÀàĞÍ£º
+                                //18£ºË®¡£
+                                //67£ºÊ¯Í·¡£
+                                //3£ºÄàÍÁ¡£
+                                //4£ºÉ°ÑÒ¡£
+                                //chunk.SetCellValueFast£º½«·½¿éÀàĞÍÌî³äµ½Çø¿éÖĞ¡£
+                                    int num38 = num37 + num14 * 8; // µ±Ç°¸ß¶È
                                     int value = 0;
                                     if (!(num30 < 0f))
                                     {
@@ -1004,7 +1004,7 @@ namespace Game
                             //    int num9 = ((num4 + 1 < 255) ? chunk.GetCellContentsFast(i, num4 + 1, j) : 0);
                             //    num7 = ((num4 > 120 && SubsystemWeather.IsPlaceFrozen(temperature, num4)) ? 62 : (((num4 < 66 || num4 == 84 + num8 || num4 == 103 + num8) && humidity == 9 && temperature % 6 == 1) ? 66 : ((num9 != 18 || humidity <= 8 || humidity % 2 != 0 || temperature % 3 != 0) ? 2 : 72)));
                             //}
-                            if (num5 == 4)//å¦‚æœæ˜¯ç ‚å²©
+                            if (num5 == 4)//Èç¹ûÊÇÉ°ÑÒ
                             {
                                 num7 = ((temperature > 4 && temperature < 7) ? 6 : 7);
                             }
@@ -1232,54 +1232,54 @@ namespace Game
                     if (random.Bool(0.06f + 0.05f * num4))
                     {
                         int num18 = num * 16;
-                        int num19 = random.Int(15, 42); // éšæœºé«˜åº¦
+                        int num19 = random.Int(15, 42); // Ëæ»ú¸ß¶È
                         int num20 = num2 * 16;
-                        int num21 = random.Int(1, 2); // éšæœºç”Ÿæˆæ•°é‡
+                        int num21 = random.Int(1, 2); // Ëæ»úÉú³ÉÊıÁ¿
                         for (int num22 = 0; num22 < num21; num22++)
                         {
-                            Vector2 vector2 = random.Vector2(7f); // éšæœºåç§»
-                            int num23 = 8 + (int)MathUtils.Round(vector2.X); // X åç§»
-                            int num24 = random.Int(0, 1); // Y åç§»
-                            int num25 = 8 + (int)MathUtils.Round(vector2.Y); // Z åç§»
+                            Vector2 vector2 = random.Vector2(7f); // Ëæ»úÆ«ÒÆ
+                            int num23 = 8 + (int)MathUtils.Round(vector2.X); // X Æ«ÒÆ
+                            int num24 = random.Int(0, 1); // Y Æ«ÒÆ
+                            int num25 = 8 + (int)MathUtils.Round(vector2.Y); // Z Æ«ÒÆ
 
-                            // éšæœºå†³å®šå½“å‰ç”Ÿæˆçš„éƒ¨åˆ†æ˜¯å²©æµ†è¿˜æ˜¯æ³¥åœŸ
-                            if (random.Float(0f, 1f) < 0.75f) // 75% çš„æ¦‚ç‡ç”Ÿæˆæ³¥åœŸ
+                            // Ëæ»ú¾ö¶¨µ±Ç°Éú³ÉµÄ²¿·ÖÊÇÑÒ½¬»¹ÊÇÄàÍÁ
+                            if (random.Float(0f, 1f) < 0.75f) // 75% µÄ¸ÅÂÊÉú³ÉÄàÍÁ
                             {
-                                // åˆ›å»ºä¸€ä¸ªæ³¥åœŸçš„ TerrainBrush
+                                // ´´½¨Ò»¸öÄàÍÁµÄ TerrainBrush
                                 TerrainBrush terrainBrush = new TerrainBrush();
-                                int num26 = random.Int(4, 8); // éšæœºç”Ÿæˆçš„æ³¥åœŸå—æ•°é‡
+                                int num26 = random.Int(4, 8); // Ëæ»úÉú³ÉµÄÄàÍÁ¿éÊıÁ¿
                                 for (int num27 = 0; num27 < num26; num27++)
                                 {
                                     Vector3 vector3 = 0.5f * Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(-1f, 1f), random.Float(-1f, 1f)));
-                                    int num28 = random.Int(3, 6); // æ¯å—æ³¥åœŸçš„å¤§å°
+                                    int num28 = random.Int(3, 6); // Ã¿¿éÄàÍÁµÄ´óĞ¡
                                     Vector3 zero = Vector3.Zero;
                                     for (int num29 = 0; num29 < num28; num29++)
                                     {
-                                        terrainBrush.AddBox((int)MathUtils.Floor(zero.X), (int)MathUtils.Floor(zero.Y), (int)MathUtils.Floor(zero.Z), 1, 1, 1, 2); // ä½¿ç”¨æ³¥åœŸID (2)
+                                        terrainBrush.AddBox((int)MathUtils.Floor(zero.X), (int)MathUtils.Floor(zero.Y), (int)MathUtils.Floor(zero.Z), 1, 1, 1, 2); // Ê¹ÓÃÄàÍÁID (2)
                                         zero += vector3;
                                     }
                                 }
                                 terrainBrush.Compile();
-                                terrainBrush.PaintFast(chunk, num18 + num23, num19 + num24, num20 + num25); // å°†æ³¥åœŸå£è¢‹ç»˜åˆ¶åˆ°åŒºå—ä¸­
+                                terrainBrush.PaintFast(chunk, num18 + num23, num19 + num24, num20 + num25); // ½«ÄàÍÁ¿Ú´ü»æÖÆµ½Çø¿éÖĞ
                             }
-                            else // 25% çš„æ¦‚ç‡ç”Ÿæˆå²©æµ†
+                            else // 25% µÄ¸ÅÂÊÉú³ÉÑÒ½¬
                             {
-                                // åˆ›å»ºä¸€ä¸ªå²©æµ†çš„ TerrainBrush
+                                // ´´½¨Ò»¸öÑÒ½¬µÄ TerrainBrush
                                 TerrainBrush terrainBrush = new TerrainBrush();
-                                int num26 = random.Int(4, 8); // éšæœºç”Ÿæˆçš„å²©æµ†å—æ•°é‡
+                                int num26 = random.Int(4, 8); // Ëæ»úÉú³ÉµÄÑÒ½¬¿éÊıÁ¿
                                 for (int num27 = 0; num27 < num26; num27++)
                                 {
                                     Vector3 vector3 = 0.5f * Vector3.Normalize(new Vector3(random.Float(-1f, 1f), random.Float(-1f, 1f), random.Float(-1f, 1f)));
-                                    int num28 = random.Int(3, 6); // æ¯å—å²©æµ†çš„å¤§å°
+                                    int num28 = random.Int(3, 6); // Ã¿¿éÑÒ½¬µÄ´óĞ¡
                                     Vector3 zero = Vector3.Zero;
                                     for (int num29 = 0; num29 < num28; num29++)
                                     {
-                                        terrainBrush.AddBox((int)MathUtils.Floor(zero.X), (int)MathUtils.Floor(zero.Y), (int)MathUtils.Floor(zero.Z), 1, 1, 1, 92); // ä½¿ç”¨å²©æµ†ID (92)
+                                        terrainBrush.AddBox((int)MathUtils.Floor(zero.X), (int)MathUtils.Floor(zero.Y), (int)MathUtils.Floor(zero.Z), 1, 1, 1, 92); // Ê¹ÓÃÑÒ½¬ID (92)
                                         zero += vector3;
                                     }
                                 }
                                 terrainBrush.Compile();
-                                terrainBrush.PaintFast(chunk, num18 + num23, num19 + num24, num20 + num25); // å°†å²©æµ†å£è¢‹ç»˜åˆ¶åˆ°åŒºå—ä¸­
+                                terrainBrush.PaintFast(chunk, num18 + num23, num19 + num24, num20 + num25); // ½«ÑÒ½¬¿Ú´ü»æÖÆµ½Çø¿éÖĞ
                             }
                         }
                     }

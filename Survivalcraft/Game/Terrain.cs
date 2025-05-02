@@ -79,7 +79,7 @@ namespace Game
 
 		public const int DataShift = 14;
 
-		public const int TopHeightMask = 511;
+		public const int TopHeightMask = 255;
 
 		public const int TopHeightShift = 0;
 
@@ -172,12 +172,7 @@ namespace Game
 			return GetChunkAtCoords(x >> 4, z >> 4);
 		}
 
-        public  TerrainChunk GetChunkAtCell(int x, int y, int z)
-        {
-            return (y >= 0 && y < 512) ? m_allChunks.Get(x >> 4, z >> 4) : null;
-        }
-
-        public TerrainChunk AllocateChunk(int chunkX, int chunkZ)
+		public TerrainChunk AllocateChunk(int chunkX, int chunkZ)
 		{
 			if (GetChunkAtCoords(chunkX, chunkZ) != null)
 			{
@@ -248,7 +243,7 @@ namespace Game
 		{
 			if (y >= 0)
 			{
-				return y < 512;
+				return y < 256;
 			}
 			return false;
 		}
@@ -310,12 +305,12 @@ namespace Game
 			return GetChunkAtCell(x, z)?.CalculateTopmostCellHeight(x & 0xF, z & 0xF) ?? 0;
 		}
 
-		public long GetShaftValue(int x, int z)
+		public int GetShaftValue(int x, int z)
 		{
 			return GetChunkAtCell(x, z)?.GetShaftValueFast(x & 0xF, z & 0xF) ?? 0;
 		}
 
-		public void SetShaftValue(int x, int z, long value)
+		public void SetShaftValue(int x, int z, int value)
 		{
 			GetChunkAtCell(x, z)?.SetShaftValueFast(x & 0xF, z & 0xF, value);
 		}
@@ -395,35 +390,30 @@ namespace Game
 			return (value & -16384) >> 14;
 		}
 
-        public static int ExtractTopHeight(long value)
-        {
-            //return value & 0xFF;
-            return (int)(value & 0xFFFL);
-        }
-
-        public static int ExtractBottomHeight(long value)
+		public static int ExtractTopHeight(int value)
 		{
-            return (int)((value & 0xFFF00000L) >> 20);
-            //return (value & 0xFF0000) >> 16;
-        }
+			return value & 0xFF;
+		}
 
-		public static int ExtractSunlightHeight(long value)
+		public static int ExtractBottomHeight(int value)
 		{
-            //return (value & -16777216) >> 24;
-            return (int)((ulong)value >> 32);
-        }
+			return (value & 0xFF0000) >> 16;
+		}
 
-		public static int ExtractHumidity(long value)
+		public static int ExtractSunlightHeight(int value)
 		{
-            //return (value & 0xF000) >> 12;
-            return (int)((value & 0xF0000L) >> 16);
-        }
+			return (value & -16777216) >> 24;
+		}
 
-		public static int ExtractTemperature(long value)
+		public static int ExtractHumidity(int value)
 		{
-            return (int)((value & 0xF000L) >> 12);
-            //return (value & 0xF00) >> 8;
-        }
+			return (value & 0xF000) >> 12;
+		}
+
+		public static int ExtractTemperature(int value)
+		{
+			return (value & 0xF00) >> 8;
+		}
 
 		public static int ReplaceContents(int value, int contents)
 		{
@@ -440,42 +430,37 @@ namespace Game
 			return value ^ ((value ^ (data << 14)) & -16384);
 		}
 
-		public static long ReplaceTopHeight(long value, int topHeight)
+		public static int ReplaceTopHeight(int value, int topHeight)
 		{
-            return value ^ ((value ^ topHeight) & 0xFFFL);
-            //return value ^ ((value ^ topHeight) & 0xFF);
-        }
+			return value ^ ((value ^ topHeight) & 0xFF);
+		}
 
-		public static long ReplaceBottomHeight(long value, int bottomHeight)
+		public static int ReplaceBottomHeight(int value, int bottomHeight)
 		{
-            return value ^ ((value ^ (bottomHeight << 20)) & 0xFFF00000L);
-            //return value ^ ((value ^ (bottomHeight << 16)) & 0xFF0000);
-        }
+			return value ^ ((value ^ (bottomHeight << 16)) & 0xFF0000);
+		}
 
-		public static long ReplaceSunlightHeight(long value, int sunlightHeight)
+		public static int ReplaceSunlightHeight(int value, int sunlightHeight)
 		{
-            return (value & 0xFFFFFFFFL) | ((long)sunlightHeight << 32);
-            //return value ^ ((value ^ (sunlightHeight << 24)) & -16777216);
-        }
+			return value ^ ((value ^ (sunlightHeight << 24)) & -16777216);
+		}
 
-		public static long ReplaceHumidity(long value, int humidity)
+		public static int ReplaceHumidity(int value, int humidity)
 		{
-            return value ^ ((value ^ (humidity << 16)) & 0xF0000L);
-            //return value ^ ((value ^ (humidity << 12)) & 0xF000);
-        }
+			return value ^ ((value ^ (humidity << 12)) & 0xF000);
+		}
 
-		public static long ReplaceTemperature(long value, int temperature)
+		public static int ReplaceTemperature(int value, int temperature)
 		{
-            return value ^ ((value ^ (temperature << 12)) & 0xF000L);
-            //return value ^ ((value ^ (temperature << 8)) & 0xF00);
-        }
+			return value ^ ((value ^ (temperature << 8)) & 0xF00);
+		}
 
 		public int GetSeasonalTemperature(int x, int z)
 		{
 			return GetTemperature(x, z) + SeasonTemperature;
 		}
 
-		public int GetSeasonalTemperature(long shaftValue)
+		public int GetSeasonalTemperature(int shaftValue)
 		{
 			return ExtractTemperature(shaftValue) + SeasonTemperature;
 		}
@@ -485,20 +470,20 @@ namespace Game
 			return GetHumidity(x, z) + SeasonHumidity;
 		}
 
-		public int GetSeasonalHumidity(long shaftValue)
+		public int GetSeasonalHumidity(int shaftValue)
 		{
 			return ExtractHumidity(shaftValue) + SeasonHumidity;
 		}
 	}
 
-//    åœ¨64ä½çš„longå€¼ä¸­ï¼Œæ•°æ®æŒ‰å¦‚ä¸‹æ–¹å¼åˆ†å¸ƒï¼ˆä»Žæœ€ä½Žä½åˆ°æœ€é«˜ä½ï¼‰ï¼š
+//    ÔÚ64Î»µÄlongÖµÖÐ£¬Êý¾Ý°´ÈçÏÂ·½Ê½·Ö²¼£¨´Ó×îµÍÎ»µ½×î¸ßÎ»£©£º
 
-//0-8ä½ï¼šTopHeight(é¡¶éƒ¨é«˜åº¦)
-//9-11ä½ï¼šæœªä½¿ç”¨
-//12-15ä½ï¼šTemperature(æ¸©åº¦)
-//16-19ä½ï¼šHumidity(æ¹¿åº¦)
-//20-28ä½ï¼šBottomHeight(åº•éƒ¨é«˜åº¦)
-//29-31ä½ï¼šæœªä½¿ç”¨
-//32-40ä½ï¼šSunlightHeight(æ—¥ç…§é«˜åº¦)
-//41-63ä½ï¼šæœªä½¿ç”¨
+//0-8Î»£ºTopHeight(¶¥²¿¸ß¶È)
+//9-11Î»£ºÎ´Ê¹ÓÃ
+//12-15Î»£ºTemperature(ÎÂ¶È)
+//16-19Î»£ºHumidity(Êª¶È)
+//20-28Î»£ºBottomHeight(µ×²¿¸ß¶È)
+//29-31Î»£ºÎ´Ê¹ÓÃ
+//32-40Î»£ºSunlightHeight(ÈÕÕÕ¸ß¶È)
+//41-63Î»£ºÎ´Ê¹ÓÃ
 }

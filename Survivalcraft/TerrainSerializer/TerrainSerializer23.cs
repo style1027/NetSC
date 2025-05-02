@@ -260,7 +260,7 @@ namespace Game
 						using (BinaryWriter binaryWriter = new BinaryWriter(value, Encoding.UTF8, leaveOpen: true))
 						{
 							binaryWriter.Write(RegionMagic);
-							WriteDirectoryEntries(binaryWriter, new DirectoryEntry[512]);
+							WriteDirectoryEntries(binaryWriter, new DirectoryEntry[256]);
 						}
 					}
 					else
@@ -294,7 +294,7 @@ namespace Game
 				DirectoryEntry result = default(DirectoryEntry);
 				result.Offset = reader.ReadInt32();
 				result.Size = reader.ReadInt32();
-				if (result.Size < 0 || result.Size > 2097152)
+				if (result.Size < 0 || result.Size > 1048576)
 				{
 					throw new InvalidOperationException("Region file entry size out of bounds, likely corrupt region file.");
 				}
@@ -311,14 +311,14 @@ namespace Game
 			private static DirectoryEntry[] ReadDirectoryEntries(BinaryReader reader)
 			{
 				reader.BaseStream.Position = 4L;
-				DirectoryEntry[] array = new DirectoryEntry[512];
+				DirectoryEntry[] array = new DirectoryEntry[256];
 				for (int i = 0; i < 256; i++)
 				{
                     //if (i == 253)
                     //{
                     //    int a = 1;
                     //}
-					array[i] = ReadDirectoryEntry(reader);
+						array[i] = ReadDirectoryEntry(reader);
 				}
 				return array;
 			}
@@ -412,9 +412,9 @@ namespace Game
         }
 
 
-		private const int WorstCaseChunkDataSize = 1049600;//524800
+		private const int WorstCaseChunkDataSize = 262400;
 
-        private object m_lock = new object();
+		private object m_lock = new object();
 
 		public IStorage m_storage;
 
@@ -459,13 +459,11 @@ namespace Game
 				}
 				catch (Exception e)
 				{
-					Log.Error(ExceptionManager.MakeFullErrorMessage(string.Format("Error loading chunk ({0},{1},{2},{3}).", new object[4]
+					Log.Error(ExceptionManager.MakeFullErrorMessage(string.Format("Error loading chunk ({0},{1}).", new object[2]
 					{
 						chunk.Coords.X,
-						chunk.Coords.Y,
-                         chunk.Origin.X,
-                        chunk.Origin.Y
-                    }), e));
+						chunk.Coords.Y
+					}), e));
 				}
 				_ = Time.RealTime;
 				return true;
@@ -484,12 +482,10 @@ namespace Game
 				}
 				catch (Exception e)
 				{
-					Log.Error(ExceptionManager.MakeFullErrorMessage(string.Format("Error saving chunk ({0},{1},{2},{3}).", new object[4]
+					Log.Error(ExceptionManager.MakeFullErrorMessage(string.Format("Error saving chunk ({0},{1}).", new object[2]
 					{
 						chunk.Coords.X,
-						chunk.Coords.Y,
-                        chunk.Origin.X,
-                        chunk.Origin.Y
+						chunk.Coords.Y
 					}), e));
 				}
 				_ = Time.RealTime;
@@ -508,18 +504,13 @@ namespace Game
 			{
 				for (int j = 0; j < 16; j++)
 				{
-					long shaftValueFast = chunk.GetShaftValueFast(i, j);
+					int shaftValueFast = chunk.GetShaftValueFast(i, j);
 					m_compressBuffer[num++] = (byte)((Terrain.ExtractTemperature(shaftValueFast) << 4) | Terrain.ExtractHumidity(shaftValueFast));
-                    
-                }
+				}
 			}
-            if (num >= m_compressBuffer.Length)
-            {
-                throw new InvalidOperationException("Compression buffer overflow.");
-            }
-            int num2 = 0;
+			int num2 = 0;
 			int num3 = -1;
-			for (int k = 0; k < 512; k++)
+			for (int k = 0; k < 256; k++)
 			{
 				for (int l = 0; l < 16; l++)
 				{
@@ -578,7 +569,7 @@ namespace Game
 				for (int j = 0; j < 16; j++)
 				{
 					byte b = m_compressBuffer[num++];
-					long value = Terrain.ReplaceTemperature(Terrain.ReplaceHumidity(0, b & 0xF), b >> 4);
+					int value = Terrain.ReplaceTemperature(Terrain.ReplaceHumidity(0, b & 0xF), b >> 4);
 					chunk.SetShaftValueFast(i, j, value);
 				}
 			}
@@ -604,7 +595,7 @@ namespace Game
 					}
 				}
 			}
-			if (num2 != 0 || num3 != 512 || num4 != 0)
+			if (num2 != 0 || num3 != 256 || num4 != 0)
 			{
 				throw new InvalidOperationException("Corrupt chunk data.");
 			}

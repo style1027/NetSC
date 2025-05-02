@@ -280,15 +280,15 @@ namespace Game
 			{
 				var geometry = item.Value;
 				int num = 0;
-				while (num < 224)
+				while (num < 112)
 				{
 					int num2 = 0;
 					int num3 = 0;
 					int i;
-					for (i = num; i < 224; i++)
+					for (i = num; i < 112; i++)
 					{
-						int num4 = i / 32;
-						int num5 = i % 32;
+						int num4 = i / 16;
+						int num5 = i % 16;
 						TerrainGeometrySubset terrainGeometrySubset = geometry[num5].Subsets[num4];
 						if (vertexTransform != null)
 						{
@@ -318,8 +318,8 @@ namespace Game
 						int num7 = 0;
 						for (int j = num; j < i; j++)
 						{
-							int num8 = j / 32;
-							int num9 = j % 32;
+							int num8 = j / 16;
+							int num9 = j % 16;
 							TerrainGeometrySubset terrainGeometrySubset2 = geometry[num9].Subsets[num8];
 							if (num9 == 0 || j == num)
 							{
@@ -337,7 +337,7 @@ namespace Game
 								buffer.VertexBuffer.SetData(terrainGeometrySubset2.Vertices.Array, 0, terrainGeometrySubset2.Vertices.Count, num6);
 								num6 += terrainGeometrySubset2.Vertices.Count;
 							}
-							if (num9 == 31 || j == i - 1)
+							if (num9 == 15 || j == i - 1)
 							{
 								buffer.SubsetIndexBufferEnds[num8] = num7;
 							}

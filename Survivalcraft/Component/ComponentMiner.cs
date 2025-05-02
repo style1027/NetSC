@@ -312,7 +312,7 @@ namespace Game
 					int oldBlockId = m_subsystemTerrain.Terrain.GetCellContents(num2, num3, num4);
                     if (oldBlockId == 1) return false;
 					if((oldBlockId == 233 || oldBlockId == 232 || oldBlockId == 229 || oldBlockId == 226) && num == 1) return false; //海底方块吞领地石
-                    if (num3 > 0 && num3 < 511 && (IsBlockPlacingAllowed(ComponentCreature.ComponentBody) || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival))
+                    if (num3 > 0 && num3 < 255 && (IsBlockPlacingAllowed(ComponentCreature.ComponentBody) || m_subsystemGameInfo.WorldSettings.GameMode <= GameMode.Survival))
 					{
 						bool flag = false;
 						if (block.IsCollidable)
@@ -321,14 +321,14 @@ namespace Game
 							boundingBox.Min += new Vector3(0.2f);
 							boundingBox.Max -= new Vector3(0.2f);
                           //  Log.Information($"Player BoundingBox: Min={boundingBox.Min}, Max={boundingBox.Max}");
-                            BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, placementData.Value);
+							BoundingBox[] customCollisionBoxes = block.GetCustomCollisionBoxes(m_subsystemTerrain, placementData.Value);
 							for (int i = 0; i < customCollisionBoxes.Length; i++)
 							{
 								BoundingBox box = customCollisionBoxes[i];
 								box.Min += new Vector3(num2, num3, num4);
 								box.Max += new Vector3(num2, num3, num4);
-                               // Log.Information($"Block CollisionBox: Min={box.Min}, Max={box.Max}");
-                                if (boundingBox.Intersection(box))
+                              // Log.Information($"Block CollisionBox: Min={box.Min}, Max={box.Max}");
+								if (boundingBox.Intersection(box))
 								{
 									flag = true;
 									break;

@@ -5,7 +5,7 @@
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{8DF9DBBC-F471-406E-A247-B07935723E07}</ProjectGuid>
-    <OutputType>WinExe</OutputType>
+    <OutputType>Exe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Game</RootNamespace>
     <AssemblyName>Survivalcraft</AssemblyName>
@@ -106,31 +106,6 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'HotContentDebug|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
     <OutputPath>bin\HotContentDebug\</OutputPath>
-    <DefineConstants>DEBUG;DESKTOP</DefineConstants>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <DebugType>full</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
-    <LangVersion>7.2</LangVersion>
-    <ErrorReport>prompt</ErrorReport>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'DebugSever|AnyCPU'">
-    <DebugSymbols>true</DebugSymbols>
-    <OutputPath>bin\DebugSever\</OutputPath>
-    <DefineConstants>TRACE;DESKTOP, NET_STAT,NOGUI</DefineConstants>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Optimize>true</Optimize>
-    <WarningLevel>3</WarningLevel>
-    <DebugType>full</DebugType>
-    <PlatformTarget>x64</PlatformTarget>
-    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
-    <LangVersion>7.2</LangVersion>
-    <ErrorReport>prompt</ErrorReport>
-    <Prefer32Bit>true</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'DebugServer|AnyCPU'">
-    <DebugSymbols>true</DebugSymbols>
-    <OutputPath>bin\DebugServer\</OutputPath>
     <DefineConstants>DEBUG;DESKTOP</DefineConstants>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DebugType>full</DebugType>
@@ -785,7 +760,7 @@
     <Compile Include="Component\ComponentBehavior.cs" />
     <Compile Include="Component\ComponentBehaviorSelector.cs" />
     <Compile Include="Component\ComponentBirdModel.cs" />
-    <Compile Include="Component\ComponentBlockEntity.cs" />
+     <Compile Include="Component\ComponentBlockEntity.cs" />
     <Compile Include="Component\ComponentBlockHighlight.cs" />
     <Compile Include="Component\ComponentBoat.cs" />
     <Compile Include="Component\ComponentBody.cs" />
@@ -795,7 +770,7 @@
     <Compile Include="Component\ComponentChest.cs" />
     <Compile Include="Component\ComponentClothing.cs" />
     <Compile Include="Component\ComponentCraftingTable.cs" />
-    <Compile Include="Component\ComponentCreativeInventory.cs" />
+     <Compile Include="Component\ComponentCreativeInventory.cs" />
     <Compile Include="Component\ComponentCreature.cs" />
     <Compile Include="Component\ComponentCreatureModel.cs" />
     <Compile Include="Component\ComponentCreatureSounds.cs" />
@@ -863,7 +838,7 @@
     <Compile Include="Component\ComponentSummonBehavior.cs" />
     <Compile Include="Component\ComponentSwimAroundBehavior.cs" />
     <Compile Include="Component\ComponentSwimAwayBehavior.cs" />
-    <Compile Include="Component\ComponentUdder.cs" />
+     <Compile Include="Component\ComponentUdder.cs" />
     <Compile Include="Component\ComponentVitalStats.cs" />
     <Compile Include="Component\ComponentVrHandsModel.cs" />
     <Compile Include="Component\ComponentWalkAroundBehavior.cs" />
@@ -1332,7 +1307,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="Content\Assets\Lang\en-US.json" />
-    <None Include="Content\Assets\Lang\pt-PT.json" />
     <None Include="Content\Assets\Lang\ru-RU.json" />
     <None Include="Content\Assets\Lang\zh-CN.json" />
     <None Include="Content\Assets\Models\Arrows.dae" />
