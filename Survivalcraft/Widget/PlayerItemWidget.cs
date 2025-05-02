@@ -332,6 +332,7 @@ namespace Game
                             labelWidget.Color = Color.Green;
                             PlayerDirectionImage.IsVisible = true;
                             PlayerDirectionImage.RotateAngle = angle;
+							DistanceText.IsVisible = true;
                             DistanceText.Text = $"{dis:0.0}m";
                         }
                         RectangleRed.Size = new Vector2(220f * Player.ComponentPlayer.ComponentHealth.Health, 1f);
