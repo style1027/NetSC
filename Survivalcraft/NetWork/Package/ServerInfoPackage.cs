@@ -26,9 +26,22 @@ public class ServerInfoPackage : IPackage
     float m_timeOfDay;
     bool m_requestInfo;
     public int Ping;
-    public string m_modServerAddress;
 
-    public ServerInfoPackage() { }
+    private string m_modServerAddress;
+
+    /// <summary>
+    /// 季节
+    /// </summary>
+    private Season m_season;
+
+    /// <summary>
+    /// 季节进度
+    /// </summary>
+    private float m_timeOfSeason;
+
+    public ServerInfoPackage()
+    {
+    }
 
 
     public ServerInfoPackage(bool requestInfo)
@@ -44,6 +57,8 @@ public class ServerInfoPackage : IPackage
             m_needPasswd = (string.IsNullOrEmpty(ProjectNet.subsystemGameInfo.WorldSettings.Password) == false);
             m_timeOfDay = ProjectNet.subsystemTimeOfDay.CalculateTimeOfDay();
             m_modServerAddress = SettingsManager.ModServerAddress;
+            m_season = ProjectNet.subsystemSeasons.Season;
+            m_timeOfSeason = ProjectNet.subsystemSeasons.TimeOfSeason;
         }
     }
 
@@ -72,14 +87,18 @@ public class ServerInfoPackage : IPackage
             c.version = m_version;
             c.TimeOfDay = m_timeOfDay;
             c.modServerAddress = m_modServerAddress;
+            c.Season = m_season;
+            c.TimeOfSeason = m_timeOfSeason;
             if (IpToDNS.TryGetValue(c.ip, out string dns))
             {
                 c.ip = dns;
             }
+
             if (DNSToName.TryGetValue(c.ip, out string name))
             {
                 c.name = name;
             }
+
             if (p.CheckConnectExists(c, out var found))
             {
                 found.state = c.state;
@@ -95,6 +114,8 @@ public class ServerInfoPackage : IPackage
                 found.version = c.version;
                 found.TimeOfDay = c.TimeOfDay;
                 found.modServerAddress = m_modServerAddress;
+                found.Season = c.Season;
+                found.TimeOfSeason = c.TimeOfSeason;
             }
             else
             {
@@ -104,9 +125,11 @@ public class ServerInfoPackage : IPackage
                     {
                         ModsManager.SaveConnects.Remove(f);
                     }
+
                     ModsManager.SaveConnects.Add(c);
                 }
             }
+
             p.UpdateList();
         }
     }
@@ -132,6 +155,8 @@ public class ServerInfoPackage : IPackage
             {
                 m_modServerAddress = string.Empty;
             }
+            m_season = (Season)reader.ReadInt32();
+            m_timeOfSeason = reader.ReadSingle();
         }
     }
 
@@ -148,7 +173,8 @@ public class ServerInfoPackage : IPackage
             writer.Write(m_needPasswd);
             writer.Write(m_timeOfDay);
             writer.Write(m_modServerAddress);
+            writer.Write((int)m_season);
+            writer.Write(m_timeOfSeason);
         }
     }
-
 }

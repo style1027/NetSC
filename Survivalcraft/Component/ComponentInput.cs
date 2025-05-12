@@ -202,6 +202,8 @@ public class ComponentInput : Component, IUpdateable
             m_playerInput.JoinTeam |= input.IsKeyDownOnce(Key.J);
             m_playerInput.LeaveTeam |= input.IsKeyDownOnce(Key.B);
             m_playerInput.TogglePlayerShowType |= input.IsKeyDownOnce(Key.Z);
+            m_playerInput.Precipitation |= input.IsKeyDownOnce(Key.Y);
+            m_playerInput.Fog |= input.IsKeyDownOnce(Key.O);
 
             if (input.IsKeyDownOnce(Key.Number1))
             {

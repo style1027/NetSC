@@ -37,6 +37,7 @@ public class ProjectNet : Project
     public static SubsystemExplosions subsystemExplosions;
     public static SubsystemProjectiles subsystemProjectiles;
     public static SubsystemInventories inventories;
+    public static SubsystemSeasons subsystemSeasons;
 
     public static ProjectNet project;
 
@@ -103,6 +104,7 @@ public class ProjectNet : Project
             subsystemAnimatedTextures = FindSubsystem<SubsystemAnimatedTextures>();
             subsystemProjectiles = FindSubsystem<SubsystemProjectiles>();
             inventories = FindSubsystem<SubsystemInventories>();
+            subsystemSeasons = FindSubsystem<SubsystemSeasons>();
             if (CommonLib.WorkType == WorkType.Client)
             {
                 BeforeEntityAdded += (obj, arg) =>

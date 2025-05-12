@@ -60,12 +60,24 @@ public class NetPlayScreen : Screen
         public Int64 level;
         public string modServerAddress;
 
+        /// <summary>
+        /// 季节
+        /// </summary>
+        public Season Season { get; set; }
+
+        /// <summary>
+        /// 季节进度
+        /// </summary>
+        public float TimeOfSeason { get; set; }
+
         public override int GetHashCode() => ip.GetHashCode();
+
         public override bool Equals(object obj)
         {
             var connect = (Connect)obj;
             return connect != null && connect.ip == ip; //为什么还要判断模式 && connect.gameMode == gameMode;
         }
+
         public override string ToString()
         {
             return $"{name}"; //不显示ip了
@@ -115,79 +127,116 @@ public class NetPlayScreen : Screen
         XElement node = ContentManager.Get<XElement>("Screens/NetPlayScreen");
         LoadContents(this, node);
         m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
+
         m_filter0Button = Children.Find<ButtonWidget>("TabPage");
         m_filter0Button.Text = LanguageControl.Get("NetPlayScreen", 1);
         m_filter0Button.Size = new Vector2(200, 60);
-        m_filter1Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
+        m_filter1Button = new BevelledButtonWidget()
+            { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
         m_filter1Button.Text = LanguageControl.Get("NetPlayScreen", 2);
         m_filter1Button.Size = new Vector2(200, 60);
         m_filter0Button.ParentWidget.AddChildren(m_filter1Button);
-        m_filter2Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
+        m_filter2Button = new BevelledButtonWidget()
+            { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
         m_filter2Button.Text = LanguageControl.Get("NetPlayScreen", 3);
         m_filter2Button.Size = new Vector2(200, 60);
         m_filter0Button.ParentWidget.AddChildren(m_filter2Button);
-        m_filter3Button = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
+        m_filter3Button = new BevelledButtonWidget()
+            { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
         m_filter3Button.Text = LanguageControl.Get("NetPlayScreen", 4);
         m_filter3Button.Size = new Vector2(200, 60);
         m_filter0Button.ParentWidget.AddChildren(m_filter3Button);
+
         m_addButton = Children.Find<ButtonWidget>("Play");
         m_addButton.Text = LanguageControl.Get("NetPlayScreen", 7);
         m_addButton.Size = new Vector2(220, 60);
         m_removeButton = Children.Find<ButtonWidget>("NewWorld");
         m_removeButton.Text = LanguageControl.Get("NetPlayScreen", 8);
         m_removeButton.Size = new Vector2(220, 60);
-        m_collectButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
+
+        m_collectButton = new BevelledButtonWidget()
+            { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
         m_collectButton.Text = LanguageControl.Get("NetPlayScreen", 9);
         m_collectButton.Size = new Vector2(160, 60);
         m_addButton.ParentWidget.AddChildren(m_collectButton);
+
         //m_filterButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") };
         //m_filterButton.Text = "更多";
         //m_filterButton.Size = new Vector2(160, 60);
         //m_addButton.ParentWidget.AddChildren(m_filterButton);
-        m_refreshButton = new BevelledButtonWidget() { Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60") }; ;
-        m_refreshButton.Text = "刷新";
+
+        m_refreshButton = new BevelledButtonWidget()
+        {
+            Style = ContentManager.Get<XElement>("Styles/ButtonStyle_160x60")
+        };
+
+        m_refreshButton.Text = LanguageControl.Get("NetPlayScreen", 10);
         m_refreshButton.Size = new Vector2(160, 60);
+
         m_addButton.ParentWidget.RemoveChildren(Children.Find<ButtonWidget>("Properties"));
         m_addButton.ParentWidget.AddChildren(m_refreshButton);
         m_topBarLabel = Children.Find<LabelWidget>("TopBar.Label");
+
         m_worldsListWidget.ItemWidgetFactory += (obj) =>
         {
             var connect = (Connect)obj;
             var stackPanelWidget = new StackPanelWidget() { Direction = LayoutDirection.Vertical };
             var labelWidget = new LabelWidget { Name = "line1" };
             var labelWidget2 = new LabelWidget { Name = "line2" };
-            string needLogin = connect.IsNeedLoginCommunity ? " | 需要登录社区" : "";
-            string timeOfDay = $" | {SubsystemTimeOfDay.GetTimeOfDayText(connect.TimeOfDay)}";
-            string validTime = !string.IsNullOrEmpty(connect.ValidTime) ? $" | 展示到期时间:{connect.ValidTime}" : "";
+
+
+            var version = connect.version;
+            var players = $" | {LanguageControl.Get("NetPlayScreen", 13)}: {connect.playerCount}/{connect.maxCount}";
+            var gameMode =
+                $" | {LanguageControl.Get("NetPlayScreen", 14)}: " +
+                $"{LanguageControl.Get("GameMode", connect.gameMode.ToString())}";
+            var timeOfDay =
+                $" | {LanguageControl.Get("NetPlayScreen", 20)}: " +
+                $"{SubsystemTimeOfDay.GetTimeOfDayText(connect.TimeOfDay)}";
+            var season =
+                $" | {LanguageControl.Get("NetPlayScreen", 19)}: " +
+                $"{GetSeasonText(connect.Season, connect.TimeOfSeason)}";
+            var needLogin = connect.IsNeedLoginCommunity
+                ? $" | {LanguageControl.Get("NetPlayScreen", "16")}"
+                : string.Empty;
+            var validTime = !string.IsNullOrEmpty(connect.ValidTime)
+                ? $" | {LanguageControl.Get("NetPlayScreen", 18)}: {connect.ValidTime}"
+                : string.Empty;
+
+
             switch (connect.state)
             {
                 case ConnectState.Avaliable:
-                    {
-                        labelWidget.Text = $"{connect} ({(connect.usedTime / 2):0} ms)";
-                        labelWidget.Color = Color.LightGreen;
-                        labelWidget2.Text = $"{connect.version} | 玩家{connect.playerCount}/{connect.maxCount} | 模式: {LanguageControl.Get("GameMode", connect.gameMode.ToString())}{timeOfDay}{needLogin}{validTime}";
-                        break;
-                    }
+                {
+                    labelWidget.Text = $"{connect} ({(connect.usedTime / 2):0} ms)";
+                    labelWidget.Color = Color.LightGreen;
+                    labelWidget2.Text = $"{version}{players}{gameMode}{timeOfDay}{season}{needLogin}{validTime}";
+
+                    break;
+                }
                 case ConnectState.Checking:
-                    {
-                        labelWidget.Text = $"{connect} （检查连接中...）";
-                        labelWidget.Color = Color.White;
-                        break;
-                    }
+                {
+                    labelWidget.Text = $"{connect} {LanguageControl.Get("NetPlayScreen", 17)}";
+                    labelWidget.Color = Color.White;
+                    break;
+                }
                 case ConnectState.Unavaliable:
-                    {
-                        labelWidget.Text = $"{connect} （失败）";
-                        labelWidget.Color = Color.LightRed;
-                        break;
-                    }
+                {
+                    labelWidget.Text = $"{connect} {LanguageControl.Get("NetPlayScreen", 15)}";
+                    labelWidget.Color = Color.LightRed;
+                    break;
+                }
             }
+
             stackPanelWidget.Children.Add(labelWidget);
             stackPanelWidget.Children.Add(labelWidget2);
             return stackPanelWidget;
         };
+
         m_worldsListWidget.ScrollPosition = 0f;
         m_worldsListWidget.ScrollSpeed = 0f;
         m_worldsListWidget.ItemClicked += OnItemClick;
+
         Program.HandleUri += (uri) =>
         {
             if (uri.m_uri.Host == "online")
@@ -215,6 +264,7 @@ public class NetPlayScreen : Screen
                             connect.name = arr[2];
                             break;
                     }
+
                     Time.QueueTimeDelayedExecution(Time.RealTime + 1, () =>
                     {
                         Log.Information($"连接到服务器:{connect.ip}/{connect.savedPassword}");
@@ -225,6 +275,7 @@ public class NetPlayScreen : Screen
                 {
                     DialogsManager.Alert("提示", "不能识别的连接");
                 }
+
                 uri.IsHandle = true;
             }
         };
@@ -250,14 +301,17 @@ public class NetPlayScreen : Screen
         {
             found = ModsManager.CollectConnects.Find(x => x.Equals(connect));
         }
+
         if (m_filterType == FilterType.Local)
         {
             found = ModsManager.SaveConnects.Find(x => x.Equals(connect));
         }
+
         if (m_filterType == FilterType.Community || m_filterType == FilterType.CommunityOther)
         {
             found = ModsManager.OnlineConnects.Find(x => x.Equals(connect));
         }
+
         return found != null;
     }
 
@@ -307,6 +361,7 @@ public class NetPlayScreen : Screen
                         found.savedPassword = connect.savedPassword;
                         pwdx = found.savedPassword;
                     }
+
                     DialogsManager.ShowDialog(this, new TextBoxDialog("请输入房间密码", pwdx, 16, (pwd) =>
                     {
                         if (!string.IsNullOrEmpty(pwd))
@@ -334,6 +389,7 @@ public class NetPlayScreen : Screen
         {
             ModsManager.SaveConnects.Add(connect);
         }
+
         if (!CheckConnectExists(connect, out Connect found))
         {
             found = connect;
@@ -344,6 +400,7 @@ public class NetPlayScreen : Screen
             found.name = connect.name;
             found.ip = connect.ip;
         }
+
         if (CommonLib.Resolve(found.ip, out IPEndPoint ep))
         {
             if (!String.IsNullOrEmpty(connect.modServerAddress))
@@ -375,12 +432,10 @@ public class NetPlayScreen : Screen
             else if (m_filterType == FilterType.Local)
             {
                 UpdateLocalList();
-
             }
             else if (m_filterType == FilterType.Community || m_filterType == FilterType.CommunityOther)
             {
                 UpdateCommunityList();
-
             }
         }
         catch (Exception e)
@@ -392,7 +447,6 @@ public class NetPlayScreen : Screen
     //检查所有的Connect是否可以正常连接
     private bool CheckingConnects(List<Connect> connects)
     {
-
         foreach (Connect c in connects)
         {
             if (c != null)
@@ -403,6 +457,7 @@ public class NetPlayScreen : Screen
                 }
             }
         }
+
         return true;
     }
 
@@ -412,14 +467,13 @@ public class NetPlayScreen : Screen
         {
             return;
         }
-        ModsManager.CollectConnects.Sort((c1, c2) =>
-        {
-            return (int)c2.state - (int)c1.state;
-        });
+
+        ModsManager.CollectConnects.Sort((c1, c2) => { return (int)c2.state - (int)c1.state; });
         for (int i = 0; i < ModsManager.CollectConnects.Count; i++)
         {
             AddConnectToListWidget(ModsManager.CollectConnects[i]);
         }
+
         m_isLoadingList = false;
     }
 
@@ -429,14 +483,13 @@ public class NetPlayScreen : Screen
         {
             return;
         }
-        ModsManager.SaveConnects.Sort((c1, c2) =>
-        {
-            return (int)c2.state - (int)c1.state;
-        });
+
+        ModsManager.SaveConnects.Sort((c1, c2) => { return (int)c2.state - (int)c1.state; });
         for (int i = 0; i < ModsManager.SaveConnects.Count; i++)
         {
             AddConnectToListWidget(ModsManager.SaveConnects[i]);
         }
+
         m_isLoadingList = false;
     }
 
@@ -446,21 +499,21 @@ public class NetPlayScreen : Screen
         {
             return;
         }
-        ModsManager.OnlineConnects.Sort((c1, c2) =>
-        {
-            return (int)c2.state - (int)c1.state;
-        });
+
+        ModsManager.OnlineConnects.Sort((c1, c2) => { return (int)c2.state - (int)c1.state; });
         for (int i = 0; i < ModsManager.OnlineConnects.Count; i++)
         {
             if (m_filterType == FilterType.Community && ModsManager.OnlineConnects[i].fromCommunity)
             {
                 AddConnectToListWidget(ModsManager.OnlineConnects[i]);
             }
+
             if (m_filterType == FilterType.CommunityOther && ModsManager.OnlineConnects[i].fromCommunityOther)
             {
                 AddConnectToListWidget(ModsManager.OnlineConnects[i]);
             }
         }
+
         m_isLoadingList = false;
     }
 
@@ -483,7 +536,8 @@ public class NetPlayScreen : Screen
             listener.NetworkReceiveUnconnectedEvent += (ep, r, ty) =>
             {
                 if (ep.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return;
-                ServerInfoPackage serverInfoPackage = PackageManager.DecodePackage<ServerInfoPackage>(null, r, null, null, ep);
+                ServerInfoPackage serverInfoPackage =
+                    PackageManager.DecodePackage<ServerInfoPackage>(null, r, null, null, ep);
                 serverInfoPackage.Ping = (int)s.ElapsedMilliseconds;
                 serverInfoPackage.From.IsLocalRemote = true;
                 serverInfoPackage.Handle(null, null, false);
@@ -528,7 +582,8 @@ public class NetPlayScreen : Screen
                 {
                     if (ep.Address.Equals(cep.Address))
                     {
-                        ServerInfoPackage serverInfoPackage = PackageManager.DecodePackage<ServerInfoPackage>(null, r, null, null, ep);
+                        ServerInfoPackage serverInfoPackage =
+                            PackageManager.DecodePackage<ServerInfoPackage>(null, r, null, null, ep);
                         serverInfoPackage.Ping = (int)s.ElapsedMilliseconds;
                         serverInfoPackage.Handle(null, null, false);
                         received = true;
@@ -544,6 +599,7 @@ public class NetPlayScreen : Screen
                 Log.Information("Exit Check Connect");
 #endif
             }
+
             if (c.state == ConnectState.Checking)
             {
                 c.state = ConnectState.Unavaliable;
@@ -584,16 +640,15 @@ public class NetPlayScreen : Screen
                     AddIntoCheckList(c);
                 }
             }
+
             UpdateList();
         }
+
         if (m_filterType == FilterType.Local) //本地
         {
             lookingForServer = true;
-            var thread = new Thread(() => DiscoverLocalServers(delegate
-            {
-                lookingForServer = false;
-            }))
-            { IsBackground = true };
+            var thread = new Thread(() => DiscoverLocalServers(delegate { lookingForServer = false; }))
+                { IsBackground = true };
             thread.Start();
             runningTasks.Add(thread);
 
@@ -608,13 +663,17 @@ public class NetPlayScreen : Screen
                     AddIntoCheckList(c);
                 }
             }
+
             UpdateList();
         }
+
         if (m_filterType == FilterType.Community || m_filterType == FilterType.CommunityOther) //社区服&其他服
         {
             ModsManager.OnlineConnects.Clear();
-            LoadExternalServerList(SchubExternalContentProvider.m_redirectUri + "/com/serverlist?version=" + ProjectNet.Server_Version);
-            LoadExternalServerList("http://schelper.trk34.top:34340" + "/com/serverlist?version=" + ProjectNet.Server_Version);
+            LoadExternalServerList(SchubExternalContentProvider.m_redirectUri + "/com/serverlist?version=" +
+                                   ProjectNet.Server_Version);
+            LoadExternalServerList("http://schelper.trk34.top:34340" + "/com/serverlist?version=" +
+                                   ProjectNet.Server_Version);
         }
     }
 
@@ -652,6 +711,7 @@ public class NetPlayScreen : Screen
                 AddIntoCheckList(found);
             }
         }
+
         UpdateList();
     }
 
@@ -680,14 +740,18 @@ public class NetPlayScreen : Screen
                     break;
                 }
             }
+
             m_addButton.IsEnabled = (m_filterType == FilterType.Collect || m_filterType == FilterType.Local);
-            m_removeButton.IsEnabled = (m_worldsListWidget.SelectedItem != null && (m_filterType == FilterType.Collect || m_filterType == FilterType.Local));
+            m_removeButton.IsEnabled = (m_worldsListWidget.SelectedItem != null &&
+                                        (m_filterType == FilterType.Collect || m_filterType == FilterType.Local));
             //int connectCount = m_filterType == FilterType.Collect ? ModsManager.CollectConnects.Count : (m_filterType == FilterType.Local ? ModsManager.SaveConnects.Count : ModsManager.OnlineConnects.Count);
-            m_topBarLabel.Text = LanguageControl.Get("NetPlayScreen", 5) + "(" + m_worldsListWidget.Items.Count + ")" + (lookingForServer ? LanguageControl.Get("NetPlayScreen", 6) : "");
+            m_topBarLabel.Text = LanguageControl.Get("NetPlayScreen", 5) + "(" + m_worldsListWidget.Items.Count + ")" +
+                                 (lookingForServer ? LanguageControl.Get("NetPlayScreen", 6) : "");
             if (Time.PeriodicEvent(0.1f, 0))
             {
                 m_refreshTime += 0.1f;
             }
+
             m_refreshButton.IsEnabled = m_refreshTime > 1f;
             m_refreshButton.Color = m_refreshButton.IsEnabled ? Color.Green : Color.LightGray;
             m_filter0Button.Color = (m_filterType == FilterType.Community) ? Color.Green : Color.White;
@@ -696,18 +760,35 @@ public class NetPlayScreen : Screen
             m_filter3Button.Color = (m_filterType == FilterType.Local) ? Color.Green : Color.White;
 
             string loadingText = LanguageControl.Get("NetPlayScreen", 17);
-            m_filter0Button.Text = (m_filterType == FilterType.Community) ? loadingText : LanguageControl.Get("NetPlayScreen", 1);
-            m_filter1Button.Text = (m_filterType == FilterType.CommunityOther) ? loadingText : LanguageControl.Get("NetPlayScreen", 2);
-            m_filter2Button.Text = (m_filterType == FilterType.Collect) ? loadingText : LanguageControl.Get("NetPlayScreen", 3);
-            m_filter3Button.Text = (m_filterType == FilterType.Local) ? loadingText : LanguageControl.Get("NetPlayScreen", 4);
+            m_filter0Button.Text = (m_filterType == FilterType.Community)
+                ? loadingText
+                : LanguageControl.Get("NetPlayScreen", 1);
+            m_filter1Button.Text = (m_filterType == FilterType.CommunityOther)
+                ? loadingText
+                : LanguageControl.Get("NetPlayScreen", 2);
+            m_filter2Button.Text = (m_filterType == FilterType.Collect)
+                ? loadingText
+                : LanguageControl.Get("NetPlayScreen", 3);
+            m_filter3Button.Text = (m_filterType == FilterType.Local)
+                ? loadingText
+                : LanguageControl.Get("NetPlayScreen", 4);
 
             if (!m_isLoadingList)
             {
-                m_filter0Button.Text = (m_filterType == FilterType.Community) ? LanguageControl.Get("NetPlayScreen", 1) : m_filter0Button.Text;
-                m_filter1Button.Text = (m_filterType == FilterType.CommunityOther) ? LanguageControl.Get("NetPlayScreen", 2) : m_filter1Button.Text;
-                m_filter2Button.Text = (m_filterType == FilterType.Collect) ? LanguageControl.Get("NetPlayScreen", 3) : m_filter2Button.Text;
-                m_filter3Button.Text = (m_filterType == FilterType.Local) ? LanguageControl.Get("NetPlayScreen", 4) : m_filter3Button.Text;
+                m_filter0Button.Text = (m_filterType == FilterType.Community)
+                    ? LanguageControl.Get("NetPlayScreen", 1)
+                    : m_filter0Button.Text;
+                m_filter1Button.Text = (m_filterType == FilterType.CommunityOther)
+                    ? LanguageControl.Get("NetPlayScreen", 2)
+                    : m_filter1Button.Text;
+                m_filter2Button.Text = (m_filterType == FilterType.Collect)
+                    ? LanguageControl.Get("NetPlayScreen", 3)
+                    : m_filter2Button.Text;
+                m_filter3Button.Text = (m_filterType == FilterType.Local)
+                    ? LanguageControl.Get("NetPlayScreen", 4)
+                    : m_filter3Button.Text;
             }
+
             if (m_addButton.IsClicked) //添加服务器
             {
                 DialogsManager.ShowDialog(null, new AddServerDialog((name, ip) =>
@@ -723,6 +804,7 @@ public class NetPlayScreen : Screen
                         {
                             ModsManager.CollectConnects.Remove(found);
                         }
+
                         ModsManager.CollectConnects.Add(connect);
                     }
                     else
@@ -731,12 +813,15 @@ public class NetPlayScreen : Screen
                         {
                             ModsManager.SaveConnects.Remove(found);
                         }
+
                         ModsManager.SaveConnects.Add(connect);
                     }
+
                     AddIntoCheckList(connect);
                     UpdateList();
                 }));
             }
+
             if (m_removeButton.IsClicked) //删除服务器
             {
                 if (m_worldsListWidget.SelectedItem != null)
@@ -746,13 +831,16 @@ public class NetPlayScreen : Screen
                     {
                         ModsManager.CollectConnects.Remove(found);
                     }
+
                     if (m_filterType == FilterType.Local && CheckSaveConnectExists(c, out Connect found2))
                     {
                         ModsManager.SaveConnects.Remove(found2);
                     }
+
                     UpdateList();
                 }
             }
+
             if (m_collectButton.IsClicked)
             {
                 if (m_worldsListWidget.SelectedItem != null && m_filterType != FilterType.Collect)
@@ -762,40 +850,48 @@ public class NetPlayScreen : Screen
                     {
                         ModsManager.CollectConnects.Remove(found);
                     }
+
                     ModsManager.CollectConnects.Add(c);
-                    DialogsManager.ShowDialog(this, new MessageDialog("收藏成功", $"服[{c.name}]已添加到自定义列表", "确定", null, null));
+                    DialogsManager.ShowDialog(this,
+                        new MessageDialog("收藏成功", $"服[{c.name}]已添加到自定义列表", "确定", null, null));
                 }
             }
+
             if (m_refreshButton.IsClicked && m_refreshTime > 1f) //刷新
             {
                 m_isLoadingList = true;
                 m_refreshTime = 0;
                 RefreshConnects();
             }
+
             if (m_filter0Button.IsClicked && m_filterType != FilterType.Community) //社区服
             {
                 m_isLoadingList = true;
                 m_filterType = FilterType.Community;
                 RefreshConnects();
             }
+
             if (m_filter1Button.IsClicked && m_filterType != FilterType.CommunityOther) //个人服
             {
                 m_isLoadingList = true;
                 m_filterType = FilterType.CommunityOther;
                 RefreshConnects();
             }
+
             if (m_filter2Button.IsClicked && m_filterType != FilterType.Collect) //收藏
             {
                 m_isLoadingList = true;
                 m_filterType = FilterType.Collect;
                 RefreshConnects();
             }
+
             if (m_filter3Button.IsClicked && m_filterType != FilterType.Local) //本地
             {
                 m_isLoadingList = true;
                 m_filterType = FilterType.Local;
                 RefreshConnects();
             }
+
             if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
             {
                 ScreensManager.SwitchScreen("MainMenu");
@@ -806,5 +902,25 @@ public class NetPlayScreen : Screen
         {
             Log.Warning(e.Message);
         }
+    }
+
+    /// <summary>
+    /// 获取存档的季节
+    /// </summary>
+    /// <param name="season">季节枚举</param>
+    /// <param name="timeOfSeason">季节进度</param>
+    /// <returns>季节字符串</returns>
+    private string GetSeasonText(Season season, float timeOfSeason)
+    {
+        var seasonIndex = season switch
+        {
+            Season.Summer => timeOfSeason < 0.33f ? 0 : (timeOfSeason < 0.67f ? 1 : 2),
+            Season.Autumn => timeOfSeason < 0.33f ? 3 : (timeOfSeason < 0.67f ? 4 : 5),
+            Season.Winter => timeOfSeason < 0.33f ? 6 : (timeOfSeason < 0.67f ? 7 : 8),
+            Season.Spring => timeOfSeason < 0.33f ? 9 : (timeOfSeason < 0.67f ? 10 : 11),
+            _ => 1 // 默认盛夏
+        };
+
+        return LanguageControl.Get("SubsystemSeasons", seasonIndex);
     }
 }
