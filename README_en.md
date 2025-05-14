@@ -75,10 +75,11 @@ some beginner tutorial resources for learning C#, for reference only:
    your machine to meet the project's needs.
 
 2. Install the .NET SDK: The project runs on the .NET 9 runtime, so you need to install the corresponding SDK first.
-   Download link: .NET 9 Download
+   Download link: [.NET 9 Download](https://dotnet.microsoft.com/zh-cn/download/dotnet/9.0)
    Once downloaded, double-click the installer and proceed with installation.
 
-3. Install Visual Studio (referred to as VS below). Download link: Download Visual Studio
+3. Install Visual Studio (referred to as VS below). Download
+   link: [Download Visual Studio](https://visualstudio.microsoft.com/zh-hans/downloads/)
    Install workloads: When installing VS, you'll be prompted to choose workloads. We recommend selecting Desktop
    Development and .NET MAUI workloads. Note that these two workloads may occupy a significant amount of disk space (10~
    20GB), so make sure there's enough free space available.
