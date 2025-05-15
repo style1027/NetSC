@@ -1,0 +1,99 @@
+﻿<Solution>
+  <Configurations>
+    <BuildType Name="ANDROID" />
+    <BuildType Name="Debug" />
+    <BuildType Name="DESKTOP" />
+    <BuildType Name="Release" />
+    <BuildType Name="SERVER" />
+  </Configurations>
+  <Folder Name="/1 Desktop/">
+    <Project Path="Engine\Engine.csproj" Type="Classic C#">
+      <Configuration Solution="ANDROID|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="SERVER|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+    <Project Path="EntitySystem\EntitySystem.csproj" Type="Classic C#">
+      <Configuration Solution="ANDROID|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="SERVER|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+    <Project Path="Survivalcraft\Survivalcraft.csproj" Type="Classic C#">
+      <Configuration Solution="ANDROID|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="SERVER|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+  </Folder>
+  <Folder Name="/2 Server/">
+    <Project Path="EngineServer\EngineServer.csproj" Type="Classic C#">
+      <Configuration Solution="ANDROID|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="DESKTOP|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+    <Project Path="EntitySystemServer\EntitySystemServer.csproj" Type="Classic C#">
+      <Configuration Solution="ANDROID|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="DESKTOP|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+    <Project Path="SurvivalcraftServer\SurvivalcraftServer.csproj" Type="Classic C#">
+      <Configuration Solution="ANDROID|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="DESKTOP|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+  </Folder>
+  <Folder Name="/3 Android/">
+    <Project Path="EngineAndroid\EngineAndroid.csproj" Type="Classic C#">
+      <Configuration Solution="DESKTOP|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="SERVER|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+    <Project Path="EntitySystemAndroid\EntitySystemAndroid.csproj" Type="Classic C#">
+      <Configuration Solution="DESKTOP|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="SERVER|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+    <Project Path="SurvivalcraftAndroid\SurvivalcraftAndroid.csproj" Type="Classic C#">
+      <Configuration Solution="DESKTOP|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="SERVER|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+  </Folder>
+  <Folder Name="/4 Content/">
+    <Project Path="ContentWrapper\Content.csproj" Type="Classic C#">
+      <Configuration Solution="ANDROID|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="Debug|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="DESKTOP|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="Release|Any CPU" Project="Release|Any CPU|NoBuild" />
+      <Configuration Solution="SERVER|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+  </Folder>
+  <Folder Name="/5 Publish/">
+    <Project Path="Publish\Publish.csproj" Type="Classic C#">
+      <Configuration Solution="ANDROID|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="Debug|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="DESKTOP|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="Release|Any CPU" Project="Release|Any CPU|NoBuild" />
+      <Configuration Solution="SERVER|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+  </Folder>
+  <Folder Name="/6 Utils/">
+    <Project Path="Scpack\Scpack.csproj" Type="Classic C#">
+      <Configuration Solution="ANDROID|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="DESKTOP|Any CPU" Project="Debug|Any CPU|NoBuild" />
+      <Configuration Solution="SERVER|Any CPU" Project="Debug|Any CPU|NoBuild" />
+    </Project>
+  </Folder>
+  <Folder Name="/7 SolutionItem/">
+    <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="ContentWrapper\Content.csproj" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Dotnet_Migration.md" />
+    <File Path="Engine\Engine.csproj" />
+    <File Path="EngineAndroid\EngineAndroid.csproj" />
+    <File Path="EngineServer\EngineServer.csproj" />
+    <File Path="EntitySystem\EntitySystem.csproj" />
+    <File Path="EntitySystemAndroid\EntitySystemAndroid.csproj" />
+    <File Path="EntitySystemServer\EntitySystemServer.csproj" />
+    <File Path="Publish\Publish.csproj" />
+    <File Path="README.md" />
+    <File Path="README_en.md" />
+    <File Path="SCNETWORK.sln.DotSettings" />
+    <File Path="Scpack\Scpack.csproj" />
+    <File Path="Survivalcraft\Survivalcraft.csproj" />
+    <File Path="SurvivalcraftAndroid\SurvivalcraftAndroid.csproj" />
+    <File Path="SurvivalcraftServer\SurvivalcraftServer.csproj" />
+    <File Path="SCNETWORK.slnx" />
+  </Folder>
+</Solution>
