@@ -23,7 +23,8 @@
     },
     "ContentScreen": {
         "1": "Mod管理",
-        "2": "资源管理"
+        "2": "资源管理",
+        "3": "内容管理"
     },
     "ModsManageContentScreen": {
         "1": "管理Mod内容",

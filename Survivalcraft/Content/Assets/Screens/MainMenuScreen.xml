@@ -1,11 +1,11 @@
 <Screen xmlns="runtime-namespace:Game">
 
   <PanoramaWidget />
-	
+
   <StackPanelWidget Direction="Vertical">
 
     <CanvasWidget Size="0, Infinity" />
-    
+
     <StackPanelWidget Direction="Vertical" HorizontalAlignment="Center">
       <RectangleWidget Name="Logo" Size="800, 100" OutlineColor="0, 0, 0, 0" HorizontalAlignment="Center" FillColor="255, 255, 255" Margin="0, 0" Subtexture="{Textures/Gui/Logo}" />
       <CanvasWidget Size="0, 5" />
@@ -15,7 +15,7 @@
     <CanvasWidget Size="0, Infinity" />
 
     <MotdWidget Size="Infinity, 60"/>
-    
+
     <CanvasWidget Size="0, Infinity" />
 
     <StackPanelWidget HorizontalAlignment="Center" Direction="Vertical" Margin="0, 0">
@@ -27,12 +27,6 @@
         <BevelledButtonWidget Name="Settings" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:4]" />
         <BevelledButtonWidget Name="Manage" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:5]" />
       </StackPanelWidget>
-      <StackPanelWidget HorizontalAlignment="Center">
-        <BevelledButtonWidget Name="Content" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:12]" />
-		  <BevelledButtonWidget Name="Exit" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:11]" />
-      </StackPanelWidget>
-
-      <BevelledButtonWidget Name="Buy" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:6]" IsVisible="false" />
     </StackPanelWidget>
 
     <CanvasWidget Size="0, Infinity" />
