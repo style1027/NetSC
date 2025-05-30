@@ -340,3 +340,11 @@ healthchecksdb
 ~*
 /Survivalcraft/Content.zip
 /Survivalcraft/Content.scpak
+
+# ASurvivalcraft Hot Update Files
+# 忽略热更新目录中的编译文件，这些文件是自动生成的
+SC.Android/Assets/HotUpdate/
+SC.Android/Assets/HotUpdate/*.dll
+SC.Android/Assets/HotUpdate/*.pdb
+SC.Android/Assets/HotUpdate/*.exe
+SC.Android/Assets/HotUpdate/*.config

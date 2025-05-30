@@ -752,6 +752,9 @@
     <Compile Include="NVorbis\VorbisResidue.cs" />
     <Compile Include="NVorbis\VorbisStreamDecoder.cs" />
     <Compile Include="NVorbis\VorbisTime.cs" />
+    <Compile Include="Engine\EngineActivity.cs" />
+    <Compile Include="Engine\EngineView.cs" />
+    <Compile Include="Engine\Window.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -765,7 +768,7 @@
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">
   </Target>

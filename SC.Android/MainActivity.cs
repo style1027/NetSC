@@ -13,13 +13,12 @@ using Android.OS;
 using Android.Runtime;
 using Android.Widget;
 using Engine;
-using Game;
-using Game.NetWork;
 using Process = System.Diagnostics.Process;
 using Android.Provider;
 using Environment = Android.OS.Environment;
 using Permission = Android.Content.PM.Permission;
-using Android.Support.V4.App;
+using System.Reflection;
+
 
 namespace SC
 {
@@ -42,8 +41,6 @@ namespace SC
         protected override void OnCreate(Bundle savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
-            // 注册重启App事件
-            GameRestarter.OnRestartAppRequested += RestartApp;
             CheckPermission();
         }
 
@@ -85,7 +82,8 @@ namespace SC
                 if (!Environment.IsExternalStorageManager)
                 {
                     StartActivity(new Intent(Settings.ActionManageAllFilesAccessPermission));
-                    while (!Environment.IsExternalStorageManager){ } Run();
+                    while (!Environment.IsExternalStorageManager) { }
+                    Run();
                 }
                 else
                 {
@@ -114,8 +112,6 @@ namespace SC
             intentFilter.AddAction(Intent.ActionPackageAdded);
             RegisterReceiver(new AppInstallReceiver(), intentFilter);
             string[] flist = Assets.List("");
-            BasePath = new StreamReader(Assets.Open("apppath.txt")).ReadToEnd();
-            ConfigPath = GetExternalFilesDir("").AbsolutePath;
             foreach (string dll in flist)
             {
                 if (dll.EndsWith(".dll"))
@@ -125,12 +121,154 @@ namespace SC
                     AppDomain.CurrentDomain.Load(memoryStream.ToArray());
                 }
             }
-            GetMachineID.AndroidID = Android.Provider.Settings.Secure.GetString(
-                ContentResolver,
-                Android.Provider.Settings.Secure.AndroidId
-            );
-            Program.Main();
+
+            BasePath = new StreamReader(Assets.Open("apppath.txt")).ReadToEnd();
+            ConfigPath = GetExternalFilesDir("").AbsolutePath;
+
+            // 使用热更新功能加载程序集
+            Assembly assembly = LoadAssembly("Survivalcraft");
+
+            // 通过反射设置AndroidID，避免直接引用ASurvivalcraft
+            SetAndroidIDViaReflection(assembly);
+
+            // 通过反射注册重启App事件，避免直接引用ASurvivalcraft
+            RegisterRestartEventViaReflection(assembly);
+
+            Type dllType = assembly.GetType("Game.Program");
+            MethodInfo runMethod = dllType.GetMethod("Main",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
+                null,
+                new[] { typeof(string[]) },
+                null);
+            runMethod.Invoke(null, new object[] { null });
+
             Engine.Window.Frame += CheckFunc;
+        }
+
+        /// <summary>
+        /// 尝试从Assets/HotUpdate目录加载程序集
+        /// </summary>
+        /// <returns>加载的程序集，如果失败返回null</returns>
+        private Assembly LoadAssembly(string assemblyName)
+        {
+            try
+            {
+                using (var stream = Assets.Open("HotUpdate/" + assemblyName + ".dll"))
+                {
+                    using (var memoryStream = new MemoryStream())
+                    {
+                        stream.CopyTo(memoryStream);
+                        byte[] dllBytes = memoryStream.ToArray();
+
+                        // 尝试加载PDB文件以支持调试
+                        byte[] pdbBytes = null;
+                        try
+                        {
+                            using (var pdbStream = Assets.Open("HotUpdate/" + assemblyName + ".pdb"))
+                            {
+                                using (var pdbMemoryStream = new MemoryStream())
+                                {
+                                    pdbStream.CopyTo(pdbMemoryStream);
+                                    pdbBytes = pdbMemoryStream.ToArray();
+                                }
+                            }
+                        }
+                        catch
+                        {
+                            // PDB文件不存在或加载失败，继续执行
+                            Android.Util.Log.Warn("SC.Android", "HotUpdate目录中未找到Survivalcraft.pdb文件");
+                        }
+
+                        // 加载程序集
+                        Assembly assembly = pdbBytes != null
+                            ? Assembly.Load(dllBytes, pdbBytes)
+                            : Assembly.Load(dllBytes);
+
+                        Android.Util.Log.Info("SC.Android", "成功从HotUpdate目录加载Survivalcraft.dll");
+                        return assembly;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Android.Util.Log.Warn("SC.Android", $"从HotUpdate目录加载程序集失败: {ex.Message}");
+                return null;
+            }
+        }
+
+        private void SetAndroidIDViaReflection(Assembly assembly)
+        {
+            try
+            {
+                // 获取AndroidID
+                string androidId = Settings.Secure.GetString(
+                    ContentResolver,
+                    Settings.Secure.AndroidId
+                );
+
+                // 通过反射获取GetMachineID类型
+                Type getMachineIDType = assembly.GetType("Game.GetMachineID");
+                if (getMachineIDType != null)
+                {
+                    // 获取AndroidID静态字段
+                    FieldInfo androidIdField = getMachineIDType.GetField("AndroidID",
+                        BindingFlags.Static | BindingFlags.Public);
+
+                    if (androidIdField != null)
+                    {
+                        // 设置AndroidID值
+                        androidIdField.SetValue(null, androidId);
+                        Android.Util.Log.Info("SC.Android", $"AndroidID设置成功: {androidId}");
+                    }
+                    else
+                    {
+                        Android.Util.Log.Warn("SC.Android", "未找到AndroidID字段");
+                    }
+                }
+                else
+                {
+                    Android.Util.Log.Warn("SC.Android", "未找到GetMachineID类型");
+                }
+            }
+            catch (Exception ex)
+            {
+                Android.Util.Log.Error("SC.Android", $"设置AndroidID时发生错误: {ex.Message}");
+            }
+        }
+
+        private void RegisterRestartEventViaReflection(Assembly assembly)
+        {
+            try
+            {
+                // 通过反射获取GameRestarter类型
+                Type gameRestarterType = assembly.GetType("Game.GameRestarter");
+                if (gameRestarterType != null)
+                {
+                    // 获取OnRestartAppRequested事件
+                    EventInfo restartEvent = gameRestarterType.GetEvent("OnRestartAppRequested",
+                        BindingFlags.Static | BindingFlags.Public);
+
+                    if (restartEvent != null)
+                    {
+                        // 创建委托并注册事件
+                        Action restartDelegate = new Action(RestartApp);
+                        restartEvent.AddEventHandler(null, restartDelegate);
+                        Android.Util.Log.Info("SC.Android", "重启App事件注册成功");
+                    }
+                    else
+                    {
+                        Android.Util.Log.Warn("SC.Android", "未找到OnRestartAppRequested事件");
+                    }
+                }
+                else
+                {
+                    Android.Util.Log.Warn("SC.Android", "未找到GameRestarter类型");
+                }
+            }
+            catch (Exception ex)
+            {
+                Android.Util.Log.Error("SC.Android", $"注册重启App事件时发生错误: {ex.Message}");
+            }
         }
 
         public void GetInstalledApkList()
@@ -163,7 +301,8 @@ namespace SC
                                 var s = File.ReadAllText(n);
                                 if (s.Contains("gameguardian.net"))
                                 {
-                                    Program.RamDataChangeException?.Invoke("InstallCheck", "安装了GG修改器");
+                                    // 通过反射调用RamDataChangeException事件，避免直接引用Program类
+                                    InvokeRamDataChangeExceptionViaReflection("InstallCheck", "安装了GG修改器");
                                 }
                             }
                         }
@@ -175,7 +314,8 @@ namespace SC
             }
             catch
             {
-                DialogsManager.Confirm("扫描安装应用失败", btn =>
+                // 通过反射调用DialogsManager.Confirm，避免直接引用Game层
+                ShowConfirmDialogViaReflection("扫描安装应用失败", () =>
                 {
                     System.Environment.Exit(0);
                 });
@@ -191,15 +331,145 @@ namespace SC
                 if (resultx == JNI_TRUE)
                 {
                     Engine.Window.Frame -= CheckFunc;
-                    Program.RamDataChangeException.Invoke("gameguardian", "使用GG修改器搜索");
+                    // 通过反射调用RamDataChangeException事件，避免直接引用Program类
+                    InvokeRamDataChangeExceptionViaReflection("gameguardian", "使用GG修改器搜索");
                 }
             }
             catch
             {
-                DialogsManager.Confirm("手机不支持内存检测，请更换设备", btn =>
+                // 通过反射调用DialogsManager.Confirm，避免直接引用Game层
+                ShowConfirmDialogViaReflection("手机不支持内存检测，请更换设备", () =>
                 {
                     System.Environment.Exit(0);
                 });
+            }
+        }
+
+        private void InvokeRamDataChangeExceptionViaReflection(string name, string property)
+        {
+            try
+            {
+                // 获取当前加载的程序集中的Program类型
+                var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+                foreach (var assembly in assemblies)
+                {
+                    Type programType = assembly.GetType("Game.Program");
+                    if (programType != null)
+                    {
+                        // 获取RamDataChangeException事件
+                        FieldInfo ramDataChangeExceptionField = programType.GetField("RamDataChangeException",
+                            BindingFlags.Static | BindingFlags.Public);
+
+                        if (ramDataChangeExceptionField != null)
+                        {
+                            // 获取事件委托
+                            var ramDataChangeException = ramDataChangeExceptionField.GetValue(null) as Action<string, string>;
+                            if (ramDataChangeException != null)
+                            {
+                                // 调用事件
+                                ramDataChangeException.Invoke(name, property);
+                                Android.Util.Log.Info("SC.Android", $"RamDataChangeException事件调用成功: {name}, {property}");
+                            }
+                            else
+                            {
+                                Android.Util.Log.Warn("SC.Android", "RamDataChangeException事件为空");
+                            }
+                            break;
+                        }
+                        else
+                        {
+                            Android.Util.Log.Warn("SC.Android", "未找到RamDataChangeException字段");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Android.Util.Log.Error("SC.Android", $"调用RamDataChangeException事件时发生错误: {ex.Message}");
+            }
+        }
+
+        private void ShowConfirmDialogViaReflection(string message, Action onConfirm)
+        {
+            try
+            {
+                // 获取当前加载的程序集中的DialogsManager类型
+                var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+                foreach (var assembly in assemblies)
+                {
+                    Type dialogsManagerType = assembly.GetType("Game.DialogsManager");
+                    if (dialogsManagerType != null)
+                    {
+                        // 获取Confirm方法
+                        MethodInfo confirmMethod = dialogsManagerType.GetMethod("Confirm",
+                            BindingFlags.Static | BindingFlags.Public,
+                            null,
+                            new[] { typeof(string), typeof(Action<>).MakeGenericType(assembly.GetType("Game.MessageDialogButton")) },
+                            null);
+
+                        if (confirmMethod != null)
+                        {
+                            // 创建回调委托
+                            Type messageDialogButtonType = assembly.GetType("Game.MessageDialogButton");
+                            if (messageDialogButtonType != null)
+                            {
+                                // 创建委托类型
+                                Type actionType = typeof(Action<>).MakeGenericType(messageDialogButtonType);
+
+                                // 创建委托实例
+                                var callback = Delegate.CreateDelegate(actionType, this,
+                                    typeof(MainActivity).GetMethod("OnDialogButtonClicked", BindingFlags.NonPublic | BindingFlags.Instance));
+
+                                // 存储确认回调以便后续调用
+                                m_pendingConfirmAction = onConfirm;
+
+                                // 调用Confirm方法
+                                confirmMethod.Invoke(null, new object[] { message, callback });
+                                Android.Util.Log.Info("SC.Android", $"DialogsManager.Confirm调用成功: {message}");
+                            }
+                            else
+                            {
+                                Android.Util.Log.Warn("SC.Android", "未找到MessageDialogButton类型");
+                            }
+                            break;
+                        }
+                        else
+                        {
+                            Android.Util.Log.Warn("SC.Android", "未找到Confirm方法");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Android.Util.Log.Error("SC.Android", $"调用DialogsManager.Confirm时发生错误: {ex.Message}");
+                // 如果反射调用失败，直接执行确认操作
+                onConfirm?.Invoke();
+            }
+        }
+
+        // 存储待执行的确认操作
+        private Action m_pendingConfirmAction;
+
+        private void OnDialogButtonClicked(object button)
+        {
+            try
+            {
+                // 通过反射检查按钮类型
+                if (button != null)
+                {
+                    string buttonName = button.ToString();
+                    // 如果是确认按钮（Button1通常表示"是"或"确定"）
+                    if (buttonName.Contains("Button1"))
+                    {
+                        m_pendingConfirmAction?.Invoke();
+                    }
+                }
+                m_pendingConfirmAction = null;
+            }
+            catch (Exception ex)
+            {
+                Android.Util.Log.Error("SC.Android", $"处理对话框按钮点击时发生错误: {ex.Message}");
             }
         }
 

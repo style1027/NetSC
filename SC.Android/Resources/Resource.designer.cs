@@ -25,8 +25,6 @@ namespace SC2.Droid
 		
 		public static void UpdateIdValues()
 		{
-			global::Survivalcraft.Resource.String.app_name = global::SC2.Droid.Resource.String.app_name;
-			global::Survivalcraft.Resource.String.hello = global::SC2.Droid.Resource.String.hello;
 		}
 		
 		public partial class Attribute
@@ -405,12 +403,6 @@ namespace SC2.Droid
 		
 		public partial class String
 		{
-			
-			// aapt resource value: 0x7f050002
-			public const int app_name = 2131034114;
-			
-			// aapt resource value: 0x7f050001
-			public const int hello = 2131034113;
 			
 			// aapt resource value: 0x7f050000
 			public const int status_bar_notification_info_overflow = 2131034112;
