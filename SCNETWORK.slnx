@@ -73,7 +73,10 @@
       <Configuration Solution="SERVER|Any CPU" Project="Debug|Any CPU|NoBuild" />
     </Project>
   </Folder>
-  <Folder Name="/7 SolutionItem/">
+  <Folder Name="/7 DllLibrary/">
+    <File Path="DllLibrary\OpenTK.dll" />
+  </Folder>
+  <Folder Name="/8 SolutionItem/">
     <File Path=".editorconfig" />
     <File Path=".gitattributes" />
     <File Path=".gitignore" />
