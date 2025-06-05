@@ -47,7 +47,7 @@
     </StackPanelWidget>
     <StackPanelWidget Name="LeftBottomBar" HorizontalAlignment="Near" VerticalAlignment="Far" Direction="Vertical" Margin="8, 8">
         <BevelledButtonWidget Size="60, 60" Text="" Name="LanguageButton">
-            <RectangleWidget Size="28, 28" HorizontalAlignment="Center" VerticalAlignment="Center" Subtexture="{Textures/Gui/Earth}" OutlineColor="0, 0, 0, 0" FillColor="255, 255, 255" IsVisible="true"/>
+            <RectangleWidget Size="30, 30" HorizontalAlignment="Center" VerticalAlignment="Center" Subtexture="{Textures/Gui/Earth}" OutlineColor="0, 0, 0, 0" FillColor="255, 255, 255" IsVisible="true"/>
         </BevelledButtonWidget>
         <BevelledButtonWidget Size="60, 60" Text="" Name="HelpButton">
             <RectangleWidget Size="38, 38" HorizontalAlignment="Center" VerticalAlignment="Center" Subtexture="{Textures/Atlas/HelpTopicIcon}" OutlineColor="0, 0, 0, 0" FillColor="255, 255, 255" IsVisible="true"/>
