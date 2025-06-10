@@ -64,11 +64,6 @@ namespace Game
             m_basicConfigPanel = Children.Find<UniformSpacingPanelWidget>("BasicConfig");
             m_advancedConfigPanel = Children.Find<UniformSpacingPanelWidget>("AdvancedConfig");
 
-            // Set default values
-            if (m_daySpeedTextBox != null) m_daySpeedTextBox.Text = "1.0";
-            if (m_recoverySpeedTextBox != null) m_recoverySpeedTextBox.Text = "1.0";
-            if (m_maxPlayersTextBox != null) m_maxPlayersTextBox.Text = "20";
-
             // Set text length limits
             if (m_disableBlocksTextBox != null) m_disableBlocksTextBox.MaximumLength = int.MaxValue;
             if (m_keywordBlockingTextBox != null) m_keywordBlockingTextBox.MaximumLength = int.MaxValue;

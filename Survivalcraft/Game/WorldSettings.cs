@@ -68,9 +68,9 @@ namespace Game
 
         public WorldPalette Palette = new WorldPalette();
 
-        public float DaySpeed;
+        public float DaySpeed = 1.0f;
 
-        public float RecoverFator;
+        public float RecoverFator = 1.0f;
 
         public string DisableBlocks = string.Empty;
 
