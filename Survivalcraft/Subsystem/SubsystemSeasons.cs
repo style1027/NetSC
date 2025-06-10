@@ -86,8 +86,6 @@ namespace Game
             TimeOfSeason = timeOfSeason;
             seasonIndex = (int)Season;
 
-            Log.Debug($"服务器季节更新 - 季节: {Season}, 季节进度: {TimeOfSeason}");
-
             if (Time.PeriodicEvent(10, 0.0) && NetWork.CommonLib.WorkType == NetWork.WorkType.Server) // 服务器每十秒更新一次传递给客户端季节信息
             {
                 NetWork.CommonLib.Net.QueuePackage(new NetWork.Packages.SubsystemSeasonPackage(seasonIndex, TimeOfSeason));
@@ -96,8 +94,6 @@ namespace Game
 
         private static void TimeOfYearToSeason(float timeOfYear, out Season season, out float timeOfSeason)
         {
-            Log.Debug($"服务器计算季节 - TimeOfYear: {timeOfYear}");
-
             if (IntervalUtils.IsBetween(timeOfYear, SummerStart, AutumnStart))
             {
                 season = Season.Summer;
@@ -118,8 +114,6 @@ namespace Game
                 season = Season.Spring;
                 timeOfSeason = IntervalUtils.Interval(SpringStart, timeOfYear) / IntervalUtils.Interval(SpringStart, SummerStart);
             }
-
-            Log.Debug($"服务器计算季节 - 季节: {season}, 季节进度: {timeOfSeason}");
         }
     }
 }
