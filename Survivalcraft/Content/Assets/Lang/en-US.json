@@ -2972,7 +2972,8 @@
             "7": "Invalid world name",
             "8": "Delete",
             "9": "Upload",
-            "10": "Apply Changes"
+            "10": "Apply Changes",
+            "11": "Server Config..."
         },
         "NagScreen": {
             "1": "Thank you for trying ",
@@ -3006,7 +3007,27 @@
             "KeywordBlocking(split by ;)",
             "Room Password",
             "Max Online Player Count",
-            "KeywordBlocking(split by ;)"
+            "KeywordBlocking(split by ;)",
+            "Server Config..."
+        ],
+        "ServerConfigScreen": [
+            "Server Configuration",
+            "Enable Server",
+            "Basic Configuration",
+            "Room Password",
+            "Max Players",
+            "Require Community Login",
+            "Random Spawn Position",
+            "Advanced Configuration",
+            "Day/Night Speed Factor",
+            "Sleep Recovery Factor",
+            "Disabled Blocks",
+            "Disabled Blocks (separated by ;)",
+            "Keyword Blocking",
+            "Keyword Blocking (separated by ;)",
+            "Reset",
+            "Cancel",
+            "OK"
         ],
         "PlayScreen": {
             "1": "Existing Worlds",

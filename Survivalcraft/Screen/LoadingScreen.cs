@@ -389,6 +389,10 @@ namespace Game
             {
                 AddScreen("NetPlay", new NetPlayScreen());
             });
+            AddLoadAction(delegate
+            {
+                AddScreen("ServerConfig", new ServerConfigScreen());
+            });
         }
         public void AddScreen(string name, Screen screen)
         {

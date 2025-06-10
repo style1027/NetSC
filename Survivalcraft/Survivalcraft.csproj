@@ -51,7 +51,7 @@
     <WarningLevel>4</WarningLevel>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Prefer32Bit>false</Prefer32Bit>
-    <GenerateSerializationAssemblies>On</GenerateSerializationAssemblies>
+    <GenerateSerializationAssemblies>Off</GenerateSerializationAssemblies>
     <LangVersion>7.2</LangVersion>
     <SourceDir>$(MSBuildProjectDirectory)\bin\Release</SourceDir>
     <DestDir>$(MSBuildProjectDirectory)\..\Publish\Desktop\Content</DestDir>
@@ -545,6 +545,7 @@
     <Compile Include="NetWork\WebTime.cs" />
     <Compile Include="Screen\ManageUserScreen.cs" />
     <Compile Include="Screen\ModsManageContentScreen.cs" />
+    <Compile Include="Screen\ServerConfigScreen.cs" />
     <Compile Include="Server\AbstractProcessCmd.cs" />
     <Compile Include="Server\AuthLevelManager.cs" />
     <Compile Include="Server\Event\BanEventManager.cs" />
@@ -1840,6 +1841,7 @@
     <Content Include="Content\Assets\Screens\RecipaediaRecipesScreen.xml" />
     <Content Include="Content\Assets\Screens\RecipaediaScreen.xml" />
     <Content Include="Content\Assets\Screens\RespawningScreen.xml" />
+    <Content Include="Content\Assets\Screens\ServerConfigScreen.xml" />
     <Content Include="Content\Assets\Screens\SettingsAudioScreen.xml" />
     <Content Include="Content\Assets\Screens\SettingsCompatibilityScreen.xml" />
     <Content Include="Content\Assets\Screens\SettingsControlsScreen.xml" />
@@ -2184,13 +2186,16 @@
     </None>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <PropertyGroup>
-    <PreBuildEvent>set p=$(SolutionDir)
-cd "$(SolutionDir)Survivalcraft\Content"
-if "$(ConfigurationName)" == "HotContentDebug" ("$(SolutionDir)Survivalcraft\zip.exe" -qr9 ..\Content.zip *)
-if "$(ConfigurationName)" == "HotContentDebug" (cd "$(SolutionDir)Survivalcraft")
-if "$(ConfigurationName)" == "HotContentDebug" (call "$(SolutionDir)Survivalcraft\scpack.exe")
+  <PropertyGroup Condition="'$(Configuration)' == 'HotContentDebug'">
+    <PreBuildEvent>cd "$(MSBuildProjectDirectory)\Content"
+"$(MSBuildProjectDirectory)\zip.exe" -qr9 ..\Content.zip *
+cd "$(MSBuildProjectDirectory)"
+call "$(MSBuildProjectDirectory)\scpack.exe"
 </PreBuildEvent>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' != 'HotContentDebug'">
+    <PreBuildEvent>
+    </PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup>
     <PostBuildEvent>
