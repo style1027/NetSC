@@ -2865,6 +2865,7 @@
         "Settings.Compatibility.SinglethreadedTerrainUpdate.Description": "启用此功能可强制游戏仅在更新地形时使用单个线程。它会使游戏在多核设备上运行速度变慢，但在单核设备上可能会稍微快一点。",
         "Settings.Compatibility.UseAudioTrackCaching.Description": "如果你在音频方面遇到问题或游戏卡顿，运行游戏于Android4.3或更早版本的系统，请启用此功能。此设置减少所创建的音轨对象的数量。提升游戏运行速度。",
         "Settings.Compatibility.UseReducedZRange.Description": "如果您遇到图形问题，例如游戏时部分方块出现透明现象或纹理混乱，请启用此功能。它将剪辑空间Z的范围从-1\/1减小到0\/1，因为某些Android设备在整个范围内都有深度缓冲和剪切问题。",
+        "Settings.Compatibility.AllowLanConnection.Description": "启用此功能允许其他设备通过局域网连接到您的游戏服务器。关闭此功能将禁用所有网络连接功能。",
         "ScreenLayout.Single.Name": "单人",
         "ScreenLayout.Single.Description": "单人全屏游戏",
         "ScreenLayout.DoubleVertical.Name": "双人垂直",
@@ -3550,7 +3551,8 @@
             "查看游戏运行日志",
             "...",
             "恢复默认设置",
-            "重置"
+            "重置",
+            "允许局域网连接"
         ],
         "SettingsControlsScreen": [
             "调整控制设置",

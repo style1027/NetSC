@@ -140,7 +140,7 @@ namespace Game
 					m_worldSettings.ResetOptionsForNonCreativeMode();
 				}
 
-                if (m_worldSettings.RunServer)
+                if (SettingsManager.AllowLanConnection)
 				{
                     if (CommonLib.StartServer())
                     {

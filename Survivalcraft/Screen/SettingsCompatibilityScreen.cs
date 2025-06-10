@@ -20,6 +20,8 @@ namespace Game
 
         public ButtonWidget m_enableModButton;
 
+        public ButtonWidget m_allowLanConnectionButton;
+
         public LabelWidget m_descriptionLabel;
 
         public UniformSpacingPanelWidget AudioCrackPanel;
@@ -33,6 +35,7 @@ namespace Game
             m_disableAudioTrackCachingContainer = Children.Find<ContainerWidget>("DisableAudioTrackCachingContainer");
             m_useReducedZRangeButton = Children.Find<ButtonWidget>("UseReducedZRangeButton");
             m_enableModButton = Children.Find<ButtonWidget>("EnableMod");
+            m_allowLanConnectionButton = Children.Find<ButtonWidget>("AllowLanConnectionButton");
             m_useReducedZRangeContainer = Children.Find<ContainerWidget>("UseReducedZRangeContainer");
             m_viewGameLogButton = Children.Find<ButtonWidget>("ViewGameLogButton");
             m_resetDefaultsButton = Children.Find<ButtonWidget>("ResetDefaultsButton");
@@ -75,6 +78,11 @@ namespace Game
             {
                 SettingsManager.EnableMod = !SettingsManager.EnableMod;
             }
+            if (m_allowLanConnectionButton.IsClicked)
+            {
+                SettingsManager.AllowLanConnection = !SettingsManager.AllowLanConnection;
+                m_descriptionLabel.Text = StringsManager.GetString("Settings.Compatibility.AllowLanConnection.Description");
+            }
             if (m_viewGameLogButton.IsClicked)
             {
                 DialogsManager.ShowDialog(null, new ViewGameLogDialog());
@@ -102,6 +110,8 @@ namespace Game
             m_useReducedZRangeButton.Text = (SettingsManager.UseReducedZRange ? LanguageControl.On : LanguageControl.Off);
 
             m_enableModButton.Text = (SettingsManager.EnableMod ? LanguageControl.On : LanguageControl.Off);
+
+            m_allowLanConnectionButton.Text = (SettingsManager.AllowLanConnection ? LanguageControl.On : LanguageControl.Off);
 
             m_resetDefaultsButton.IsEnabled = (!SettingsManager.MultithreadedTerrainUpdate || SettingsManager.UseReducedZRange);
 

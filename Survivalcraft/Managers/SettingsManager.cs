@@ -402,6 +402,12 @@ namespace Game
             set;
         }
 
+        public static bool AllowLanConnection
+        {
+            get;
+            set;
+        }
+
         public static int IsolatedStorageMigrationCounter
         {
             get;
@@ -629,6 +635,7 @@ namespace Game
             BroadcastPort = 28888;
             DisplayLog = false;
             EnableMod = true;
+            AllowLanConnection = true;
             AutoGarbageCollect = true;
             GlobalSignBlockAlert = true;
             VisibilityRange = 128;

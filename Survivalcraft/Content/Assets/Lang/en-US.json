@@ -2858,6 +2858,7 @@
         "Settings.Compatibility.SinglethreadedTerrainUpdate.Description": "Enable this to force the game to use a single thread only when updating the terrain. It will make the game run slower on multicore devices, but might make it slightly faster on single core ones.",
         "Settings.Compatibility.UseAudioTrackCaching.Description": "Enable this if you experience issues with audio and have Android 4.3 or earlier. This setting reduces the number of AudioTrack objects created.",
         "Settings.Compatibility.UseReducedZRange.Description": "Enable this if you experience issues with graphics like invisible parts of the world near the player or garbled textures. It reduces the clip-space Z range from -1\/1 to 0\/1, as some Android devices have depth buffering and clipping issues with the full range.",
+        "Settings.Compatibility.AllowLanConnection.Description": "Enable this to allow other devices to connect to your game server via LAN. Disabling this will disable all network connection features.",
         "ScreenLayout.Single.Name": "Single",
         "ScreenLayout.Single.Description": "Single player full screen",
         "ScreenLayout.DoubleVertical.Name": "Double Vertical",
@@ -3087,7 +3088,7 @@
             "7": "...",
             "8": "Reset To Defaults:",
             "9": "Reset",
-            "10": "Report Bug"
+            "10": "Allow LAN Connection"
         },
         "SettingsControlsScreen": [
             "Adjust Controls Settings",
