@@ -117,7 +117,7 @@ namespace Game
 			m_nameTextBox.Text = m_worldSettings.Name;
 			m_seedTextBox.Text = m_worldSettings.Seed;
 			m_gameModeButton.Text = LanguageControl.Get("GameMode", m_worldSettings.GameMode.ToString()) + "...";
-			m_startingPositionButton.Text =LanguageControl.Get("StartingPositionMode", m_worldSettings.StartingPositionMode.ToString());
+			m_startingPositionButton.Text =LanguageControl.Get("StartingPositionMode", m_worldSettings.StartingPositionMode.ToString()) + "...";
 			m_playButton.IsVisible = flag;
 			m_errorLabel.IsVisible = !flag;
 			m_blankSeedLabel.IsVisible = m_worldSettings.Seed.Length == 0 && !m_seedTextBox.HasFocus;
