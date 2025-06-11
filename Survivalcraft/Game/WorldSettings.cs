@@ -38,7 +38,7 @@ namespace Game
 
         public bool IsFriendlyFireEnabled = true;
 
-        public bool IsNeedCommunityLogin = true;
+        public bool IsNeedCommunityLogin = false;
 
         public TerrainGenerationMode TerrainGenerationMode;
 

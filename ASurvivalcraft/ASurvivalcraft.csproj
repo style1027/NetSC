@@ -2530,6 +2530,9 @@
     <Compile Include="..\Survivalcraft\Screen\ScreenSpaceFireRenderer.cs">
       <Link>Screen\ScreenSpaceFireRenderer.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Screen\ServerConfigScreen.cs">
+      <Link>Screen\ServerConfigScreen.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Screen\SettingsAudioScreen.cs">
       <Link>Screen\SettingsAudioScreen.cs</Link>
     </Compile>

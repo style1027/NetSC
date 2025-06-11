@@ -84,6 +84,7 @@ namespace Game
                 m_originalWorldSettings = new WorldSettings();
                 LoadSettingsIntoUI();
             }
+            m_descriptionLabel.Text = StringsManager.GetString("ServerConfig.Password.Description");
         }
 
         private void LoadSettingsIntoUI()
