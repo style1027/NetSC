@@ -391,6 +391,10 @@ namespace Game
             });
             AddLoadAction(delegate
             {
+                AddScreen("MinimalNetPlay", new MinimalNetPlayScreen());
+            });
+            AddLoadAction(delegate
+            {
                 AddScreen("ServerConfig", new ServerConfigScreen());
             });
         }

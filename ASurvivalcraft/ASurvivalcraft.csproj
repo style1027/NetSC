@@ -2479,6 +2479,9 @@
     <Compile Include="..\Survivalcraft\Screen\ManageUserScreen.cs">
       <Link>Screen\ManageUserScreen.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Screen\MinimalNetPlayScreen.cs">
+      <Link>Screen\MinimalNetPlayScreen.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Screen\ModifyWorldScreen.cs">
       <Link>Screen\ModifyWorldScreen.cs</Link>
     </Compile>
