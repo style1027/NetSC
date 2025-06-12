@@ -2481,6 +2481,8 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\MinimalNetPlayScreen.cs">
       <Link>Screen\MinimalNetPlayScreen.cs</Link>
+    <Compile Include="..\Survivalcraft\Screen\CreateRoomWorldSelectScreen.cs">
+      <Link>Screen\CreateRoomWorldSelectScreen.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\ModifyWorldScreen.cs">
       <Link>Screen\ModifyWorldScreen.cs</Link>

@@ -391,11 +391,15 @@ namespace Game
             });
             AddLoadAction(delegate
             {
-                AddScreen("MinimalNetPlay", new MinimalNetPlayScreen());
+                AddScreen("NewNetPlay", new NewNetPlayScreen());
             });
             AddLoadAction(delegate
             {
                 AddScreen("ServerConfig", new ServerConfigScreen());
+            });
+            AddLoadAction(delegate
+            {
+                AddScreen("CreateRoomWorldSelect", new CreateRoomWorldSelectScreen());
             });
         }
         public void AddScreen(string name, Screen screen)

@@ -12,7 +12,7 @@ using System.Xml.Linq;
 
 namespace Game
 {
-    public class MinimalNetPlayScreen : Screen
+    public class NewNetPlayScreen : Screen
     {
         public enum ServerState
         {
@@ -71,10 +71,10 @@ namespace Game
             "{\"name\":\"[simple][有序]高性能变迁服\",\"address\":\"1733646126:34188\"}"
         };
 
-        public MinimalNetPlayScreen()
+        public NewNetPlayScreen()
         {
             // 加载UI布局
-            XElement node = ContentManager.Get<XElement>("Screens/MinimalNetPlayScreen");
+            XElement node = ContentManager.Get<XElement>("Screens/NewNetPlayScreen");
             LoadContents(this, node);
 
             // 获取UI组件引用
@@ -128,8 +128,6 @@ namespace Game
             // 停止所有正在运行的检查任务
             StopAllCheckTasks();
 
-            Log.Information($"开始初始化服务器列表，配置数量: {m_serverConfigs.Length}");
-
             // 从JSON配置创建服务器列表
             foreach (string configJson in m_serverConfigs)
             {
@@ -158,9 +156,6 @@ namespace Game
                     Log.Error($"解析服务器配置失败: {ex.Message}, 配置: {configJson}");
                 }
             }
-
-            Log.Information($"服务器列表初始化完成，共 {m_servers.Count} 个服务器");
-
             UpdateServersList();
 
             // 开始逐个检查服务器
@@ -251,7 +246,6 @@ namespace Game
             {
                 // 设置服务器状态为检查中，但不立即更新UI（因为检查中的服务器不显示）
                 server.State = ServerState.Checking;
-                Log.Information($"开始检查服务器: {server.Name} ({server.Address})");
 
                 net.UnconnectedMessagesEnabled = true;
                 net.Start();
@@ -286,8 +280,6 @@ namespace Game
 
                                 // 只有在状态变为在线时才更新UI显示
                                 UpdateServersList();
-
-                                Log.Information($"服务器 {server.Name} 检查完成: 在线, 延迟 {server.Ping}ms");
                             }
                             catch (Exception ex)
                             {
@@ -313,12 +305,10 @@ namespace Game
                     server.State = ServerState.Offline;
                     // 只有在状态变为离线时才更新UI显示
                     UpdateServersList();
-                    Log.Information($"服务器 {server.Name} 检查完成: 离线或超时");
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                Log.Error($"检查服务器 {server.Name} 失败: {ex.Message}");
                 server.State = ServerState.Offline;
                 // 只有在状态变为离线时才更新UI显示
                 UpdateServersList();
@@ -481,7 +471,6 @@ namespace Game
                 if (currentServers.Count > 0)
                 {
                     m_serversListWidget.ClearItems();
-                    Log.Information("清空服务器列表");
                 }
                 return true;
             }
@@ -512,7 +501,6 @@ namespace Game
             {
                 int insertIndex = GetInsertPosition(newServer, newList);
                 newList.Insert(insertIndex, newServer);
-                Log.Information($"增量添加服务器: {newServer.Name} ({newServer.State}) 到位置 {insertIndex}");
             }
 
             // 重建列表
@@ -637,10 +625,8 @@ namespace Game
 
         private void OnCreateRoomClicked()
         {
-            // 创建房间功能 - 跳转到创建服务器界面
-            Log.Information("创建房间按钮被点击");
-            // TODO: 实现创建房间的具体逻辑
-            DialogsManager.ShowDialog(null, new MessageDialog("提示", "创建房间功能待实现", "确定", null, null));
+            // 创建房间功能 - 跳转到创建房间界面
+            ScreensManager.SwitchScreen("CreateRoomWorldSelect");
         }
 
         private void OnAddRoomClicked()

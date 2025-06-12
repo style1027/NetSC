@@ -167,7 +167,7 @@ namespace Game
             if (Children.Find<ButtonWidget>("Online").IsClicked)
             {
                 // 临时切换到最小化版本进行测试
-                ScreensManager.SwitchScreen("MinimalNetPlay");
+                ScreensManager.SwitchScreen("NewNetPlay");
             }
 
             // 处理返回键或 ESC 键
