@@ -47,9 +47,9 @@ namespace Game
 
         // UI组件
         private ListPanelWidget m_serversListWidget;
-        private BevelledButtonWidget m_connectButton;
+        private BevelledButtonWidget m_createRoomButton;
+        private BevelledButtonWidget m_addRoomButton;
         private BevelledButtonWidget m_refreshButton;
-        private BevelledButtonWidget m_backButton;
 
         // 服务器列表
         private List<SimpleServer> m_servers = new List<SimpleServer>();
@@ -57,14 +57,18 @@ namespace Game
         // 检查任务管理
         private List<Thread> m_runningTasks = new List<Thread>();
 
+        // 窄屏模式检测（屏幕宽度小于1200时启用）
+        private bool m_isNarrowScreen = false;
+
         // 硬编码的服务器配置（JSON格式数据）
         private readonly string[] m_serverConfigs = new string[]
         {
-            "{\"name\":\"本地服务器\",\"address\":\"2667v2.mc5173.cn:28897\"}",
-            "{\"name\":\"测试服务器\",\"address\":\"192.168.1.100:22222\"}",
-            "{\"name\":\"社区服务器\",\"address\":\"community.example.com:22222\"}",
-            "{\"name\":\"冒险服务器\",\"address\":\"adventure.server.com:22222\"}",
-            "{\"name\":\"创造服务器\",\"address\":\"creative.server.com:22222\"}"
+            "{\"name\":\"[34] 原版无序2服\",\"address\":\"mc7.rhymc.com:43164\"}",
+            "{\"name\":\"[34] 原版生存1服\",\"address\":\"202.189.7.167\"}",
+            "{\"name\":\"[34] 假红包起床战争服务器\",\"address\":\"202.189.7.167:29000\"}",
+            "{\"name\":\"[34] 原版无序1服\",\"address\":\"110.41.78.61:28907\"}",
+            "{\"name\":\"[34] 变迁生存1服\",\"address\":\"103.40.14.239:28897\"}",
+            "{\"name\":\"[simple][有序]高性能变迁服\",\"address\":\"1733646126:34188\"}"
         };
 
         public MinimalNetPlayScreen()
@@ -75,13 +79,17 @@ namespace Game
 
             // 获取UI组件引用
             m_serversListWidget = Children.Find<ListPanelWidget>("ServersList");
-            m_connectButton = Children.Find<BevelledButtonWidget>("Connect");
+            m_createRoomButton = Children.Find<BevelledButtonWidget>("CreateRoom");
+            m_addRoomButton = Children.Find<BevelledButtonWidget>("AddRoom");
             m_refreshButton = Children.Find<BevelledButtonWidget>("Refresh");
-            m_backButton = Children.Find<BevelledButtonWidget>("Back");
 
             // 设置列表项工厂
             m_serversListWidget.ItemWidgetFactory = CreateServerWidget;
             m_serversListWidget.ItemClicked = OnServerClicked;
+
+            // 检测窄屏模式
+            m_isNarrowScreen = Window.Size.X < 1200;
+            Log.Information($"屏幕模式: {(m_isNarrowScreen ? "窄屏" : "宽屏")} (宽度: {Window.Size.X})");
 
             // 初始化服务器列表
             InitializeServersFromConfig();
@@ -333,12 +341,8 @@ namespace Game
                 Margin = new Vector2(5, 0),
             };
 
-            // 截断服务器名称如果太长
-            string displayName = server.Name;
-            if (displayName.Length > 9) // 限制名称长度
-            {
-                displayName = displayName.Substring(0, 8) + "...";
-            }
+            // 智能截断服务器名称（考虑全角/半角字符）
+            string displayName = TruncateServerName(server.Name);
 
             var nameLabel = new LabelWidget
             {
@@ -354,13 +358,22 @@ namespace Game
             string serverInfo = "";
             if (server.State == ServerState.Online)
             {
-                string timeOfDay = SubsystemTimeOfDay.GetTimeOfDayText(server.TimeOfDay);
-                string seasonText = GetSeasonText(server.Season, server.TimeOfSeason);
-
                 // 格式化玩家数量，不足10人前面补0 (例如: "03/20", "12/30")
                 string playerInfo = $"{server.PlayerCount:D2}/{server.MaxPlayerCount:D2}";
+                string gameModeText = LanguageControl.Get("GameMode", server.GameMode.ToString());
 
-                serverInfo = $"玩家 {playerInfo} | 模式: {LanguageControl.Get("GameMode", server.GameMode.ToString())} | {timeOfDay} | 季节: {seasonText} | 延迟: {server.Ping}ms";
+                if (m_isNarrowScreen)
+                {
+                    // 窄屏模式：不显示时间和季节
+                    serverInfo = $"玩家 {playerInfo} | 模式: {gameModeText} | 延迟: {server.Ping}ms";
+                }
+                else
+                {
+                    // 宽屏模式：显示完整信息
+                    string timeOfDay = SubsystemTimeOfDay.GetTimeOfDayText(server.TimeOfDay);
+                    string seasonText = GetSeasonText(server.Season, server.TimeOfSeason);
+                    serverInfo = $"玩家 {playerInfo} | 模式: {gameModeText} | {timeOfDay} | 季节: {seasonText} | 延迟: {server.Ping}ms";
+                }
             }
             else if (server.State == ServerState.Checking)
             {
@@ -429,8 +442,12 @@ namespace Game
 
         private void OnServerClicked(object item)
         {
-            // 服务器被点击时的处理
+            // 服务器被点击时直接连接
             var server = (SimpleServer)item;
+            if (server != null)
+            {
+                ConnectToServer(server);
+            }
         }
 
         private void UpdateServersList()
@@ -534,14 +551,77 @@ namespace Game
             return currentList.Count; // 默认插入到末尾
         }
 
+        /// <summary>
+        /// 智能截断服务器名称，考虑全角和半角字符的宽度差异
+        /// 全角字符（如汉字）占用2个单位宽度，半角字符（如英文）占用1个单位宽度
+        /// 最大允许16个半角字符的宽度（即8个全角字符或16个半角字符的组合）
+        /// </summary>
+        private string TruncateServerName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return name;
+
+            const int maxWidth = 16; // 最大宽度（以半角字符为单位）
+            int currentWidth = 0;
+            int truncateIndex = 0;
+
+            for (int i = 0; i < name.Length; i++)
+            {
+                char c = name[i];
+                int charWidth = IsFullWidthCharacter(c) ? 2 : 1; // 全角字符占2个单位，半角字符占1个单位
+
+                if (currentWidth + charWidth > maxWidth)
+                {
+                    // 超出最大宽度，在此处截断
+                    truncateIndex = i;
+                    break;
+                }
+
+                currentWidth += charWidth;
+                truncateIndex = i + 1; // 如果没有超出，包含当前字符
+            }
+
+            // 如果需要截断，添加省略号
+            if (truncateIndex < name.Length)
+            {
+                return name.Substring(0, truncateIndex) + "...";
+            }
+
+            return name;
+        }
+
+        /// <summary>
+        /// 判断字符是否为全角字符
+        /// </summary>
+        private bool IsFullWidthCharacter(char c)
+        {
+            // Unicode范围判断全角字符
+            // 中文汉字：4E00-9FFF
+            // 全角标点：3000-303F
+            // 全角字母数字：FF00-FFEF
+            // 日文平假名：3040-309F
+            // 日文片假名：30A0-30FF
+            // 韩文：AC00-D7AF
+            return (c >= 0x4E00 && c <= 0x9FFF) ||  // 中文汉字
+                   (c >= 0x3000 && c <= 0x303F) ||  // 全角标点
+                   (c >= 0xFF00 && c <= 0xFFEF) ||  // 全角字母数字
+                   (c >= 0x3040 && c <= 0x309F) ||  // 日文平假名
+                   (c >= 0x30A0 && c <= 0x30FF) ||  // 日文片假名
+                   (c >= 0xAC00 && c <= 0xD7AF);    // 韩文
+        }
+
         public override void Update()
         {
             base.Update();
 
             // 处理按钮点击
-            if (m_connectButton.IsClicked)
+            if (m_createRoomButton.IsClicked)
             {
-                OnConnectClicked();
+                OnCreateRoomClicked();
+            }
+
+            if (m_addRoomButton.IsClicked)
+            {
+                OnAddRoomClicked();
             }
 
             if (m_refreshButton.IsClicked)
@@ -549,31 +629,39 @@ namespace Game
                 OnRefreshClicked();
             }
 
-            if (m_backButton.IsClicked)
+            if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
             {
-                OnBackClicked();
+                OnExitClicked();
             }
         }
 
-        private void OnConnectClicked()
+        private void OnCreateRoomClicked()
         {
-            var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
-            if (selectedServer != null)
-            {
-                ConnectToServer(selectedServer);
-            }
-            else
-            {
-                DialogsManager.ShowDialog(null, new MessageDialog("提示", "请先选择一个服务器", "确定", null, null));
-            }
+            // 创建房间功能 - 跳转到创建服务器界面
+            Log.Information("创建房间按钮被点击");
+            // TODO: 实现创建房间的具体逻辑
+            DialogsManager.ShowDialog(null, new MessageDialog("提示", "创建房间功能待实现", "确定", null, null));
+        }
+
+        private void OnAddRoomClicked()
+        {
+            // 添加房间功能 - 手动添加服务器地址
+            Log.Information("添加房间按钮被点击");
+            // TODO: 实现添加房间的具体逻辑
+            DialogsManager.ShowDialog(null, new MessageDialog("提示", "添加房间功能待实现", "确定", null, null));
         }
 
         private void OnRefreshClicked()
         {
-            // 停止所有正在运行的检查任务
+            // 刷新功能 - 重新检查所有服务器
             StopAllCheckTasks();
-            // 重新初始化并检查服务器
             InitializeServersFromConfig();
+        }
+
+        private void OnExitClicked()
+        {
+            // 退出功能 - 返回主菜单
+            ScreensManager.SwitchScreen("MainMenu");
         }
 
         private void StopAllCheckTasks()
@@ -593,12 +681,6 @@ namespace Game
                 }
             }
             m_runningTasks.Clear();
-        }
-
-        private void OnBackClicked()
-        {
-            // 返回主菜单
-            ScreensManager.SwitchScreen("MainMenu");
         }
 
         private void ConnectToServer(SimpleServer server)
