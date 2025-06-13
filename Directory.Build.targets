@@ -47,7 +47,7 @@
         </PropertyGroup>
 
         <!-- 使用 git diff 检查自上次提交以来的改动 -->
-        <Exec Command="$(GitDiffCommand)" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(IsExpired)' == 'false'">
+        <Exec Command="$(GitDiffCommand)" ConsoleToMsBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(IsExpired)' == 'false'">
             <Output TaskParameter="ConsoleOutput" PropertyName="GitDiffOutput"/>
         </Exec>
 
@@ -57,7 +57,7 @@
         </PropertyGroup>
 
         <!-- 使用 git status 检查当前工作目录的状态 -->
-        <Exec Command="$(GitStatusCommand)" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(HasChanges)' == 'false' AND '$(IsExpired)' == 'false'">
+        <Exec Command="$(GitStatusCommand)" ConsoleToMsBuild="true" IgnoreExitCode="true" Condition="'$(FileExists)' != '0' AND '$(HasChanges)' == 'false' AND '$(IsExpired)' == 'false'">
             <Output TaskParameter="ConsoleOutput" PropertyName="GitStatusOutput"/>
         </Exec>
 

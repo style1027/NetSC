@@ -18,26 +18,26 @@ public class ServerInfoPackage : IPackage
     public ClientState MinNeedState => ClientState.ProjectLoaded;
 
     public string m_version;
-    ushort m_clientCount;
-    ushort m_maxPlayerCount;
-    GameMode m_gameMode;
-    bool m_needPasswd;
-    bool m_needLogin;
-    float m_timeOfDay;
-    bool m_requestInfo;
+    public ushort m_clientCount;
+    public ushort m_maxPlayerCount;
+    public GameMode m_gameMode;
+    public bool m_needPasswd;
+    public bool m_needLogin;
+    public float m_timeOfDay;
+    public bool m_requestInfo;
     public int Ping;
 
-    private string m_modServerAddress;
+    public string m_modServerAddress;
 
     /// <summary>
     /// 季节
     /// </summary>
-    private Season m_season;
+    public Season m_season;
 
     /// <summary>
     /// 季节进度
     /// </summary>
-    private float m_timeOfSeason;
+    public float m_timeOfSeason;
 
     public ServerInfoPackage()
     {

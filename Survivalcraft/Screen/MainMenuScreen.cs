@@ -20,7 +20,7 @@ public class MainMenuScreen : Screen
     public StackPanelWidget m_bulletinStackPanel;
 
     public LabelWidget m_copyrightLabel;
-    public BitmapButtonWidget m_languageSwitchButton;
+    public BevelledButtonWidget m_languageSwitchButton;
     public BevelledButtonWidget m_helpButton;
 
     public MainMenuScreen()

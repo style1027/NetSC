@@ -270,8 +270,8 @@ namespace Game
                                 server.MaxPlayerCount = serverInfoPackage.m_maxPlayerCount;
                                 server.GameMode = serverInfoPackage.m_gameMode;
                                 server.TimeOfDay = serverInfoPackage.m_timeOfDay;
-                                server.Season = serverInfoPackage.Season;
-                                server.TimeOfSeason = serverInfoPackage.TimeOfSeason;
+                                server.Season = serverInfoPackage.m_season;
+                                server.TimeOfSeason = serverInfoPackage.m_timeOfSeason;
                                 server.HasPassword = serverInfoPackage.m_needPasswd;
                                 server.IsNeedLoginCommunity = serverInfoPackage.m_needLogin;
                                 server.Version = serverInfoPackage.m_version;
