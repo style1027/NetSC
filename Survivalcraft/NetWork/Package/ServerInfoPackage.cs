@@ -150,13 +150,13 @@ public class ServerInfoPackage : IPackage
             try
             {
                 m_modServerAddress = reader.ReadString();
+                m_season = (Season)reader.ReadInt32();
+                m_timeOfSeason = reader.ReadSingle();
             }
             catch
             {
                 m_modServerAddress = string.Empty;
             }
-            m_season = (Season)reader.ReadInt32();
-            m_timeOfSeason = reader.ReadSingle();
         }
     }
 
