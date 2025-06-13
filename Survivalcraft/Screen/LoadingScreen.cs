@@ -400,6 +400,7 @@ namespace Game
             AddLoadAction(delegate
             {
                 AddScreen("CreateRoomWorldSelect", new CreateRoomWorldSelectScreen());
+                AddScreen("RoomSettings", new RoomSettingsScreen());
             });
         }
         public void AddScreen(string name, Screen screen)

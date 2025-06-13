@@ -408,6 +408,12 @@ namespace Game
             set;
         }
 
+        public static bool IsRoomCreated
+        {
+            get;
+            set;
+        }
+
         public static int IsolatedStorageMigrationCounter
         {
             get;
@@ -636,6 +642,7 @@ namespace Game
             DisplayLog = false;
             EnableMod = true;
             AllowLanConnection = true;
+            IsRoomCreated = false;
             AutoGarbageCollect = true;
             GlobalSignBlockAlert = true;
             VisibilityRange = 128;

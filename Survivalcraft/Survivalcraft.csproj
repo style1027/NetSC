@@ -545,6 +545,7 @@
     <Compile Include="NetWork\WebTime.cs" />
     <Compile Include="Screen\ManageUserScreen.cs" />
     <Compile Include="Screen\NewNetPlayScreen.cs" />
+    <Compile Include="Screen\RoomSettingsScreen.cs" />
     <Compile Include="Screen\CreateRoomWorldSelectScreen.cs" />
     <Compile Include="Screen\ModsManageContentScreen.cs" />
     <Compile Include="Screen\ServerConfigScreen.cs" />
@@ -1832,6 +1833,7 @@
     <Content Include="Content\Assets\Screens\MainMenuScreen.xml" />
     <Content Include="Content\Assets\Screens\ManageContentScreen.xml" />
     <Content Include="Content\Assets\Screens\NewNetPlayScreen.xml" />
+    <Content Include="Content\Assets\Screens\RoomSettingsScreen.xml" />
     <Content Include="Content\Assets\Screens\ModifyWorldScreen.xml" />
     <Content Include="Content\Assets\Screens\ModsManageContentScreen.xml" />
     <Content Include="Content\Assets\Screens\NagScreen.xml" />

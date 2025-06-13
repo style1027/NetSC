@@ -11,9 +11,7 @@ namespace Game
     public class CreateRoomWorldSelectScreen : Screen
     {
         private ListPanelWidget m_worldsListWidget;
-        private BevelledButtonWidget m_createRoomButton;
         private BevelledButtonWidget m_newWorldButton;
-        private BevelledButtonWidget m_worldPropertiesButton;
         private BevelledButtonWidget m_backButton;
 
         public CreateRoomWorldSelectScreen()
@@ -24,10 +22,8 @@ namespace Game
 
             // 获取UI组件引用
             m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
-            m_createRoomButton = Children.Find<BevelledButtonWidget>("CreateRoom");
             m_newWorldButton = Children.Find<BevelledButtonWidget>("NewWorld");
-            m_worldPropertiesButton = Children.Find<BevelledButtonWidget>("Properties");
-            m_backButton = Children.Find<BevelledButtonWidget>("Back");
+            m_backButton = Children.Find<BevelledButtonWidget>("TopBar.Back");
 
             // 设置世界列表项工厂
             m_worldsListWidget.ItemWidgetFactory = CreateWorldWidget;
@@ -64,10 +60,10 @@ namespace Game
 
         private void OnWorldClicked(object item)
         {
-            // 双击世界时直接创建房间
-            if (item != null && m_worldsListWidget.SelectedItem == item)
+            // 选择世界时自动打开世界属性（房间设置）
+            if (item != null)
             {
-                CreateRoom(item);
+                ShowRoomSettings(item);
             }
         }
 
@@ -121,28 +117,14 @@ namespace Game
             // 更新标题显示世界数量
             Children.Find<LabelWidget>("TopBar.Label").Text = $"选择世界创建房间 ({m_worldsListWidget.Items.Count})";
 
-            // 更新按钮状态
-            bool hasSelectedWorld = m_worldsListWidget.SelectedItem != null;
-            m_createRoomButton.IsEnabled = hasSelectedWorld;
-            m_worldPropertiesButton.IsEnabled = hasSelectedWorld;
-
             // 处理按钮点击
-            if (m_createRoomButton.IsClicked && hasSelectedWorld)
-            {
-                CreateRoom(m_worldsListWidget.SelectedItem);
-            }
-
             if (m_newWorldButton.IsClicked)
             {
                 CreateNewWorld();
             }
 
-            if (m_worldPropertiesButton.IsClicked && hasSelectedWorld)
-            {
-                ShowWorldProperties();
-            }
-
-            if (m_backButton.IsClicked)
+            // 处理返回按钮和输入事件
+            if (m_backButton.IsClicked || Input.Back || Input.Cancel)
             {
                 OnBackClicked();
             }
@@ -232,10 +214,16 @@ namespace Game
             }
         }
 
-        private void ShowWorldProperties()
+        private void ShowRoomSettings(object item)
         {
-            var worldInfo = (WorldInfo)m_worldsListWidget.SelectedItem;
-            ScreensManager.SwitchScreen("ModifyWorld", worldInfo.DirectoryName, worldInfo.WorldSettings);
+            var worldInfo = (WorldInfo)item;
+            // 跳转到房间设置界面
+            var roomSettingsScreen = ScreensManager.FindScreen<RoomSettingsScreen>("RoomSettings");
+            if (roomSettingsScreen != null)
+            {
+                roomSettingsScreen.Initialize(worldInfo);
+                ScreensManager.SwitchScreen("RoomSettings");
+            }
         }
 
         private void OnBackClicked()

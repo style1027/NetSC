@@ -1,0 +1,81 @@
+<Screen xmlns="runtime-namespace:Game">
+
+  <PanoramaWidget />
+
+  <StackPanelWidget Direction="Horizontal">
+
+    <CanvasWidget Style="{Widgets/TopBarContents}" >
+      <LabelWidget Name="TopBar.Label" Text="房间设置" />
+    </CanvasWidget>
+
+    <StackPanelWidget Direction="Vertical" HorizontalAlignment="Center" VerticalAlignment="Near" Margin="10, 10">
+      
+      <!-- 世界名称显示 -->
+      <UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center">
+        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="世界名称" Margin="10, 0"/>
+        <CanvasWidget VerticalAlignment="Center" Size="Infinity, 50" Margin="9, 5">
+          <BevelledRectangleWidget Style="{Styles/TextBoxArea}" />
+          <LabelWidget Name="WorldName" VerticalAlignment="Center" Margin="10, 0" Color="128, 128, 128" />
+        </CanvasWidget>
+      </UniformSpacingPanelWidget>
+
+      <!-- 房间密码 -->
+      <UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center">
+        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="房间密码" Margin="10, 0"/>
+        <CanvasWidget VerticalAlignment="Center" Size="Infinity, 50" Margin="9, 5">
+          <BevelledRectangleWidget Style="{Styles/TextBoxArea}" />
+          <TextBoxWidget Name="RoomPassword" Title="输入房间密码(可选)" Size="320, 50" VerticalAlignment="Center" MaximumLength="20" Margin="10, 0" />
+        </CanvasWidget>
+      </UniformSpacingPanelWidget>
+
+      <!-- 中转源服务器选择 -->
+      <UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center">
+        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="中转服务器" Margin="10, 0" />
+        <BevelledButtonWidget Name="RelayServer" Style="{Styles/ButtonStyle_310x60}" VerticalAlignment="Center" Margin="5, 0" />
+      </UniformSpacingPanelWidget>
+
+      <!-- 是否对外开放 -->
+      <UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center">
+        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="对外开放" Margin="10, 0" />
+        <BevelledButtonWidget Name="PublicAccess" Style="{Styles/ButtonStyle_310x60}" VerticalAlignment="Center" Margin="5, 0" />
+      </UniformSpacingPanelWidget>
+
+      <!-- 房间人数 -->
+      <UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center">
+        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="最大人数" Margin="10, 0" />
+        <BevelledButtonWidget Name="MaxPlayers" Style="{Styles/ButtonStyle_310x60}" VerticalAlignment="Center" Margin="5, 0" />
+      </UniformSpacingPanelWidget>
+
+      <!-- 服务器设置 -->
+      <UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center">
+        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="服务器设置" Margin="10, 0" />
+        <BevelledButtonWidget Name="ServerSettings" Style="{Styles/ButtonStyle_310x60}" Text="服务器配置" VerticalAlignment="Center" Margin="5, 0" />
+      </UniformSpacingPanelWidget>
+
+      <!-- 世界设置 -->
+      <UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center">
+        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="世界设置" Margin="10, 0" />
+        <BevelledButtonWidget Name="WorldSettings" Style="{Styles/ButtonStyle_310x60}" Text="世界选项" VerticalAlignment="Center" Margin="5, 0" />
+      </UniformSpacingPanelWidget>
+
+      <CanvasWidget Size="0, Infinity"/>
+
+      <!-- 错误和描述信息 -->
+      <CanvasWidget HorizontalAlignment="Center">
+        <LabelWidget Name="Error" HorizontalAlignment="Center" VerticalAlignment="Center" Text="" Color="255, 0, 0"/>
+        <LabelWidget Name="Description" HorizontalAlignment="Center" VerticalAlignment="Center" TextAnchor="HorizontalCenter, VerticalCenter" Color="128, 128, 128" WordWrap="true" Margin="10, 0" />
+      </CanvasWidget>
+
+      <CanvasWidget Size="0, Infinity"/>
+
+      <!-- 底部按钮 -->
+      <StackPanelWidget HorizontalAlignment="Center" VerticalAlignment="Far">
+        <CanvasWidget Size="Infinity, 0"/>
+        <BevelledButtonWidget Name="CreateRoom" Style="{Styles/ButtonStyle_310x60}" Text="创建房间" Margin="6, 0">
+          <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="50, 150, 35" BevelColor="50, 150, 35" />
+        </BevelledButtonWidget>
+      </StackPanelWidget>
+    </StackPanelWidget>
+  </StackPanelWidget>
+
+</Screen>
