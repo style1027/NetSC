@@ -608,7 +608,7 @@ public class ComponentVitalStats : Component, IUpdateable
                     num3 *= 0.25f; // 原版速度的1/4
                 }
             }
-            
+
             Temperature += MathUtils.Saturate(num3 * gameTimeDelta) * num2;
         }
         else

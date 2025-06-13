@@ -298,12 +298,22 @@ public class GameMenuDialog : Dialog
             DialogsManager.HideDialog(this);
             if (CommonLib.WorkType == WorkType.Client)
             {
-                ScreensManager.SwitchScreen("NetPlay");
+                ScreensManager.SwitchScreen("NewNetPlay");
             }
             else
             {
                 GameManager.SaveProject(waitForCompletion: true, showErrorDialog: true);
-                ScreensManager.SwitchScreen("Play");
+
+                // 根据是否是房间创建进入的游戏来决定返回位置
+                if (SettingsManager.IsRoomCreated)
+                {
+                    SettingsManager.IsRoomCreated = false; // 重置标记
+                    ScreensManager.SwitchScreen("NewNetPlay");
+                }
+                else
+                {
+                    ScreensManager.SwitchScreen("Play");
+                }
             }
             GameManager.DisposeProject();
             CommonLib.Net.Stop();

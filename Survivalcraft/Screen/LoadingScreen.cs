@@ -389,6 +389,19 @@ public class LoadingScreen : Screen
         {
             AddScreen("NetPlay", new NetPlayScreen());
         });
+        AddLoadAction(delegate
+        {
+            AddScreen("NewNetPlay", new NewNetPlayScreen());
+        });
+        AddLoadAction(delegate
+        {
+            AddScreen("ServerConfig", new ServerConfigScreen());
+        });
+        AddLoadAction(delegate
+        {
+            AddScreen("CreateRoomWorldSelect", new CreateRoomWorldSelectScreen());
+            AddScreen("RoomSettings", new RoomSettingsScreen());
+        });
     }
     public void AddScreen(string name, Screen screen)
     {

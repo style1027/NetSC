@@ -14,6 +14,8 @@ public class ModifyWorldScreen : Screen
 
     public ButtonWidget m_worldOptionsButton;
 
+    public ButtonWidget m_serverConfigButton;
+
     public LabelWidget m_errorLabel;
 
     public LabelWidget m_descriptionLabel;
@@ -34,11 +36,7 @@ public class ModifyWorldScreen : Screen
 
     public static string fName = "ModifyWorldScreen";
 
-    public CheckboxWidget RunServer, NeedLogin, RandomSpawPostion;
-
-    public UniformSpacingPanelWidget ServerConfigPanelWidget, MaxPlayerConfigPanelWidget, LoginConfigPanelWidget, DaySpeedConfig, DisableBlocksPanel, RecoverySpeedConfig, RandomSpawnPostionPanel, KeywordBlockingConfigPanel;
-
-    public TextBoxWidget Password, MaxPlayer, DaySpeedTextBox, DisableBlocks, RecoverySpeed, KeywordBlocking;
+    // Server configuration is now handled by ServerConfigScreen
 
     public bool m_changingGameModeAllowed;
     //其他模式能否改残酷模式
@@ -50,35 +48,17 @@ public class ModifyWorldScreen : Screen
         XElement node = ContentManager.Get<XElement>("Screens/ModifyWorldScreen");
         LoadContents(this, node);
         m_nameTextBox = Children.Find<TextBoxWidget>("Name");
-        DaySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
         m_seedLabel = Children.Find<LabelWidget>("Seed");
         m_gameModeButton = Children.Find<ButtonWidget>("GameMode");
         m_worldOptionsButton = Children.Find<ButtonWidget>("WorldOptions");
+        m_serverConfigButton = Children.Find<ButtonWidget>("ServerConfig");
         m_errorLabel = Children.Find<LabelWidget>("Error");
         m_descriptionLabel = Children.Find<LabelWidget>("Description");
         m_applyButton = Children.Find<ButtonWidget>("Apply");
         m_deleteButton = Children.Find<ButtonWidget>("Delete");
         m_uploadButton = Children.Find<ButtonWidget>("Upload");
 
-        MaxPlayerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("MaxPlayerConfig");
-        ServerConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("ServerConfig");
-        LoginConfigPanelWidget = Children.Find<UniformSpacingPanelWidget>("LoginConfig");
-        DaySpeedConfig = Children.Find<UniformSpacingPanelWidget>("DaySpeedConfig");
-        RecoverySpeedConfig = Children.Find<UniformSpacingPanelWidget>("RecoverySpeedConfig");
-        DisableBlocksPanel = Children.Find<UniformSpacingPanelWidget>("DisableBlocksPanel");
-        RandomSpawnPostionPanel = Children.Find<UniformSpacingPanelWidget>("RandomSpawnPositionPanel");
-        KeywordBlockingConfigPanel = Children.Find<UniformSpacingPanelWidget>("KeywordBlockingConfig");
-        RunServer = Children.Find<CheckboxWidget>("RunServer");
-        NeedLogin = Children.Find<CheckboxWidget>("NeedLogin");
-        RandomSpawPostion = Children.Find<CheckboxWidget>("RandomSpawnPosition");
-        Password = Children.Find<TextBoxWidget>("Password");
-        MaxPlayer = Children.Find<TextBoxWidget>("MaxPlayers");
-        DisableBlocks = Children.Find<TextBoxWidget>("DisableBlocks");
-        DaySpeedTextBox = Children.Find<TextBoxWidget>("DaySpeed");
-        RecoverySpeed = Children.Find<TextBoxWidget>("RecoverySpeed");
-        KeywordBlocking = Children.Find<TextBoxWidget>("KeywordBlocking");
-
-        DisableBlocks.MaximumLength = int.MaxValue;
+        // Server configuration UI components removed - now handled by ServerConfigScreen
         m_nameTextBox.TextChanged += delegate
         {
             m_worldSettings.Name = m_nameTextBox.Text;
@@ -88,41 +68,25 @@ public class ModifyWorldScreen : Screen
 
     public override void Enter(object[] parameters)
     {
-        if (ScreensManager.PreviousScreen.GetType() != typeof(WorldOptionsScreen))
+        if (ScreensManager.PreviousScreen.GetType() != typeof(WorldOptionsScreen) &&
+            ScreensManager.PreviousScreen.GetType().Name != "ServerConfigScreen")
         {
             m_directoryName = (string)parameters[0];
             m_worldSettings = (WorldSettings)parameters[1];
             m_originalWorldSettingsData.Clear();
-            MaxPlayer.Text = m_worldSettings.MaxOnlinePlayerCount.ToString();
-            RunServer.IsChecked = m_worldSettings.RunServer;
-            NeedLogin.IsChecked = m_worldSettings.IsNeedCommunityLogin;
-            RandomSpawPostion.IsChecked = m_worldSettings.RandomSpawnPosition;
-            DaySpeedTextBox.Text = m_worldSettings.DaySpeed.ToString();
-            RecoverySpeed.Text = m_worldSettings.RecoverFator.ToString();
-            DisableBlocks.Text = m_worldSettings.DisableBlocks;
             m_worldSettings.Save(m_originalWorldSettingsData, true);
             // 修改逻辑：根据 allowGameModeChangeInCruelMode 的值来决定是否允许更改游戏模式
             m_changingGameModeAllowed = allowGameModeChangeInCruelMode || m_worldSettings.GameMode != GameMode.Cruel;
-            KeywordBlocking.Text = m_worldSettings.KeywordBlocking;
+        }
+        else if (parameters.Length > 0 && parameters[0] is WorldSettings worldSettings)
+        {
+            m_worldSettings = worldSettings;
         }
     }
 
     public override void Update()
     {
-        ServerConfigPanelWidget.IsVisible = RunServer.IsChecked;
-        MaxPlayerConfigPanelWidget.IsVisible = RunServer.IsChecked;
-        LoginConfigPanelWidget.IsVisible = RunServer.IsChecked;
-        DaySpeedConfig.IsVisible = RunServer.IsChecked;
-        RecoverySpeedConfig.IsVisible = RunServer.IsChecked;
-        DisableBlocksPanel.IsVisible = RunServer.IsChecked;
-        RandomSpawnPostionPanel.IsVisible = RunServer.IsChecked;
-        KeywordBlockingConfigPanel.IsVisible = RunServer.IsChecked;
-        KeywordBlocking.IsVisible = RunServer.IsChecked;
-        m_worldSettings.KeywordBlocking = KeywordBlocking.Text;
-
-        int.TryParse(MaxPlayer.Text, out int reslut);
-        m_worldSettings.MaxOnlinePlayerCount = (ushort)Engine.MathUtils.Max(reslut, 1);
-        m_worldSettings.DisableBlocks = DisableBlocks.Text;
+        // Server configuration is now handled by ServerConfigScreen
 
         if (m_gameModeButton.IsClicked && m_changingGameModeAllowed)
         {
@@ -147,24 +111,13 @@ public class ModifyWorldScreen : Screen
             }));
 #endif
         }
-        m_worldSettings.RunServer = RunServer.IsChecked;
-        m_worldSettings.IsNeedCommunityLogin = NeedLogin.IsChecked;
-        m_worldSettings.Password = Password.Text;
-        m_worldSettings.RandomSpawnPosition = RandomSpawPostion.IsChecked;
-
-        float.TryParse(DaySpeedTextBox.Text, out float daySpeed);
-        float.TryParse(RecoverySpeed.Text, out float recoverSpeed);
-        if (daySpeed <= 0f || daySpeed > 1f) daySpeed = 1f;
-        if (recoverSpeed <= 0f) recoverSpeed = 1f;
-        m_worldSettings.DaySpeed = daySpeed;
-        m_worldSettings.RecoverFator = recoverSpeed;
         m_currentWorldSettingsData.Clear();
         m_worldSettings.Save(m_currentWorldSettingsData, liveModifiableParametersOnly: true);
         bool flag  = !CompareValueDictionaries(m_originalWorldSettingsData, m_currentWorldSettingsData);
         bool flag2 = WorldsManager.ValidateWorldName(m_worldSettings.Name);
         m_nameTextBox.Text = m_worldSettings.Name;
         m_seedLabel.Text = m_worldSettings.Seed;
-        m_gameModeButton.Text =LanguageControl.Get("GameMode" , m_worldSettings.GameMode.ToString());
+        m_gameModeButton.Text =LanguageControl.Get("GameMode" , m_worldSettings.GameMode.ToString()) + "...";
         m_gameModeButton.IsEnabled = m_changingGameModeAllowed;
         m_errorLabel.IsVisible = !flag2;
         m_descriptionLabel.IsVisible = flag2;
@@ -174,6 +127,10 @@ public class ModifyWorldScreen : Screen
         if (m_worldOptionsButton.IsClicked)
         {
             ScreensManager.SwitchScreen("WorldOptions", m_worldSettings, true);
+        }
+        if (m_serverConfigButton.IsClicked)
+        {
+            ScreensManager.SwitchScreen("ServerConfig", m_worldSettings);
         }
         if (m_deleteButton.IsClicked)
         {

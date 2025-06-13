@@ -408,7 +408,7 @@ public class ComponentBody : ComponentFrame, IUpdateable
         WaterSwayAngle = valuesDictionary.GetValue<float>("WaterSwayAngle");
         WaterTurnSpeed = valuesDictionary.GetValue<float>("WaterTurnSpeed");
         Velocity = valuesDictionary.GetValue<Vector3>("Velocity");
-        MaxSmoothRiseHeight = valuesDictionary.GetValue<float>("MaxSmoothRiseHeight");            
+        MaxSmoothRiseHeight = valuesDictionary.GetValue<float>("MaxSmoothRiseHeight");
         object i = valuesDictionary.GetValue<object>("ParentBody");
         if (i is ushort) parentEntityId = (ushort)i;
         ParentBodyPositionOffset = valuesDictionary.GetValue<Vector3>("ParentBodyPositionOffset");
@@ -556,7 +556,7 @@ public class ComponentBody : ComponentFrame, IUpdateable
                         {
                             componentPlayer.ComponentGui.DisplaySmallMessage("你卡住了", Color.White, true, true);
                         }
-                        
+
                         m_crushInjureTime = 0f;
                     }
                     componentHealth.m_redScreenFactor = 1f;
@@ -944,7 +944,7 @@ public class ComponentBody : ComponentFrame, IUpdateable
         }
         return false;
     }
-   
+
     public void HandleAxisCollision(int axis, float move, ref Vector3 position, bool isSmoothRising)
     {
         Vector3 boxSize = StanceBoxSize;

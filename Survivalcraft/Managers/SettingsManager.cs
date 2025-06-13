@@ -402,6 +402,18 @@ public static class SettingsManager
         set;
     }
 
+    public static bool AllowLanConnection
+    {
+        get;
+        set;
+    }
+
+    public static bool IsRoomCreated
+    {
+        get;
+        set;
+    }
+
     public static int IsolatedStorageMigrationCounter
     {
         get;
@@ -629,6 +641,8 @@ public static class SettingsManager
         BroadcastPort = 28888;
         DisplayLog = false;
         EnableMod = true;
+        AllowLanConnection = true;
+        IsRoomCreated = false;
         AutoGarbageCollect = true;
         GlobalSignBlockAlert = true;
         VisibilityRange = 128;

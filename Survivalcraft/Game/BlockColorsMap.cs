@@ -53,7 +53,6 @@ public class BlockColorsMap
 
     public Color Lookup(Terrain terrain, int x, int y, int z)
     {
-        
         long shaftValue = terrain.GetShaftValue(x, z);
         int temperature = terrain.GetSeasonalTemperature(shaftValue) + SubsystemWeather.GetTemperatureAdjustmentAtHeight(y);
         int seasonalHumidity = terrain.GetSeasonalHumidity(shaftValue);

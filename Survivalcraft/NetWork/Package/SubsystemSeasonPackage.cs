@@ -21,14 +21,14 @@ public class SubsystemSeasonPackage : IPackage
     {
 
     }
-   
+
     public SubsystemSeasonPackage(int seasonIndex, float timeofseason)
     {
          SeasonIndexNet = seasonIndex;//季节编号
          TimeOfSeasonNet = timeofseason;
     }
 
-  
+
     public void WriteData(PackageStreamWriter writer)
     {
         writer.Write(SeasonIndexNet);

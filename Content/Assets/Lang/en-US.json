@@ -2861,6 +2861,16 @@
         "Settings.Compatibility.SinglethreadedTerrainUpdate.Description": "Enable this to force the game to use a single thread only when updating the terrain. It will make the game run slower on multicore devices, but might make it slightly faster on single core ones.",
         "Settings.Compatibility.UseAudioTrackCaching.Description": "Enable this if you experience issues with audio and have Android 4.3 or earlier. This setting reduces the number of AudioTrack objects created.",
         "Settings.Compatibility.UseReducedZRange.Description": "Enable this if you experience issues with graphics like invisible parts of the world near the player or garbled textures. It reduces the clip-space Z range from -1\/1 to 0\/1, as some Android devices have depth buffering and clipping issues with the full range.",
+        "Settings.Compatibility.AllowLanConnection.Description": "Enable this to allow other devices to connect to your game server via LAN. Disabling this will disable all network connection features.",
+        "ServerConfig.Password.Description": "Set the room password. Leave empty for no password, allowing anyone to join. With a password set, only players who enter the correct password can join the server.",
+        "ServerConfig.MaxPlayers.Description": "Set the maximum number of players that can be online simultaneously. Range: 1-999. Higher values require better server performance.",
+        "ServerConfig.NeedLogin.Description": "Whether to require players to log in to their community account before joining the server. When enabled, it helps manage player identity and prevent malicious behavior.",
+        "ServerConfig.RandomSpawn.Description": "Whether to enable random spawn points. When enabled, newly joined players will spawn at random locations instead of a fixed spawn point.",
+        "ServerConfig.DaySpeed.Description": "Set the day/night cycle speed factor. 1.0 is normal speed, 0.5 is half speed, 0.1 is slowest speed. Slower day/night cycles give players more time to build and explore.",
+        "ServerConfig.RecoverySpeed.Description": "Set the recovery speed factor when players sleep. Higher values mean faster health and hunger recovery during sleep. Minimum value is 0.1.",
+        "ServerConfig.DisableBlocks.Description": "Set the list of blocks to disable. Separate multiple block IDs with semicolons (;). Disabled blocks cannot be placed or used. Example: 1;2;3",
+        "ServerConfig.KeywordBlocking.Description": "Set the list of keywords to block. Separate multiple keywords with semicolons (;). Chat messages containing these keywords will be automatically filtered.",
+        "ServerConfig.Reset.Description": "All server configuration has been reset to default values.",
         "ScreenLayout.Single.Name": "Single",
         "ScreenLayout.Single.Description": "Single player full screen",
         "ScreenLayout.DoubleVertical.Name": "Double Vertical",
@@ -2975,7 +2985,8 @@
             "7": "Invalid world name",
             "8": "Delete",
             "9": "Upload",
-            "10": "Apply Changes"
+            "10": "Apply Changes",
+            "11": "Server Config..."
         },
         "NagScreen": {
             "1": "Thank you for trying ",
@@ -3009,7 +3020,27 @@
             "KeywordBlocking(split by ;)",
             "Room Password",
             "Max Online Player Count",
-            "KeywordBlocking(split by ;)"
+            "KeywordBlocking(split by ;)",
+            "Server Config..."
+        ],
+        "ServerConfigScreen": [
+            "Server Configuration",
+            "Enable Server",
+            "Basic Configuration",
+            "Room Password",
+            "Max Players",
+            "Require Community Login",
+            "Random Spawn Position",
+            "Advanced Configuration",
+            "Day/Night Speed Factor",
+            "Sleep Recovery Factor",
+            "Disabled Blocks",
+            "Disabled Blocks (separated by ;)",
+            "Keyword Blocking",
+            "Keyword Blocking (separated by ;)",
+            "Reset",
+            "Cancel",
+            "OK"
         ],
         "PlayScreen": {
             "1": "Existing Worlds",
@@ -3069,7 +3100,7 @@
             "7": "...",
             "8": "Reset To Defaults:",
             "9": "Reset",
-            "10": "Report Bug"
+            "10": "Allow LAN Connection"
         },
         "SettingsControlsScreen": [
             "Adjust Controls Settings",

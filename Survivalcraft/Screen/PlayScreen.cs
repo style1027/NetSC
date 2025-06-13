@@ -31,7 +31,7 @@ public class PlayScreen : Screen
             LabelWidget labelWidget = containerWidget.Children.Find<LabelWidget>("WorldItem.Name");
             LabelWidget labelWidget2 = containerWidget.Children.Find<LabelWidget>("WorldItem.Details");
             containerWidget.Tag = worldInfo;
-            labelWidget.Text = (worldInfo.WorldSettings.RunServer ? worldInfo.WorldSettings.Name + "[联机档]" : worldInfo.WorldSettings.Name);
+            labelWidget.Text = worldInfo.WorldSettings.Name;
             labelWidget2.Text = string.Format("{0} | {1:dd MMM yyyy HH:mm} | {2} | {3} | {4}", DataSizeFormatter.Format(worldInfo.Size),
                 worldInfo.LastSaveTime.ToLocalTime(),
                 (worldInfo.PlayerInfos.Count > 1) ? string.Format(LanguageControl.GetContentWidgets(fName, 9), worldInfo.PlayerInfos.Count) : string.Format(LanguageControl.GetContentWidgets(fName, 10), 1),
@@ -136,7 +136,7 @@ public class PlayScreen : Screen
             return true;
         });
         var modInfos = new List<ModInfo>();
-        if (worldInfo.WorldSettings.RunServer)
+        if (SettingsManager.AllowLanConnection)
         {
             if (CommonLib.StartServer())
             {

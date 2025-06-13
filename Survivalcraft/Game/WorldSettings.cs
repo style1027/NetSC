@@ -38,7 +38,7 @@ public class WorldSettings
 
     public bool IsFriendlyFireEnabled = true;
 
-    public bool IsNeedCommunityLogin = true;
+    public bool IsNeedCommunityLogin = false;
 
     public TerrainGenerationMode TerrainGenerationMode;
 
@@ -68,9 +68,9 @@ public class WorldSettings
 
     public WorldPalette Palette = new WorldPalette();
 
-    public float DaySpeed;
+        public float DaySpeed = 1.0f;
 
-    public float RecoverFator;
+        public float RecoverFator = 1.0f;
 
     public string DisableBlocks = string.Empty;
 

@@ -4,36 +4,59 @@ using System.Collections.Generic;
 
 namespace Engine;
 
-public struct ReadOnlyList<T> : IList<T>
+public struct ReadOnlyList<T> : IList<T>, ICollection<T>, IEnumerable<T>, IEnumerable
 {
-    public struct Enumerator : IEnumerator<T>
+    public struct Enumerator : IEnumerator<T>, IDisposable, IEnumerator
     {
         private IList<T> m_list;
-
         private int m_index;
 
-        public T Current => m_list[m_index];
+        // 添加边界检查
+        public T Current
+        {
+            get
+            {
+                if (m_index < 0 || m_index >= m_list.Count)
+                {
+                    throw new InvalidOperationException("Enumerator is not positioned on a valid element.");
+                }
+                return m_list[m_index];
+            }
+        }
 
-        object IEnumerator.Current => m_list[m_index];
+        // 添加边界检查
+        object IEnumerator.Current
+        {
+            get
+            {
+                if (m_index < 0 || m_index >= m_list.Count)
+                {
+                    throw new InvalidOperationException("Enumerator is not positioned on a valid element.");
+                }
+                return m_list[m_index];
+            }
+        }
 
         public Enumerator(IList<T> list)
         {
             m_list = list;
-            m_index = -1;
+            m_index = -1; // 初始状态为未定位
         }
 
         public void Dispose()
         {
+            // 无需释放资源
         }
 
         public bool MoveNext()
         {
+            // 增加索引并检查是否超出范围
             return ++m_index < m_list.Count;
         }
 
         public void Reset()
         {
-            m_index = -1;
+            m_index = -1; // 重置为未定位状态
         }
     }
 
@@ -78,7 +101,7 @@ public struct ReadOnlyList<T> : IList<T>
     {
         if (match == null)
         {
-            throw new Exception("Invalid Predicate");
+            throw new ArgumentNullException(nameof(match), "Invalid Predicate");
         }
 
         for (int i = 0; i < Count; i++)
