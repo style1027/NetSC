@@ -111,7 +111,6 @@ namespace Game
             if (CurrentScreen != null)
             {
                 Log.Verbose($"Entered screen \"{GetScreenName(CurrentScreen)}\"");
-
             }
         }
 

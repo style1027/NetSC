@@ -1,6 +1,7 @@
 using Engine;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace Game
 {
@@ -9,9 +10,7 @@ namespace Game
         public class AnimationData
         {
             public float Factor;
-
             public int Direction;
-
             public RectangleWidget CoverRectangle = new RectangleWidget
             {
                 OutlineColor = Color.Transparent,
@@ -21,13 +20,9 @@ namespace Game
         }
 
         public static Dictionary<Dialog, AnimationData> m_animationData = new Dictionary<Dialog, AnimationData>();
-
         public static List<Dialog> m_dialogs = new List<Dialog>();
-
         private static List<Dialog> m_loadingDialogs = new List<Dialog>();
-
         public static List<Dialog> m_toRemove = new List<Dialog>();
-
         public static ReadOnlyList<Dialog> Dialogs => new ReadOnlyList<Dialog>(m_dialogs);
 
         public static bool HasDialogs(Widget parentWidget)
@@ -56,6 +51,9 @@ namespace Game
                     {
                         parentWidget = ScreensManager.CurrentScreen ?? ScreensManager.RootWidget;
                     }
+
+                   
+
                     dialog.WidgetsHierarchyInput = null;
                     m_dialogs.Add(dialog);
                     var animationData = new AnimationData
@@ -72,6 +70,7 @@ namespace Game
                     UpdateDialog(dialog, animationData);
                     dialog.Input.Clear();
                 }
+               
             });
         }
 
@@ -81,18 +80,24 @@ namespace Game
             {
                 if (m_dialogs.Contains(dialog))
                 {
+                   
                     dialog.ParentWidget.Input.Clear();
                     dialog.WidgetsHierarchyInput = new WidgetInput(WidgetInputDevice.None);
                     m_dialogs.Remove(dialog);
                     m_animationData[dialog].Direction = -1;
-                }
+
+                   
+                    }
+               
             });
         }
+
         public static void HideLoaddingDialogs()
         {
             Dialog[] array = m_loadingDialogs.ToArray();
             for (int i = 0; i < array.Length; i++)
             {
+              
                 HideDialog(array[i]);
             }
             m_loadingDialogs.Clear();
@@ -103,12 +108,14 @@ namespace Game
             Dialog[] array = m_dialogs.ToArray();
             for (int i = 0; i < array.Length; i++)
             {
+              
                 HideDialog(array[i]);
             }
         }
 
         public static void Alert(string title, string msg, ContainerWidget parentWidget = null)
         {
+            Console.WriteLine($"显示警告对话框: 标题={title}, 消息={msg}");
             ShowDialog(parentWidget, new MessageDialog(title, msg, LanguageControl.Ok, null, null));
         }
 
@@ -121,17 +128,20 @@ namespace Game
         {
             MessageDialog dialog = null;
             dialog = new MessageDialog("提示", msg, LanguageControl.Yes, LanguageControl.No, e => { HideDialog(dialog); clickEvent(e); });
+            Console.WriteLine($"显示确认对话框: 消息={msg}");
             ShowDialog(parentWidget, dialog);
         }
 
         public static void Promit(string title, string defaultValue, Action<string> Ok, int maxTextLength = 64, ContainerWidget parentWidget = null)
         {
+            Console.WriteLine($"显示输入框对话框: 标题={title}, 默认值={defaultValue}");
             ShowDialog(parentWidget, new TextBoxDialog(title, defaultValue, maxTextLength, Ok));
         }
 
         public static void Loading(string title, string msg)
         {
             var dialog = new BusyDialog(title, msg);
+            Console.WriteLine($"显示加载对话框: 标题={title}, 消息={msg}");
             ShowDialog(null, dialog);
             m_loadingDialogs.Add(dialog);
         }
@@ -143,6 +153,7 @@ namespace Game
 
         public static void Update()
         {
+            
             foreach (KeyValuePair<Dialog, AnimationData> animationDatum in m_animationData)
             {
                 Dialog key = animationDatum.Key;

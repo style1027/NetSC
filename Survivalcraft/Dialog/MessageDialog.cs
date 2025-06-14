@@ -1,5 +1,6 @@
 using Engine;
 using System;
+using System.Diagnostics;
 using System.Xml.Linq;
 
 namespace Game
@@ -71,13 +72,16 @@ namespace Game
 			}
 		}
 
-		public void Dismiss(MessageDialogButton button)
-		{
-			if (AutoHide)
-			{
-				DialogsManager.HideDialog(this);
-			}
+        public void Dismiss(MessageDialogButton button)
+        {
+            Console.WriteLine($"用户选择: {button}");
+
+            if (AutoHide)
+            {
+                DialogsManager.HideDialog(this);
+            }
+
             m_handler?.Invoke(button);
         }
-	}
+    }
 }

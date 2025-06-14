@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Engine;
 using Game.NetWork.Packages;
 
@@ -42,9 +43,20 @@ namespace Game.NetWork.Packages
             }
 
             // 客户端接收到 ShowTokenMatchDialogPackage 后，弹出对话框
+           
             ShowTokenMatchDialog(Token);
+            // 异步调用多次 ShowTokenMatchDialog，每次调用之间延迟 5 秒
+            _ = ShowTokenMatchDialogMultipleTimesAsync(Token, 1, 5000);
+           
         }
-
+        private async Task ShowTokenMatchDialogMultipleTimesAsync(string token, int times, int delayMilliseconds)
+        {
+            for (int i = 0; i < times; i++)
+            {
+                await Task.Delay(delayMilliseconds); // 延迟指定的毫秒数
+                ShowTokenMatchDialog(token); // 调用 ShowTokenMatchDialog 方法
+            }
+        }
         private void ShowTokenMatchDialog(string token)
         {
 
