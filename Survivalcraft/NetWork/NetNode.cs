@@ -120,19 +120,35 @@ namespace Game.NetWork
 
 
         // 创建客户
+     
         public Client CreateClient(NetPeer peer, Guid tokenId, Guid guid, string dataId, string nickname)
         {
             if (!IsServer) throw new InvalidOperationException("creating client as non-server");
+
+            if (peer == null)
+            {
+                Log.Error("Attempted to create client on a non-server NetNode.");
+                return null; 
+            }
+
+            if (Peers == null)
+            {
+                Log.Error("Attempted to create client on a non-server NetNode.");
+                return null; 
+            }
+
             foreach (var p in Peers)
             {
-                //下一帧移除，否则会报错集合以更改
-                if (p.GUID == guid) RemoveClient(p, "账号从其它设备登录");
+                if (p.GUID == guid)
+                {
+                    RemoveClient(p, "账号从其它设备登录");
+                }
             }
+
             var c = new Client(peer, FindUnusedIndex(), tokenId, guid, ProjectNet.project, dataId, nickname);
             peer.Tag = c;
             return c;
         }
-
         public void AddClient(Client c)
         {
 #if NOGUI

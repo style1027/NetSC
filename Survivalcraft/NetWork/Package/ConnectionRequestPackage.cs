@@ -170,11 +170,10 @@ namespace Game.NetWork.Packages
                 if (CommonLib.Net.Self.GUID == guid)
                 {
                     ConnectionError.AppendLine("客户端和服务器token相同");
-                    // 创建并发送 ShowTokenMatchDialogPackage 数据包
+                    // 创建并发送 ShowTokenMatchDialogPackage 数据包                   
                     var showTokenMatchDialogPackage = new ShowTokenMatchDialogPackage(token);
                     netNode.SendWriterFromPackage(showTokenMatchDialogPackage, From.Request, true);
-                   
-
+                    //return;
                 }
                 else if (modInfos.Count != mList.Count)
                 {

@@ -79,6 +79,9 @@
     <Compile Include="..\Survivalcraft\ADD\SerNotificationHelper.cs">
       <Link>SerNotificationHelper.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\ADD\TokenMatchPackage.cs">
+      <Link>TokenMatchPackage.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Block\AdjustableDelayGateBlock.cs">
       <Link>Block\AdjustableDelayGateBlock.cs</Link>
     </Compile>
