@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-// 这个只是临时想到，暂时没啥用
+// 一般用于插件的基类，服务端插件介绍
 
 namespace Game.Server
 {

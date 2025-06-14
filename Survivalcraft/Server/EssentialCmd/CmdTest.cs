@@ -17,7 +17,7 @@ namespace Game.Server.EssentialCmd
 
         public override string Cmd => "test";
 
-        public override string Introduce => "/test    -测试专用2";
+        public override string Introduce => "/test    -测试命令";
 
         public override int AuthLevel => 999;
 
@@ -34,10 +34,12 @@ namespace Game.Server.EssentialCmd
             SendMessage("test", "\n测试001");
             if (m_messageDatas.Length > 1)
             {
+                //发送一个通知消息
                 if (m_messageDatas[1] == "1")
                 {
                     CommonLib.Net.QueuePackage(new MessagePackage("大标题","小标题",5, 2));
                 }
+                //设置玩家位置
                 else if (m_messageDatas[1] == "2")
                 {
                     var player = m_client.PlayerData.ComponentPlayer;
@@ -48,9 +50,6 @@ namespace Game.Server.EssentialCmd
                     Log.Information("Send pack");
                 }
             }
-
-
-
         }
 
     }
