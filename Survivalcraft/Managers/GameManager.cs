@@ -209,6 +209,17 @@ namespace Game
 			if (m_project != null)
 			{
 				ProjectDisposed?.Invoke(m_project);
+
+				// 确保FRP进程被清理（如果有的话）
+				try
+				{
+					NetWork.RoomManager.CleanupFrpManager();
+				}
+				catch (Exception ex)
+				{
+					Log.Warning($"清理FRP管理器时出错: {ex.Message}");
+				}
+
 				m_project.Dispose();
 				m_project = null;
 				m_subsystemUpdate = null;

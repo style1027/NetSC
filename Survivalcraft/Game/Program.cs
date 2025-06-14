@@ -157,6 +157,20 @@ namespace Game
 
 		public static void Closed()
 		{
+			// 应用关闭时的清理工作
+			try
+			{
+				Log.Information("应用正在关闭，执行清理工作...");
+
+				// 清理FRP进程
+				NetWork.RoomManager.CleanupFrpManager();
+
+				Log.Information("应用清理工作完成");
+			}
+			catch (Exception ex)
+			{
+				Log.Error($"应用关闭清理时发生错误: {ex.Message}");
+			}
         }
         public static void Initialize()
 		{

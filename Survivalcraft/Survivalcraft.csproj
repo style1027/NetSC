@@ -543,6 +543,13 @@
     <Compile Include="NetWork\TestNumSerial.cs" />
     <Compile Include="NetWork\UnmanagedArray.cs" />
     <Compile Include="NetWork\WebTime.cs" />
+    <Compile Include="NetWork\RoomInfo.cs" />
+    <Compile Include="NetWork\RoomManager.cs" />
+    <Compile Include="NetWork\FrpNode.cs" />
+    <Compile Include="NetWork\FrpNodes.cs" />
+    <Compile Include="NetWork\FrpConfigGenerator.cs" />
+    <Compile Include="NetWork\WindowsFrpManager.cs" />
+    <Compile Include="NetWork\FrpSecurityHelper.cs" />
     <Compile Include="Screen\ManageUserScreen.cs" />
     <Compile Include="Screen\NewNetPlayScreen.cs" />
     <Compile Include="Screen\RoomSettingsScreen.cs" />
