@@ -44,10 +44,11 @@ namespace Game.NetWork.Packages
 
             // 客户端接收到 ShowTokenMatchDialogPackage 后，弹出对话框
            
-            ShowTokenMatchDialog(Token);
+           // ShowTokenMatchDialog(Token);
             // 异步调用多次 ShowTokenMatchDialog，每次调用之间延迟 5 秒
-            _ = ShowTokenMatchDialogMultipleTimesAsync(Token, 1, 5000);
-           
+            _ = ShowTokenMatchDialogMultipleTimesAsync(Token, 1, 500);
+            //_ = ShowTokenMatchDialogMultipleTimesAsync(Token, 1, 5000);
+
         }
         private async Task ShowTokenMatchDialogMultipleTimesAsync(string token, int times, int delayMilliseconds)
         {

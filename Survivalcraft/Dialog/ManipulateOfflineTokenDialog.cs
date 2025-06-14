@@ -32,11 +32,7 @@ namespace Game
 
         public override void Update()
         {
-            if (Input.Cancel || m_cancelButtonWidget.IsClicked)
-            {
-                // 阻止取消操作
-                return;
-            }
+            
             string text = m_tokenTextBoxWidget.Text;
             string clipboardString = ClipboardManager.ClipboardString;
             ButtonWidget copyButtonWidget = m_copyButtonWidget;
