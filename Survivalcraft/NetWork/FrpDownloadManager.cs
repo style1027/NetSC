@@ -148,27 +148,10 @@ namespace Game.NetWork
                             // 触发进度事件
                             OnDownloadProgressChanged(e.ProgressPercentage);
 
-                            // 计算剩余时间
-                            string timeInfo = "";
-                            if (speed > 0 && e.TotalBytesToReceive > 0)
-                            {
-                                long remainingBytes = e.TotalBytesToReceive - e.BytesReceived;
-                                double remainingSeconds = remainingBytes / speed;
-                                if (remainingSeconds < 60)
-                                    timeInfo = $" (剩余 {remainingSeconds:F0}秒)";
-                                else if (remainingSeconds < 3600)
-                                    timeInfo = $" (剩余 {remainingSeconds / 60:F0}分钟)";
-                                else
-                                    timeInfo = $" (剩余 {remainingSeconds / 3600:F1}小时)";
-                            }
-
                             // 格式化状态信息
                             string sizeInfo = $"{FormatBytes(e.BytesReceived)} / {FormatBytes(e.TotalBytesToReceive)}";
-                            string speedInfo = speed > 0 ? $" ({FormatBytes((long)speed)}/s)" : "";
-                            OnDownloadStatusChanged($"{sizeInfo}{speedInfo}{timeInfo}");
+                            OnDownloadStatusChanged($"{sizeInfo}");
 
-                            // 触发详细信息事件
-                            OnDownloadDetailChanged(e.BytesReceived, e.TotalBytesToReceive, speed);
                         }
                         catch (Exception ex)
                         {
