@@ -261,6 +261,27 @@ namespace Game
                 return;
             }
 
+            // 如果是公开房间，检查是否需要下载frpc.exe
+            if (FrpResourceManager.NeedsDownload())
+            {
+                Log.Information("需要下载frpc.exe");
+
+                // 显示下载对话框
+                bool downloadSuccess = await FrpDownloadDialog.ShowAndDownloadAsync();
+
+                if (!downloadSuccess)
+                {
+                    DialogsManager.ShowDialog(null, new MessageDialog(
+                        "下载失败",
+                        "无法下载FRP工具，无法创建公开房间。\n\n您可以：\n1. 检查网络连接后重试\n2. 创建私有房间（仅限局域网）",
+                        "确定",
+                        null,
+                        null
+                    ));
+                    return;
+                }
+            }
+
             // 显示忙碌对话框
             var busyDialog = new BusyDialog("正在创建房间", "请稍候...");
             DialogsManager.ShowDialog(null, busyDialog);

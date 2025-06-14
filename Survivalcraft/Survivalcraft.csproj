@@ -550,6 +550,9 @@
     <Compile Include="NetWork\RoomManager\FrpConfigGenerator.cs" />
     <Compile Include="NetWork\RoomManager\WindowsFrpManager.cs" />
     <Compile Include="NetWork\RoomManager\FrpSecurityHelper.cs" />
+    <Compile Include="NetWork\FrpResourceManager.cs" />
+    <Compile Include="NetWork\FrpDownloadManager.cs" />
+    <Compile Include="Dialog\FrpDownloadDialog.cs" />
     <Compile Include="Screen\ManageUserScreen.cs" />
     <Compile Include="Screen\NewNetPlayScreen.cs" />
     <Compile Include="Screen\RoomSettingsScreen.cs" />

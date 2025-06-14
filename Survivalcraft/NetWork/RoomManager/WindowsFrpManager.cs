@@ -22,9 +22,23 @@ namespace Game.NetWork
         private bool isDisposed = false;
 
         /// <summary>
-        /// FRPC可执行文件路径
+        /// 获取FRPC可执行文件路径（动态获取）
         /// </summary>
-        public static readonly string FrpcPath = @"C:\Users\trk\Desktop\frp\bin\frpc.exe";
+        public static string FrpcPath
+        {
+            get
+            {
+                try
+                {
+                    return FrpResourceManager.GetFrpcPath();
+                }
+                catch (FileNotFoundException)
+                {
+                    // 如果需要下载，这里会抛出异常
+                    throw new InvalidOperationException("frpc.exe不可用，需要先下载");
+                }
+            }
+        }
 
         /// <summary>
         /// FRP连接状态变化事件
