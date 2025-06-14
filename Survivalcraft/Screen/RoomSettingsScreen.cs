@@ -14,7 +14,7 @@ namespace Game
         private LabelWidget m_worldNameLabel;
         private TextBoxWidget m_roomPasswordTextBox;
         private BevelledButtonWidget m_relayServerButton;
-        private BevelledButtonWidget m_publicAccessButton;
+        private BevelledButtonWidget m_publicFindButton;
         private BevelledButtonWidget m_serverSettingsButton;
         private BevelledButtonWidget m_worldSettingsButton;
         private BevelledButtonWidget m_createRoomButton;
@@ -56,7 +56,7 @@ namespace Game
             m_worldNameLabel = Children.Find<LabelWidget>("WorldName");
             m_roomPasswordTextBox = Children.Find<TextBoxWidget>("RoomPassword");
             m_relayServerButton = Children.Find<BevelledButtonWidget>("RelayServer");
-            m_publicAccessButton = Children.Find<BevelledButtonWidget>("PublicAccess");
+            m_publicFindButton = Children.Find<BevelledButtonWidget>("PublicFind");
             m_serverSettingsButton = Children.Find<BevelledButtonWidget>("ServerSettings");
             m_worldSettingsButton = Children.Find<BevelledButtonWidget>("WorldSettings");
             m_createRoomButton = Children.Find<BevelledButtonWidget>("CreateRoom");
@@ -89,9 +89,9 @@ namespace Game
                 OnRelayServerClicked();
             }
 
-            if (m_publicAccessButton.IsClicked)
+            if (m_publicFindButton.IsClicked)
             {
-                OnPublicAccessClicked();
+                OnPublicFindClicked();
             }
 
 
@@ -129,7 +129,7 @@ namespace Game
         {
             // 更新按钮文本
             m_relayServerButton.Text = m_selectedRelayServer;
-            m_publicAccessButton.Text = m_isPublic ? "是" : "否";
+            m_publicFindButton.Text = m_isPublic ? "是" : "否";
 
 #if DESKTOP
             // 更新FRP节点按钮
@@ -212,7 +212,7 @@ namespace Game
             ));
         }
 
-        private void OnPublicAccessClicked()
+        private void OnPublicFindClicked()
         {
             m_isPublic = !m_isPublic;
             UpdateUI();
@@ -306,7 +306,7 @@ namespace Game
                     }
                     else
                     {
-                        successMessage += $"局域网地址: {result.Room.LocalEndPoint}";
+                        successMessage += $"局域网地址: {result.Room.LocalEndPoint}\n";
                         successMessage += $"除局域网以外的玩家无法通过此地址连接";
                     }
 

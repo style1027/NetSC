@@ -82,39 +82,35 @@ namespace Game.NetWork
 
                 // 设置本地地址
                 room.LocalEndPoint = new System.Net.IPEndPoint(
-                    System.Net.IPAddress.Parse(CommonLib.GetInnerIp()), 
+                    System.Net.IPAddress.Parse(CommonLib.GetInnerIp()),
                     SettingsManager.ServerPort
                 );
 
-                // 如果是公开房间，尝试FRP穿透
-                if (settings.IsPublic)
+                room.MappingStatus = PortMappingStatus.Testing;
+                Log.Information("开始FRP穿透");
+
+                var frpResult = await TryFrpConnection(settings, room);
+
+                if (frpResult.Success)
                 {
-                    room.MappingStatus = PortMappingStatus.Testing;
-                    Log.Information("开始FRP穿透");
-
-                    var frpResult = await TryFrpConnection(settings, room);
-
-                    if (frpResult.Success)
+                    room.PublicEndPoint = new System.Net.IPEndPoint(
+                        System.Net.IPAddress.Parse(frpResult.PublicAddress),
+                        frpResult.PublicPort
+                    );
+                    room.MappingStatus = PortMappingStatus.Success;
+                    room.ConnectionMethod = ConnectionMethod.FRP;
+                    Log.Information($"FRP穿透成功: {room.PublicEndPoint}");
+                }
+                else
+                {
+                    room.MappingStatus = PortMappingStatus.Failed;
+                    room.ConnectionMethod = ConnectionMethod.Direct;
+                    Log.Warning($"FRP穿透失败: {frpResult.Error?.Message}");
+                    return new RoomCreationResult
                     {
-                        room.PublicEndPoint = new System.Net.IPEndPoint(
-                            System.Net.IPAddress.Parse(frpResult.PublicAddress),
-                            frpResult.PublicPort
-                        );
-                        room.MappingStatus = PortMappingStatus.Success;
-                        room.ConnectionMethod = ConnectionMethod.FRP;
-                        Log.Information($"FRP穿透成功: {room.PublicEndPoint}");
-                    }
-                    else
-                    {
-                        room.MappingStatus = PortMappingStatus.Failed;
-                        room.ConnectionMethod = ConnectionMethod.Direct;
-                        Log.Warning($"FRP穿透失败: {frpResult.Error?.Message}");
-                        return new RoomCreationResult
-                        {
-                            Success = false,
-                            ErrorMessage = frpResult.Error?.Message
-                        };
-                    }
+                        Success = false,
+                        ErrorMessage = frpResult.Error?.Message
+                    };
                 }
 
                 room.Status = RoomStatus.Running;
@@ -133,7 +129,7 @@ namespace Game.NetWork
                 {
                     Success = true,
                     Room = room,
-                    ManualConfigGuide = room.MappingStatus == PortMappingStatus.Failed ? 
+                    ManualConfigGuide = room.MappingStatus == PortMappingStatus.Failed ?
                         GetManualConfigGuide(room) : null
                 };
             }
@@ -175,7 +171,8 @@ namespace Game.NetWork
 
                 // 创建FRP管理器
                 _frpManager = new WindowsFrpManager();
-                _frpManager.OnStatusChanged += (status, message) => {
+                _frpManager.OnStatusChanged += (status, message) =>
+                {
                     Log.Information($"FRP状态变化: {status} - {message}");
                 };
 
@@ -272,7 +269,7 @@ namespace Game.NetWork
             {
                 // 更新当前人数
                 _currentRoom.CurrentPlayers = CommonLib.Net.Clients.Count;
-                
+
                 // 更新心跳
                 _currentRoom.UpdateHeartbeat();
 

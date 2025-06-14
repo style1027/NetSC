@@ -34,10 +34,10 @@
         <BevelledButtonWidget Name="RelayServer" Style="{Styles/ButtonStyle_310x60}" VerticalAlignment="Center" Margin="5, 0" />
       </UniformSpacingPanelWidget>
 
-      <!-- 是否对外开放 -->
+      <!-- 是否可被发现 -->
       <UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center">
-        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="对外开放" Margin="10, 0" />
-        <BevelledButtonWidget Name="PublicAccess" Style="{Styles/ButtonStyle_310x60}" VerticalAlignment="Center" Margin="5, 0" />
+        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="可被发现" Margin="10, 0" />
+        <BevelledButtonWidget Name="PublicFind" Style="{Styles/ButtonStyle_310x60}" VerticalAlignment="Center" Margin="5, 0" />
       </UniformSpacingPanelWidget>
 
 
