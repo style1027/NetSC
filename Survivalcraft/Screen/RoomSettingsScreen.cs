@@ -296,7 +296,7 @@ namespace Game
                     SettingsManager.IsRoomCreated = true;
 
                     // 显示房间创建成功信息
-                    string successMessage = $"房间创建成功！\n\n房间名称: {result.Room.RoomName}\n";
+                    string successMessage = $"房间名称: {result.Room.RoomName}\n";
 
                     if (result.Room.PublicEndPoint != null)
                     {
@@ -325,7 +325,7 @@ namespace Game
                 else
                 {
                     // 显示详细的错误日志
-                    string errorDetails = $"创建房间失败：{result.ErrorMessage}";
+                    string errorDetails = $"{result.ErrorMessage}";
 
                     DialogsManager.ShowDialog(null, new MessageDialog(
                         "创建房间失败",
