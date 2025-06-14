@@ -1,8 +1,11 @@
-# 生存战争2.2 API联机版
+# 生存战争2.4 API联机版
 
 [English](README_en.md)
 
 本项目旨在给生存战争（Survivalcraft）API版加入联机功能。
+
+尝试移植起床服务端
+
 
 ## 长期目标
 
