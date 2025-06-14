@@ -51,7 +51,7 @@ namespace Game.NetWork
         GroupManage,
         SubsystemSeason,
 
-
+        ShowTokenMatchDialog, // 添加新的类型，调用玩家的token匹配对话框
         ModPackage = 255                   // 为后面的mod数据传输做保留
 
     }
