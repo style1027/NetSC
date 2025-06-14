@@ -133,6 +133,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ADD\SerNotificationHelper.cs" />
+    <Compile Include="ADD\TokenMatchPackage.cs" />
     <Compile Include="Block\AdjustableDelayGateBlock.cs" />
     <Compile Include="Block\AirBlock.cs" />
     <Compile Include="Block\AlphaTestCubeBlock.cs" />

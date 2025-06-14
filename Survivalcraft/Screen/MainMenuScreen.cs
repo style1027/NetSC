@@ -168,12 +168,13 @@ namespace Game
             {
                 ScreensManager.SwitchScreen("NetPlay");
             }
-
+           
             // 处理返回键或 ESC 键
             if ((Input.Back && !Keyboard.BackButtonQuitsApp) || Input.IsKeyDownOnce(Key.Escape))
             {
                 Window.Close();
             }
         }
+        
     }
 }
