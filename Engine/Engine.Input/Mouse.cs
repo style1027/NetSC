@@ -4,209 +4,231 @@ using System.Drawing;
 
 namespace Engine.Input
 {
-	public static class Mouse
-	{
-		private static Point2? m_lastMousePosition;
+    public static class Mouse
+    {
+        private static Point2? m_lastMousePosition;
 
-		private static int? m_lastMouseWheelValue;
+        private static int? m_lastMouseWheelValue;
 
-		private static bool[] m_mouseButtonsDownArray;
+        private static bool[] m_mouseButtonsDownArray;
 
-		private static bool[] m_mouseButtonsDownOnceArray;
+        private static bool[] m_mouseButtonsDownOnceArray;
 
-		public static Point2 MouseMovement
-		{
-			get;
-			private set;
-		}
+        public static Point2 MouseMovement
+        {
+            get;
+            private set;
+        }
 
-		public static int MouseWheelMovement
-		{
-			get;
-			private set;
-		}
+        public static int MouseWheelMovement
+        {
+            get;
+            private set;
+        }
 
-		public static Point2? MousePosition
-		{
-			get;
-			private set;
-		}
+        public static Point2? MousePosition
+        {
+            get;
+            private set;
+        }
 
-		public static bool IsMouseVisible
-		{
-			get;
-			set;
-		}
+        public static bool IsMouseVisible
+        {
+            get;
+            set;
+        }
 
-		public static event Action<MouseEvent> MouseMove;
+        public static Action NextBeforeFrame { private get; set; }
 
-		public static event Action<MouseButtonEvent> MouseDown;
+        public static event Action<MouseEvent> MouseMove;
 
-		public static event Action<MouseButtonEvent> MouseUp;
+        public static event Action<MouseButtonEvent> MouseDown;
 
-		public static void SetMousePosition(int x, int y)
-		{
-			Point point = Window.m_gameWindow.PointToScreen(new Point(x, y));
-			OpenTK.Input.Mouse.SetPosition(point.X, point.Y);
-		}
+        public static event Action<MouseButtonEvent> MouseUp;
 
-		internal static void Initialize()
-		{
-			Window.m_gameWindow.MouseDown += MouseDownHandler;
-			Window.m_gameWindow.MouseUp += MouseUpHandler;
-			Window.m_gameWindow.MouseMove += MouseMoveHandler;
-		}
+        public static void SetMousePosition(int x, int y)
+        {
+            if (!GUIManager.IsNoGUIMode)
+            {
+                Point point = Window.m_gameWindow.PointToScreen(new Point(x, y));
+                OpenTK.Input.Mouse.SetPosition(point.X, point.Y);
+            }
+        }
 
-		internal static void Dispose()
-		{
-		}
+        internal static void Initialize()
+        {
+            if (!GUIManager.IsNoGUIMode)
+            {
+                Window.m_gameWindow.MouseDown += MouseDownHandler;
+                Window.m_gameWindow.MouseUp += MouseUpHandler;
+                Window.m_gameWindow.MouseMove += MouseMoveHandler;
+            }
+        }
 
-		internal static void BeforeFrame()
-		{
-			if (Window.IsActive)
-			{
-				Window.m_gameWindow.CursorVisible = IsMouseVisible;
-				MouseState state = OpenTK.Input.Mouse.GetState();
-				if (m_lastMousePosition.HasValue)
-				{
-					MouseMovement = new Point2(state.X - m_lastMousePosition.Value.X, state.Y - m_lastMousePosition.Value.Y);
-				}
-				if (m_lastMouseWheelValue.HasValue)
-				{
-					MouseWheelMovement = 120 * (state.Wheel - m_lastMouseWheelValue.Value);
-				}
-				m_lastMousePosition = new Point2(state.X, state.Y);
-				m_lastMouseWheelValue = state.Wheel;
-			}
-			else
-			{
-				m_lastMousePosition = null;
-				m_lastMouseWheelValue = null;
-			}
-		}
+        internal static void Dispose()
+        {
+        }
 
-		private static void MouseDownHandler(object sender, MouseButtonEventArgs e)
-		{
-			MouseButton mouseButton = TranslateMouseButton(e.Button);
-			if (mouseButton != (MouseButton)(-1))
-			{
-				ProcessMouseDown(mouseButton, new Point2(e.Position.X, e.Position.Y));
-			}
-		}
+        internal static void BeforeFrame()
+        {
+            if (!GUIManager.IsNoGUIMode && Window.IsActive)
+            {
+                Window.m_gameWindow.CursorVisible = IsMouseVisible;
+                MouseState state = OpenTK.Input.Mouse.GetState();
+                if (m_lastMousePosition.HasValue)
+                {
+                    MouseMovement = new Point2(state.X - m_lastMousePosition.Value.X, state.Y - m_lastMousePosition.Value.Y);
+                }
+                if (m_lastMouseWheelValue.HasValue)
+                {
+                    MouseWheelMovement = 120 * (state.Wheel - m_lastMouseWheelValue.Value);
+                }
+                m_lastMousePosition = new Point2(state.X, state.Y);
+                m_lastMouseWheelValue = state.Wheel;
+            }
+            else
+            {
+                m_lastMousePosition = null;
+                m_lastMouseWheelValue = null;
+            }
+            if (NextBeforeFrame != null)
+            {
+                NextBeforeFrame();
+                NextBeforeFrame = null;
+            }
+        }
 
-		private static void MouseUpHandler(object sender, MouseButtonEventArgs e)
-		{
-			MouseButton mouseButton = TranslateMouseButton(e.Button);
-			if (mouseButton != (MouseButton)(-1))
-			{
-				ProcessMouseUp(mouseButton, new Point2(e.Position.X, e.Position.Y));
-			}
-		}
+        static Mouse()
+        {
+            m_mouseButtonsDownArray = new bool[Enum.GetValues(typeof(MouseButton)).Length];
+            m_mouseButtonsDownOnceArray = new bool[Enum.GetValues(typeof(MouseButton)).Length];
+            IsMouseVisible = true;
+        }
 
-		private static void MouseMoveHandler(object sender, MouseMoveEventArgs e)
-		{
-			ProcessMouseMove(new Point2(e.Position.X, e.Position.Y));
-		}
+        public static bool IsMouseButtonDown(MouseButton mouseButton)
+        {
+            return m_mouseButtonsDownArray[(int)mouseButton];
+        }
 
-		private static MouseButton TranslateMouseButton(OpenTK.Input.MouseButton mouseButton)
-		{
-			switch (mouseButton)
-			{
-			case OpenTK.Input.MouseButton.Left:
-				return MouseButton.Left;
-			case OpenTK.Input.MouseButton.Right:
-				return MouseButton.Right;
-			case OpenTK.Input.MouseButton.Middle:
-				return MouseButton.Middle;
-			default:
-				return (MouseButton)(-1);
-			}
-		}
+        public static bool IsMouseButtonDownOnce(MouseButton mouseButton)
+        {
+            return m_mouseButtonsDownOnceArray[(int)mouseButton];
+        }
 
-		static Mouse()
-		{
-			m_mouseButtonsDownArray = new bool[Enum.GetValues(typeof(MouseButton)).Length];
-			m_mouseButtonsDownOnceArray = new bool[Enum.GetValues(typeof(MouseButton)).Length];
-			IsMouseVisible = true;
-		}
+        public static void Clear()
+        {
+            for (int i = 0; i < m_mouseButtonsDownArray.Length; i++)
+            {
+                m_mouseButtonsDownArray[i] = false;
+                m_mouseButtonsDownOnceArray[i] = false;
+            }
+        }
 
-		public static bool IsMouseButtonDown(MouseButton mouseButton)
-		{
-			return m_mouseButtonsDownArray[(int)mouseButton];
-		}
+        internal static void AfterFrame()
+        {
+            for (int i = 0; i < m_mouseButtonsDownOnceArray.Length; i++)
+            {
+                m_mouseButtonsDownOnceArray[i] = false;
+            }
+            if (!IsMouseVisible)
+            {
+                MousePosition = null;
+            }
+        }
 
-		public static bool IsMouseButtonDownOnce(MouseButton mouseButton)
-		{
-			return m_mouseButtonsDownOnceArray[(int)mouseButton];
-		}
+        public static void ProcessMouseDown(MouseButton mouseButton, Point2 position)
+        {
+            if (Window.IsActive && !Keyboard.IsKeyboardVisible)
+            {
+                m_mouseButtonsDownArray[(int)mouseButton] = true;
+                m_mouseButtonsDownOnceArray[(int)mouseButton] = true;
+                if (IsMouseVisible && Mouse.MouseDown != null)
+                {
+                    Mouse.MouseDown(new MouseButtonEvent
+                    {
+                        Button = mouseButton,
+                        Position = position
+                    });
+                }
+            }
+        }
 
-		public static void Clear()
-		{
-			for (int i = 0; i < m_mouseButtonsDownArray.Length; i++)
-			{
-				m_mouseButtonsDownArray[i] = false;
-				m_mouseButtonsDownOnceArray[i] = false;
-			}
-		}
+        public static void ProcessMouseUp(MouseButton mouseButton, Point2 position)
+        {
+            if (Window.IsActive && !Keyboard.IsKeyboardVisible)
+            {
+                m_mouseButtonsDownArray[(int)mouseButton] = false;
+                if (IsMouseVisible && Mouse.MouseUp != null)
+                {
+                    Mouse.MouseUp(new MouseButtonEvent
+                    {
+                        Button = mouseButton,
+                        Position = position
+                    });
+                }
+            }
+        }
 
-		internal static void AfterFrame()
-		{
-			for (int i = 0; i < m_mouseButtonsDownOnceArray.Length; i++)
-			{
-				m_mouseButtonsDownOnceArray[i] = false;
-			}
-			if (!IsMouseVisible)
-			{
-				MousePosition = null;
-			}
-		}
+        public static void ProcessMouseMove(Point2 position)
+        {
+            if (Window.IsActive && !Keyboard.IsKeyboardVisible && IsMouseVisible)
+            {
+                MousePosition = position;
+                if (Mouse.MouseMove != null)
+                {
+                    Mouse.MouseMove(new MouseEvent
+                    {
+                        Position = position
+                    });
+                }
+            }
+        }
 
-		private static void ProcessMouseDown(MouseButton mouseButton, Point2 position)
-		{
-			if (Window.IsActive && !Keyboard.IsKeyboardVisible)
-			{
-				m_mouseButtonsDownArray[(int)mouseButton] = true;
-				m_mouseButtonsDownOnceArray[(int)mouseButton] = true;
-				if (IsMouseVisible && Mouse.MouseDown != null)
-				{
-					Mouse.MouseDown(new MouseButtonEvent
-					{
-						Button = mouseButton,
-						Position = position
-					});
-				}
-			}
-		}
+        private static void MouseDownHandler(object sender, MouseButtonEventArgs e)
+        {
+            if (!GUIManager.IsNoGUIMode)
+            {
+                MouseButton mouseButton = TranslateMouseButton(e.Button);
+                if (mouseButton != (MouseButton)(-1))
+                {
+                    ProcessMouseDown(mouseButton, new Point2(e.Position.X, e.Position.Y));
+                }
+            }
+        }
 
-		private static void ProcessMouseUp(MouseButton mouseButton, Point2 position)
-		{
-			if (Window.IsActive && !Keyboard.IsKeyboardVisible)
-			{
-				m_mouseButtonsDownArray[(int)mouseButton] = false;
-				if (IsMouseVisible && Mouse.MouseUp != null)
-				{
-					Mouse.MouseUp(new MouseButtonEvent
-					{
-						Button = mouseButton,
-						Position = position
-					});
-				}
-			}
-		}
+        private static void MouseUpHandler(object sender, MouseButtonEventArgs e)
+        {
+            if (!GUIManager.IsNoGUIMode)
+            {
+                MouseButton mouseButton = TranslateMouseButton(e.Button);
+                if (mouseButton != (MouseButton)(-1))
+                {
+                    ProcessMouseUp(mouseButton, new Point2(e.Position.X, e.Position.Y));
+                }
+            }
+        }
 
-		private static void ProcessMouseMove(Point2 position)
-		{
-			if (Window.IsActive && !Keyboard.IsKeyboardVisible && IsMouseVisible)
-			{
-				MousePosition = position;
-				if (Mouse.MouseMove != null)
-				{
-					Mouse.MouseMove(new MouseEvent
-					{
-						Position = position
-					});
-				}
-			}
-		}
-	}
+        private static void MouseMoveHandler(object sender, MouseMoveEventArgs e)
+        {
+            if (!GUIManager.IsNoGUIMode)
+            {
+                ProcessMouseMove(new Point2(e.Position.X, e.Position.Y));
+            }
+        }
+
+        private static MouseButton TranslateMouseButton(OpenTK.Input.MouseButton mouseButton)
+        {
+            switch (mouseButton)
+            {
+                case OpenTK.Input.MouseButton.Left:
+                    return MouseButton.Left;
+                case OpenTK.Input.MouseButton.Right:
+                    return MouseButton.Right;
+                case OpenTK.Input.MouseButton.Middle:
+                    return MouseButton.Middle;
+                default:
+                    return (MouseButton)(-1);
+            }
+        }
+    }
 }
