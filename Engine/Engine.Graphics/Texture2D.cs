@@ -96,19 +96,22 @@ namespace Engine.Graphics
 
         public void SetData<T>(int mipLevel, T[] source, int sourceStartIndex = 0) where T : struct
         {
-            VerifyParametersSetData(mipLevel, source, sourceStartIndex);
-            GCHandle gCHandle = GCHandle.Alloc(source, GCHandleType.Pinned);
-            try
+            if (!GUIManager.IsNoGUIMode)
             {
-                int width = MathUtils.Max(Width >> mipLevel, 1);
-                int height = MathUtils.Max(Height >> mipLevel, 1);
-                IntPtr pixels = gCHandle.AddrOfPinnedObject() + sourceStartIndex * Utilities.SizeOf<T>();
-                //GLWrapper.BindTexture(All.Texture2D, m_texture, forceBind: false);
-                //GL.TexImage2D(All.Texture2D, mipLevel, m_pixelFormat, width, height, 0, m_pixelFormat, m_pixelType, pixels);
-            }
-            finally
-            {
-                gCHandle.Free();
+                VerifyParametersSetData(mipLevel, source, sourceStartIndex);
+                GCHandle gCHandle = GCHandle.Alloc(source, GCHandleType.Pinned);
+                try
+                {
+                    int width = MathUtils.Max(Width >> mipLevel, 1);
+                    int height = MathUtils.Max(Height >> mipLevel, 1);
+                    IntPtr pixels = gCHandle.AddrOfPinnedObject() + sourceStartIndex * Utilities.SizeOf<T>();
+                    GLWrapper.BindTexture(All.Texture2D, m_texture, forceBind: false);
+                    GL.TexImage2D(All.Texture2D, mipLevel, m_pixelFormat, width, height, 0, m_pixelFormat, m_pixelType, pixels);
+                }
+                finally
+                {
+                    gCHandle.Free();
+                }
             }
         }
 
