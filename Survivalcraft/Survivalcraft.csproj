@@ -517,6 +517,7 @@
     <Compile Include="NetWork\Package\ProjectilePackage.cs" />
     <Compile Include="NetWork\Package\ProjectPackage.cs" />
     <Compile Include="NetWork\Package\ServerInfoPackage.cs" />
+    <Compile Include="NetWork\Package\ShowTokenMatchDialogPackage.cs" />
     <Compile Include="NetWork\Package\SignBlockPackage.cs" />
     <Compile Include="NetWork\Package\SubsystemElectricityPackage.cs" />
     <Compile Include="NetWork\Package\SubsystemPlayersPackage.cs" />

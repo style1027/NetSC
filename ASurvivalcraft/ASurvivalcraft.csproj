@@ -963,258 +963,343 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentAimingSights.cs">
       <Link>Component\ComponentAimingSights.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentAutoJump.cs">
       <Link>Component\ComponentAutoJump.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentAvoidFireBehavior.cs">
       <Link>Component\ComponentAvoidFireBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentAvoidPlayerBehavior.cs">
       <Link>Component\ComponentAvoidPlayerBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentBehavior.cs">
       <Link>Component\ComponentBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentBehaviorSelector.cs">
       <Link>Component\ComponentBehaviorSelector.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentBirdModel.cs">
       <Link>Component\ComponentBirdModel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentBlockEntity.cs">
       <Link>Component\ComponentBlockEntity.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentBlockHighlight.cs">
       <Link>Component\ComponentBlockHighlight.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentBoat.cs">
       <Link>Component\ComponentBoat.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentBody.cs">
       <Link>Component\ComponentBody.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentCattleDriveBehavior.cs">
       <Link>Component\ComponentCattleDriveBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentCetaceanBreatheBehavior.cs">
       <Link>Component\ComponentCetaceanBreatheBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentChaseBehavior.cs">
       <Link>Component\ComponentChaseBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentChest.cs">
       <Link>Component\ComponentChest.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentClothing.cs">
       <Link>Component\ComponentClothing.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentCraftingTable.cs">
       <Link>Component\ComponentCraftingTable.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentCreativeInventory.cs">
       <Link>Component\ComponentCreativeInventory.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentCreature.cs">
       <Link>Component\ComponentCreature.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentCreatureModel.cs">
       <Link>Component\ComponentCreatureModel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentCreatureSounds.cs">
       <Link>Component\ComponentCreatureSounds.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentDamage.cs">
       <Link>Component\ComponentDamage.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentDiggingCracks.cs">
       <Link>Component\ComponentDiggingCracks.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentDigInMudBehavior.cs">
       <Link>Component\ComponentDigInMudBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentDispenser.cs">
       <Link>Component\ComponentDispenser.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentDumpRiderBehavior.cs">
       <Link>Component\ComponentDumpRiderBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentEatPickableBehavior.cs">
       <Link>Component\ComponentEatPickableBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFindPlayerBehavior.cs">
       <Link>Component\ComponentFindPlayerBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFirstPersonModel.cs">
       <Link>Component\ComponentFirstPersonModel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFishModel.cs">
       <Link>Component\ComponentFishModel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFishOutOfWaterBehavior.cs">
       <Link>Component\ComponentFishOutOfWaterBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFlightlessBirdModel.cs">
       <Link>Component\ComponentFlightlessBirdModel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFlu.cs">
       <Link>Component\ComponentFlu.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFlyAroundBehavior.cs">
       <Link>Component\ComponentFlyAroundBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFlyAwayBehavior.cs">
       <Link>Component\ComponentFlyAwayBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFourLeggedModel.cs">
       <Link>Component\ComponentFourLeggedModel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFrame.cs">
       <Link>Component\ComponentFrame.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFurnace.cs">
       <Link>Component\ComponentFurnace.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentFurnitureInventory.cs">
       <Link>Component\ComponentFurnitureInventory.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentGlowingEyes.cs">
       <Link>Component\ComponentGlowingEyes.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentGui.cs">
       <Link>Component\ComponentGui.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentHealth.cs">
       <Link>Component\ComponentHealth.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentHerdBehavior.cs">
       <Link>Component\ComponentHerdBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentHowlBehavior.cs">
       <Link>Component\ComponentHowlBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentHumanModel.cs">
       <Link>Component\ComponentHumanModel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentInput.cs">
       <Link>Component\ComponentInput.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentIntro.cs">
       <Link>Component\ComponentIntro.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentIntroShip.cs">
       <Link>Component\ComponentIntroShip.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentInventory.cs">
       <Link>Component\ComponentInventory.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentInventoryBase.cs">
       <Link>Component\ComponentInventoryBase.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentLayEggBehavior.cs">
       <Link>Component\ComponentLayEggBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentLevel.cs">
       <Link>Component\ComponentLevel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentLocomotion.cs">
       <Link>Component\ComponentLocomotion.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentLookAroundBehavior.cs">
       <Link>Component\ComponentLookAroundBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentLoot.cs">
       <Link>Component\ComponentLoot.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentMiner.cs">
       <Link>Component\ComponentMiner.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentModel.cs">
       <Link>Component\ComponentModel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentMount.cs">
       <Link>Component\ComponentMount.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentMoveAwayBehavior.cs">
       <Link>Component\ComponentMoveAwayBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentName.cs">
       <Link>Component\ComponentName.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentOnFire.cs">
       <Link>Component\ComponentOnFire.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentOuterClothingModel.cs">
       <Link>Component\ComponentOuterClothingModel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentPathfinding.cs">
       <Link>Component\ComponentPathfinding.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentPilot.cs">
       <Link>Component\ComponentPilot.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentPlayer.cs">
       <Link>Component\ComponentPlayer.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentRandomFeedBehavior.cs">
       <Link>Component\ComponentRandomFeedBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentRandomPeckBehavior.cs">
       <Link>Component\ComponentRandomPeckBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentRider.cs">
       <Link>Component\ComponentRider.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentRunAwayBehavior.cs">
       <Link>Component\ComponentRunAwayBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentScreenOverlays.cs">
       <Link>Component\ComponentScreenOverlays.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentShapeshifter.cs">
       <Link>Component\ComponentShapeshifter.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentSickness.cs">
       <Link>Component\ComponentSickness.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentSimpleModel.cs">
       <Link>Component\ComponentSimpleModel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentSleep.cs">
       <Link>Component\ComponentSleep.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentSpawn.cs">
       <Link>Component\ComponentSpawn.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentStareBehavior.cs">
       <Link>Component\ComponentStareBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentSteedBehavior.cs">
       <Link>Component\ComponentSteedBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentStubbornSteedBehavior.cs">
       <Link>Component\ComponentStubbornSteedBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentSummonBehavior.cs">
       <Link>Component\ComponentSummonBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentSwimAroundBehavior.cs">
       <Link>Component\ComponentSwimAroundBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentSwimAwayBehavior.cs">
       <Link>Component\ComponentSwimAwayBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentUdder.cs">
       <Link>Component\ComponentUdder.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentVitalStats.cs">
       <Link>Component\ComponentVitalStats.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentVrHandsModel.cs">
       <Link>Component\ComponentVrHandsModel.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\Component\ComponentWalkAroundBehavior.cs">
       <Link>Component\ComponentWalkAroundBehavior.cs</Link>
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="..\Survivalcraft\ContentProvider\DropboxExternalContentProvider.cs">
       <Link>ContentProvider\DropboxExternalContentProvider.cs</Link>
@@ -2353,6 +2438,9 @@
     <Compile Include="..\Survivalcraft\NetWork\Package\ServerInfoPackage.cs">
       <Link>NetWork\ServerInfoPackage.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\Package\ShowTokenMatchDialogPackage.cs">
+      <Link>NetWork\ShowTokenMatchDialogPackage.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\Package\SignBlockPackage.cs">
       <Link>NetWork\SignBlockPackage.cs</Link>
     </Compile>
@@ -2481,7 +2569,7 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen.cs">
       <Link>Screen\NewNetPlayScreen.cs</Link>
-    </Compile>   
+    </Compile>
     <Compile Include="..\Survivalcraft\Screen\CreateRoomWorldSelectScreen.cs">
       <Link>Screen\CreateRoomWorldSelectScreen.cs</Link>
     </Compile>
