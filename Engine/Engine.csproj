@@ -252,6 +252,7 @@
     <Compile Include="Engine\Dispatcher.cs" />
     <Compile Include="Engine\DynamicArray.cs" />
     <Compile Include="Engine\DynamicArrayExtensions.cs" />
+    <Compile Include="Engine\GUIManager.cs" />
     <Compile Include="Engine\ILogSink.cs" />
     <Compile Include="Engine\Line2.cs" />
     <Compile Include="Engine\Log.cs" />

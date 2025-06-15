@@ -26,29 +26,30 @@ namespace Game
 
 		public void Draw(Camera camera)
 		{
-#if !(NOGUI)
-			m_sortedDrawables.Clear();
-			foreach (IDrawable key2 in m_drawables.Keys)
+			if (!GUIManager.IsNoGUIMode)
 			{
-				int[] drawOrders = key2.DrawOrders;
-				foreach (int key in drawOrders)
+				m_sortedDrawables.Clear();
+				foreach (IDrawable key2 in m_drawables.Keys)
 				{
-					m_sortedDrawables.Add(key, key2);
+					int[] drawOrders = key2.DrawOrders;
+					foreach (int key in drawOrders)
+					{
+						m_sortedDrawables.Add(key, key2);
+					}
+				}
+				for (int j = 0; j < m_sortedDrawables.Count; j++)
+				{
+					try
+					{
+						KeyValuePair<int, IDrawable> keyValuePair = m_sortedDrawables[j];
+						keyValuePair.Value.Draw(camera, keyValuePair.Key);
+					}
+					catch (Exception e)
+					{
+						Log.Error("Projectile draw error: " + e);
+					}
 				}
 			}
-			for (int j = 0; j < m_sortedDrawables.Count; j++)
-			{
-				try
-				{
-					KeyValuePair<int, IDrawable> keyValuePair = m_sortedDrawables[j];
-					keyValuePair.Value.Draw(camera, keyValuePair.Key);
-				}
-				catch (Exception e)
-				{
-                    Log.Error("Projectile draw error: " + e);
-                }
-			}
-#endif
 		}
 
 		public override void Load(ValuesDictionary valuesDictionary)

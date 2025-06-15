@@ -138,102 +138,109 @@ namespace Engine.Graphics
 
         public static void DrawUser<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount) where T : struct
 		{
-#if !NOGUI
-			VerifyParametersDrawUser(primitiveType, shader, vertexDeclaration, vertexData, startVertex, verticesCount);
-			GCHandle gCHandle = GCHandle.Alloc(vertexData, GCHandleType.Pinned);
-			try
+			if (!GUIManager.IsNoGUIMode)
 			{
-				GLWrapper.ApplyRenderTarget(RenderTarget);
-				GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
-				GLWrapper.ApplyShaderAndBuffers(shader, vertexDeclaration, gCHandle.AddrOfPinnedObject() + startVertex * vertexDeclaration.VertexStride, 0, null);
-				GLWrapper.ApplyRasterizerState(RasterizerState);
-				GLWrapper.ApplyDepthStencilState(DepthStencilState);
-				GLWrapper.ApplyBlendState(BlendState);
-				GL.DrawArrays(GLWrapper.TranslatePrimitiveType(primitiveType), startVertex, verticesCount);
+				VerifyParametersDrawUser(primitiveType, shader, vertexDeclaration, vertexData, startVertex, verticesCount);
+				GCHandle gCHandle = GCHandle.Alloc(vertexData, GCHandleType.Pinned);
+				try
+				{
+					GLWrapper.ApplyRenderTarget(RenderTarget);
+					GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
+					GLWrapper.ApplyShaderAndBuffers(shader, vertexDeclaration, gCHandle.AddrOfPinnedObject() + startVertex * vertexDeclaration.VertexStride, 0, null);
+					GLWrapper.ApplyRasterizerState(RasterizerState);
+					GLWrapper.ApplyDepthStencilState(DepthStencilState);
+					GLWrapper.ApplyBlendState(BlendState);
+					GL.DrawArrays(GLWrapper.TranslatePrimitiveType(primitiveType), startVertex, verticesCount);
+				}
+				finally
+				{
+					DrawCallCount++;
+					gCHandle.Free();
+				}
 			}
-			finally
-			{
-				DrawCallCount++;
-				gCHandle.Free();
-			}
-#endif
 		}
 
 		public static void DrawUserIndexed<T>(PrimitiveType primitiveType, Shader shader, VertexDeclaration vertexDeclaration, T[] vertexData, int startVertex, int verticesCount, int[] indexData, int startIndex, int indicesCount) where T : struct
 		{
-#if !NOGUI
-			VerifyParametersDrawUserIndexed(primitiveType, shader, vertexDeclaration, vertexData, startVertex, verticesCount, indexData, startIndex, indicesCount);
-			GCHandle gCHandle = GCHandle.Alloc(vertexData, GCHandleType.Pinned);
-			GCHandle gCHandle2 = GCHandle.Alloc(indexData, GCHandleType.Pinned);
-			try
+			if (!GUIManager.IsNoGUIMode)
 			{
-				GLWrapper.ApplyRenderTarget(RenderTarget);
-				GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
-				GLWrapper.ApplyShaderAndBuffers(shader, vertexDeclaration, gCHandle.AddrOfPinnedObject(), 0, 0);
-				GLWrapper.ApplyRasterizerState(RasterizerState);
-				GLWrapper.ApplyDepthStencilState(DepthStencilState);
-				GLWrapper.ApplyBlendState(BlendState);
-				GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), indicesCount, All.UnsignedInt, gCHandle2.AddrOfPinnedObject() + 2 * startIndex);
+				VerifyParametersDrawUserIndexed(primitiveType, shader, vertexDeclaration, vertexData, startVertex, verticesCount, indexData, startIndex, indicesCount);
+				GCHandle gCHandle = GCHandle.Alloc(vertexData, GCHandleType.Pinned);
+				GCHandle gCHandle2 = GCHandle.Alloc(indexData, GCHandleType.Pinned);
+				try
+				{
+					GLWrapper.ApplyRenderTarget(RenderTarget);
+					GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
+					GLWrapper.ApplyShaderAndBuffers(shader, vertexDeclaration, gCHandle.AddrOfPinnedObject(), 0, 0);
+					GLWrapper.ApplyRasterizerState(RasterizerState);
+					GLWrapper.ApplyDepthStencilState(DepthStencilState);
+					GLWrapper.ApplyBlendState(BlendState);
+					GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), indicesCount, All.UnsignedInt, gCHandle2.AddrOfPinnedObject() + 2 * startIndex);
+				}
+				finally
+				{
+					DrawCallCount++;
+					gCHandle.Free();
+					gCHandle2.Free();
+				}
 			}
-			finally
-			{
-                DrawCallCount++;
-                gCHandle.Free();
-				gCHandle2.Free();
-			}
-#endif
 		}
 
 		public static void Draw(PrimitiveType primitiveType, Shader shader, VertexBuffer vertexBuffer, int startVertex, int verticesCount)
 		{
-#if !NOGUI
-			VerifyParametersDraw(primitiveType, shader, vertexBuffer, startVertex, verticesCount);
-			GLWrapper.ApplyRenderTarget(RenderTarget);
-			GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
-			GLWrapper.ApplyShaderAndBuffers(shader, vertexBuffer.VertexDeclaration, IntPtr.Zero, vertexBuffer.m_buffer, null);
-			GLWrapper.ApplyRasterizerState(RasterizerState);
-			GLWrapper.ApplyDepthStencilState(DepthStencilState);
-			GLWrapper.ApplyBlendState(BlendState);
-            DrawCallCount++;
-            GL.DrawArrays(GLWrapper.TranslatePrimitiveType(primitiveType), startVertex, verticesCount);
-#endif
+			if (!GUIManager.IsNoGUIMode)
+			{
+				VerifyParametersDraw(primitiveType, shader, vertexBuffer, startVertex, verticesCount);
+				GLWrapper.ApplyRenderTarget(RenderTarget);
+				GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
+				GLWrapper.ApplyShaderAndBuffers(shader, vertexBuffer.VertexDeclaration, IntPtr.Zero, vertexBuffer.m_buffer, null);
+				GLWrapper.ApplyRasterizerState(RasterizerState);
+				GLWrapper.ApplyDepthStencilState(DepthStencilState);
+				GLWrapper.ApplyBlendState(BlendState);
+				DrawCallCount++;
+				GL.DrawArrays(GLWrapper.TranslatePrimitiveType(primitiveType), startVertex, verticesCount);
+			}
 		}
 
 		public static void DrawIndexed(PrimitiveType primitiveType, Shader shader, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, int startIndex, int indicesCount)
 		{
-#if !NOGUI
-			VerifyParametersDrawIndexed(primitiveType, shader, vertexBuffer, indexBuffer, startIndex, indicesCount);
-			GLWrapper.ApplyRenderTarget(RenderTarget);
-			GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
-			GLWrapper.ApplyShaderAndBuffers(shader, vertexBuffer.VertexDeclaration, IntPtr.Zero, vertexBuffer.m_buffer, indexBuffer.m_buffer);
-			GLWrapper.ApplyRasterizerState(RasterizerState);
-			GLWrapper.ApplyDepthStencilState(DepthStencilState);
-			GLWrapper.ApplyBlendState(BlendState);
-            DrawCallCount++;
-            GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), indicesCount, GLWrapper.TranslateIndexFormat(indexBuffer.IndexFormat), new IntPtr(startIndex * indexBuffer.IndexFormat.GetSize()));
-#endif
+			if (!GUIManager.IsNoGUIMode)
+			{
+				VerifyParametersDrawIndexed(primitiveType, shader, vertexBuffer, indexBuffer, startIndex, indicesCount);
+				GLWrapper.ApplyRenderTarget(RenderTarget);
+				GLWrapper.ApplyViewportScissor(Viewport, ScissorRectangle, RasterizerState.ScissorTestEnable);
+				GLWrapper.ApplyShaderAndBuffers(shader, vertexBuffer.VertexDeclaration, IntPtr.Zero, vertexBuffer.m_buffer, indexBuffer.m_buffer);
+				GLWrapper.ApplyRasterizerState(RasterizerState);
+				GLWrapper.ApplyDepthStencilState(DepthStencilState);
+				GLWrapper.ApplyBlendState(BlendState);
+				DrawCallCount++;
+				GL.DrawElements(GLWrapper.TranslatePrimitiveType(primitiveType), indicesCount, GLWrapper.TranslateIndexFormat(indexBuffer.IndexFormat), new IntPtr(startIndex * indexBuffer.IndexFormat.GetSize()));
+			}
 		}
 
 		public static void Clear(Vector4? color, float? depth = null, int? stencil = null)
 		{
-#if !NOGUI
-			GLWrapper.Clear(RenderTarget, color, depth, stencil);
-#endif
+			if (!GUIManager.IsNoGUIMode)
+			{
+				GLWrapper.Clear(RenderTarget, color, depth, stencil);
+			}
 		}
 
 		public static void ResetGLStateCache()
 		{
-#if !NOGUI
-			GLWrapper.InitializeCache();
-#endif
+			if (!GUIManager.IsNoGUIMode)
+			{
+				GLWrapper.InitializeCache();
+			}
 		}
 
 		internal static void Initialize()
 		{
-#if !NOGUI
-			GLWrapper.Initialize();
-			GLWrapper.InitializeCache();
-#endif
+			if (!GUIManager.IsNoGUIMode)
+			{
+				GLWrapper.Initialize();
+				GLWrapper.InitializeCache();
+			}
             Resize();
         }
 

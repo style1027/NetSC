@@ -58,7 +58,10 @@ namespace Engine.Graphics
 				int num = Utilities.SizeOf<T>();
 				int size = IndexFormat.GetSize();
 				GLWrapper.BindBuffer(All.ElementArrayBuffer, m_buffer);
-				GL.BufferSubData(All.ElementArrayBuffer, new IntPtr(targetStartIndex * size), new IntPtr(num * sourceCount), gCHandle.AddrOfPinnedObject() + sourceStartIndex * num);
+				if (!GUIManager.IsNoGUIMode)
+				{
+					GL.BufferSubData(All.ElementArrayBuffer, new IntPtr(targetStartIndex * size), new IntPtr(num * sourceCount), gCHandle.AddrOfPinnedObject() + sourceStartIndex * num);
+				}
 			}
 			finally
 			{
@@ -78,9 +81,12 @@ namespace Engine.Graphics
 
 		private void AllocateBuffer()
 		{
-			GL.GenBuffers(1, out m_buffer);
-			GLWrapper.BindBuffer(All.ElementArrayBuffer, m_buffer);
-			GL.BufferData(All.ElementArrayBuffer, new IntPtr(IndexFormat.GetSize() * IndicesCount), IntPtr.Zero, All.StaticDraw);
+			if (!GUIManager.IsNoGUIMode)
+			{
+				GL.GenBuffers(1, out m_buffer);
+				GLWrapper.BindBuffer(All.ElementArrayBuffer, m_buffer);
+				GL.BufferData(All.ElementArrayBuffer, new IntPtr(IndexFormat.GetSize() * IndicesCount), IntPtr.Zero, All.StaticDraw);
+			}
 		}
 
 		private void DeleteBuffer()

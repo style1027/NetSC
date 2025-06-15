@@ -358,7 +358,10 @@ namespace Engine.Graphics
 					m_texture2D = texture;
 					if (m_activeTextureUnit >= All.False)
 					{
-						m_activeTexturesByUnit[(int)(m_activeTextureUnit - 33984)] = texture;
+						if (!GUIManager.IsNoGUIMode)
+						{
+							m_activeTexturesByUnit[(int)(m_activeTextureUnit - 33984)] = texture;
+						}
 					}
 				}
 			}
@@ -430,19 +433,22 @@ namespace Engine.Graphics
 
 		public static void DeleteTexture(int texture)
 		{
-			if (m_texture2D == texture)
+			if (!GUIManager.IsNoGUIMode)
 			{
-				m_texture2D = -1;
-			}
-			for (int i = 0; i < m_activeTexturesByUnit.Length; i++)
-			{
-				if (m_activeTexturesByUnit[i] == texture)
+				if (m_texture2D == texture)
 				{
-					m_activeTexturesByUnit[i] = -1;
+					m_texture2D = -1;
 				}
+				for (int i = 0; i < m_activeTexturesByUnit.Length; i++)
+				{
+					if (m_activeTexturesByUnit[i] == texture)
+					{
+						m_activeTexturesByUnit[i] = -1;
+					}
+				}
+				m_textureSamplerStates.Remove(texture);
+				GL.DeleteTexture(texture);
 			}
-			m_textureSamplerStates.Remove(texture);
-			GL.DeleteTexture(texture);
 		}
 
 		public static void DeleteFramebuffer(int framebuffer)
@@ -634,7 +640,10 @@ namespace Engine.Graphics
 				{
 					if (vertexAttribData[i].Size != 0)
 					{
-						GL.VertexAttribPointer(i, vertexAttribData[i].Size, vertexAttribData[i].Type, vertexAttribData[i].Normalize, vertexDeclaration.VertexStride, vertexOffset + vertexAttribData[i].Offset);
+						if (!GUIManager.IsNoGUIMode)
+						{
+							GL.VertexAttribPointer(i, vertexAttribData[i].Size, vertexAttribData[i].Type, vertexAttribData[i].Normalize, vertexDeclaration.VertexStride, vertexOffset + vertexAttribData[i].Offset);
+						}
 						VertexAttribArray(i, enable: true);
 					}
 					else

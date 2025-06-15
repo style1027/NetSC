@@ -219,11 +219,16 @@ namespace Engine
 
         public static void Run(int width = 0, int height = 0, WindowMode windowMode = WindowMode.Fixed, string title = "")
 		{
-#if !NOGUI
-			//暂时注释
-			//var info = Process.GetCurrentProcess();
-            //RegisterUriScheme("com.candy.survivalcraft", info.MainModule.FileName);
-#endif
+			// Initialize GUI Manager for dynamic GUI control
+			// GUIManager.Initialize(); // Not needed anymore, just use the static variable
+
+			if (!GUIManager.IsNoGUIMode)
+			{
+				//暂时注释
+				//var info = Process.GetCurrentProcess();
+				//RegisterUriScheme("com.candy.survivalcraft", info.MainModule.FileName);
+			}
+
             if (m_gameWindow != null)
 			{
 				throw new InvalidOperationException("Window is already opened.");
@@ -425,9 +430,10 @@ namespace Engine
 		{
 			Time.BeforeFrame();
 			Dispatcher.BeforeFrame();
-#if !NOGUI
-			Display.BeforeFrame();
-#endif
+			if (!GUIManager.IsNoGUIMode)
+			{
+				Display.BeforeFrame();
+			}
 			Keyboard.BeforeFrame();
 			Mouse.BeforeFrame();
 			Touch.BeforeFrame();
@@ -439,9 +445,10 @@ namespace Engine
 		{
 			Time.AfterFrame();
 			Dispatcher.AfterFrame();
-#if !NOGUI
-			Display.AfterFrame();
-#endif
+			if (!GUIManager.IsNoGUIMode)
+			{
+				Display.AfterFrame();
+			}
 			Keyboard.AfterFrame();
 			Mouse.AfterFrame();
 			Touch.AfterFrame();

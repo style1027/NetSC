@@ -175,45 +175,48 @@ namespace Game
 		public void Update(float dt)
 		{
 #if !NOGUI
-			m_listenerPositions.Clear();
-			if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
-			{
-				foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
-				{
-					if (!gameWidget.PlayerData.IsMainPlayer) continue;
-					m_listenerPositions.Add(gameWidget.ActiveCamera.ViewPosition);
-				}
-			}
-			else
-			{
-				foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
-				{
-					m_listenerPositions.Add(gameWidget.ActiveCamera.ViewPosition);
-				}
-			}
-			if (!(m_subsystemTime.GameTime >= m_nextSoundTime))
-			{
-				return;
-			}
-			m_nextSoundTime = double.MaxValue;
-			int num = 0;
-			while (num < m_queuedSounds.Count)
-			{
-				SoundInfo soundInfo = m_queuedSounds[num];
-				if (m_subsystemTime.GameTime >= soundInfo.Time)
-				{
-					if (m_subsystemTime.GameTimeFactor == 1f && !m_subsystemTime.FixedTimeStep.HasValue && soundInfo.Volume * SettingsManager.SoundsVolume > AudioManager.MinAudibleVolume && UpdateCongestion(soundInfo.Name, soundInfo.Volume))
-					{
-						AudioManager.PlaySound(soundInfo.Name, soundInfo.Volume, soundInfo.Pitch, soundInfo.Pan);
-					}
-					m_queuedSounds.RemoveAt(num);
-				}
-				else
-				{
-					m_nextSoundTime = MathUtils.Min(m_nextSoundTime, soundInfo.Time);
-					num++;
-				}
-			}
+            if (!GUIManager.IsNoGUIMode)
+            {
+                m_listenerPositions.Clear();
+                if (NetWork.CommonLib.WorkType == NetWork.WorkType.Client)
+                {
+                    foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
+                    {
+                        if (!gameWidget.PlayerData.IsMainPlayer) continue;
+                        m_listenerPositions.Add(gameWidget.ActiveCamera.ViewPosition);
+                    }
+                }
+                else
+                {
+                    foreach (GameWidget gameWidget in m_subsystemViews.GameWidgets)
+                    {
+                        m_listenerPositions.Add(gameWidget.ActiveCamera.ViewPosition);
+                    }
+                }
+                if (!(m_subsystemTime.GameTime >= m_nextSoundTime))
+                {
+                    return;
+                }
+                m_nextSoundTime = double.MaxValue;
+                int num = 0;
+                while (num < m_queuedSounds.Count)
+                {
+                    SoundInfo soundInfo = m_queuedSounds[num];
+                    if (m_subsystemTime.GameTime >= soundInfo.Time)
+                    {
+                        if (m_subsystemTime.GameTimeFactor == 1f && !m_subsystemTime.FixedTimeStep.HasValue && soundInfo.Volume * SettingsManager.SoundsVolume > AudioManager.MinAudibleVolume && UpdateCongestion(soundInfo.Name, soundInfo.Volume))
+                        {
+                            AudioManager.PlaySound(soundInfo.Name, soundInfo.Volume, soundInfo.Pitch, soundInfo.Pan);
+                        }
+                        m_queuedSounds.RemoveAt(num);
+                    }
+                    else
+                    {
+                        m_nextSoundTime = MathUtils.Min(m_nextSoundTime, soundInfo.Time);
+                        num++;
+                    }
+                }
+            }
 #endif
 		}
 

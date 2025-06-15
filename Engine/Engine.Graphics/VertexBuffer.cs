@@ -55,10 +55,13 @@ namespace Engine.Graphics
 			GCHandle gCHandle = GCHandle.Alloc(source, GCHandleType.Pinned);
 			try
 			{
-				int num = Utilities.SizeOf<T>();
-				int vertexStride = VertexDeclaration.VertexStride;
-				GLWrapper.BindBuffer(All.ArrayBuffer, m_buffer);
-				GL.BufferSubData(All.ArrayBuffer, new IntPtr(targetStartIndex * vertexStride), new IntPtr(num * sourceCount), gCHandle.AddrOfPinnedObject() + sourceStartIndex * num);
+				if (!GUIManager.IsNoGUIMode)
+				{
+					int num = Utilities.SizeOf<T>();
+					int vertexStride = VertexDeclaration.VertexStride;
+					GLWrapper.BindBuffer(All.ArrayBuffer, m_buffer);
+					GL.BufferSubData(All.ArrayBuffer, new IntPtr(targetStartIndex * vertexStride), new IntPtr(num * sourceCount), gCHandle.AddrOfPinnedObject() + sourceStartIndex * num);
+				}
 			}
 			finally
 			{
@@ -78,9 +81,12 @@ namespace Engine.Graphics
 
 		private void AllocateBuffer()
 		{
-			GL.GenBuffers(1, out m_buffer);
-			GLWrapper.BindBuffer(All.ArrayBuffer, m_buffer);
-			GL.BufferData(All.ArrayBuffer, new IntPtr(VertexDeclaration.VertexStride * VerticesCount), IntPtr.Zero, All.StaticDraw);
+			if (!GUIManager.IsNoGUIMode)
+			{
+				GL.GenBuffers(1, out m_buffer);
+				GLWrapper.BindBuffer(All.ArrayBuffer, m_buffer);
+				GL.BufferData(All.ArrayBuffer, new IntPtr(VertexDeclaration.VertexStride * VerticesCount), IntPtr.Zero, All.StaticDraw);
+			}
 		}
 
 		private void DeleteBuffer()
