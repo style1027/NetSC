@@ -13,47 +13,81 @@ namespace Game.NetWork.Packages
         public ClientState MinNeedState => ClientState.ProjectLoaded;
 
         public string OpenCreative { get; set; }
+        public Guid ToClientID { get; set; } // 新增属性
+
         public OpenCreativeModePackage()
         {
+            Log.Debug("OpenCreativeModePackage: 构造函数被调用");
+            OpenCreative = string.Empty;
         }
-        public OpenCreativeModePackage(string opencreative)
+
+        public OpenCreativeModePackage(string opencreative, Guid toClientID)
         {
-            OpenCreative = opencreative;
+            Log.Debug("OpenCreativeModePackage: 带参数的构造函数被调用");
+            OpenCreative = opencreative ?? string.Empty;
+            ToClientID = toClientID;
         }
+
         public void WriteData(PackageStreamWriter writer)
         {
+            Log.Debug("OpenCreativeModePackage: 开始序列化数据");
             writer.Write(OpenCreative);
+            writer.Write(ToClientID); // 序列化 ToClientID
+            Log.Debug("OpenCreativeModePackage: 序列化完成");
         }
 
         public void ReadData(PackageStreamReader reader)
         {
+            Log.Debug("OpenCreativeModePackage: 开始反序列化数据");
             OpenCreative = reader.ReadString();
+            ToClientID = reader.ReadGuid(); // 反序列化 ToClientID
+            Log.Debug($"OpenCreativeModePackage: 反序列化完成，OpenCreative: {OpenCreative}, ToClientID: {ToClientID}");
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
         {
+            Log.Debug("OpenCreativeModePackage: 开始处理数据包");
             if (isServer)
             {
-                // 服务器端不需要处理这个包
+                Log.Debug("OpenCreativeModePackage: 服务器端不需要处理这个包");
                 return;
             }
 
-            // 客户端接收到 OpenCreativeModePackage 后，打开创造模式界面
             var client = CommonLib.Net.Self;
-            if (client != null && client.PlayerData != null && client.PlayerData.ComponentPlayer != null)
+            if (client == null || client.GUID != ToClientID)
             {
-                var componentPlayer = client.PlayerData.ComponentPlayer;
-                if (componentPlayer.ComponentGui != null)
-                {
-                    componentPlayer.ComponentGui.ModalPanelWidget = new CreativeInventoryWidget(componentPlayer.Entity);
-                }
+                Log.Warning($"OpenCreativeModePackage: 数据包不是为当前客户端发送的，ToClientID: {ToClientID}, 当前客户端 GUID: {client?.GUID}");
+                return;
             }
-            else
+
+            if (client.PlayerData == null)
             {
-                // 如果客户端或玩家数据无效，记录错误信息
-                Log.Error("OpenCreativeModePackage: Client or PlayerData is null.");
+                Log.Error("OpenCreativeModePackage: PlayerData is null.");
+                return;
+            }
+
+            if (client.PlayerData.ComponentPlayer == null)
+            {
+                Log.Error("OpenCreativeModePackage: ComponentPlayer is null.");
+                return;
+            }
+
+            var componentPlayer = client.PlayerData.ComponentPlayer;
+            if (componentPlayer.ComponentGui == null)
+            {
+                Log.Error("OpenCreativeModePackage: ComponentGui is null.");
+                return;
+            }
+
+            try
+            {
+                componentPlayer.ComponentGui.ModalPanelWidget = new CreativeInventoryWidget(componentPlayer.Entity);
+                Log.Information("OpenCreativeModePackage: 创造模式界面已打开。");
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"OpenCreativeModePackage: 打开创造模式界面时发生异常: {ex.Message}");
             }
         }
     }
 }
-

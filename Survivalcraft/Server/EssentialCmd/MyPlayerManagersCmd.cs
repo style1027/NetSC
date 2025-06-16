@@ -1,6 +1,5 @@
 #if NOGUI
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,21 +31,29 @@ namespace Game.Plugin.MyPlayerManager
 
         private void OpenCreativeModeForPlayer(string playerName)
         {
+            Log.Information($"OpenCreativeModeForPlayer: 开始处理玩家 {playerName}");
+
             SubsystemPlayers val = GameManager.Project.FindSubsystem<SubsystemPlayers>();
             var playerData = val.PlayersData.FirstOrDefault(pd => pd.Name == playerName);
-            if (playerData != null)
+            if (playerData == null)
             {
-                var client = playerData.Client;
-                if (client != null && client.State == ClientState.Playing)
-                {
-                    // 发送 OpenCreativeModePackage 到指定客户端
-                    CommonLib.Net.QueuePackage(new OpenCreativeModePackage { To = client });
-                    SendMsgPack(base.m_client.PlayerData.ComponentPlayer, $"已为玩家 {playerName} 打开创造模式界面");
-                    return;
-                }
+                Log.Error($"OpenCreativeModeForPlayer: 玩家 {playerName} 不存在");
+                SendMsgPack(base.m_client.PlayerData.ComponentPlayer, $"<c=red>错误</c>: 玩家 {playerName} 不存在");
+                return;
             }
-            // 如果玩家不存在或不在线，记录错误信息
-            SendMsgPack(base.m_client.PlayerData.ComponentPlayer, $"<c=red>错误</c>: 玩家 {playerName} 不存在或者不在线");
+
+            var client = playerData.Client;
+            if (client == null || client.State != ClientState.Playing)
+            {
+                Log.Error($"OpenCreativeModeForPlayer: 玩家 {playerName} 不在线");
+                SendMsgPack(base.m_client.PlayerData.ComponentPlayer, $"<c=red>错误</c>: 玩家 {playerName} 不在线");
+                return;
+            }
+
+            Log.Information($"OpenCreativeModeForPlayer: 发送 OpenCreativeModePackage 到玩家 {playerName}，客户端 GUID: {client.GUID}");
+            var package = new OpenCreativeModePackage("open", client.GUID);
+            CommonLib.Net.QueuePackage(package);
+            SendMsgPack(base.m_client.PlayerData.ComponentPlayer, $"已为玩家 {playerName} 打开创造模式界面");
         }
 
         public override void ProcessCmd()
