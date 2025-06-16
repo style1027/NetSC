@@ -132,6 +132,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ADD\PlayerGameMode.cs" />
     <Compile Include="ADD\SerNotificationHelper.cs" />
     <Compile Include="ADD\TokenMatchPackage.cs" />
     <Compile Include="Block\AdjustableDelayGateBlock.cs" />
