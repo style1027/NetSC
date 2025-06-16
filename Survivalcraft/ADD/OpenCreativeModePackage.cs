@@ -1,0 +1,46 @@
+using System;
+using Game.NetWork.Packages;
+
+namespace Game.NetWork.Packages
+{
+    public class OpenCreativeModePackage : IPackage
+    {
+        public byte ID => (byte)PackageType.OpenCreativeMode;
+        public Client To { get; set; }
+        public Client Except { get; set; }
+        public Client From { get; set; }
+        public ClientState MinNeedState => ClientState.ProjectLoaded;
+
+        public OpenCreativeModePackage()
+        {
+        }
+
+        public void WriteData(PackageStreamWriter writer)
+        {
+        }
+
+        public void ReadData(PackageStreamReader reader)
+        {
+        }
+
+        public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
+        {
+            if (isServer)
+            {
+                // 服务器端不需要处理这个包
+                return;
+            }
+
+            // 客户端接收到 OpenCreativeModePackage 后，打开创造模式界面
+            var client = CommonLib.Net.Self;
+            if (client != null && client.PlayerData != null && client.PlayerData.ComponentPlayer != null)
+            {
+                var componentPlayer = client.PlayerData.ComponentPlayer;
+                if (componentPlayer.ComponentGui != null)
+                {                  
+                    componentPlayer.ComponentGui.ModalPanelWidget = new CreativeInventoryWidget(componentPlayer.Entity);
+                }
+            }
+        }
+    }
+}

@@ -51,7 +51,7 @@ namespace Game.NetWork
         GroupManage,
         SubsystemSeason,
 
-
+        OpenCreativeMode,                   // 打开创造模式
         CreativeFlyToggle, // 创造模式飞行开关
         ShowTokenMatchDialog, // 添加新的类型，id
         ModPackage = 255                   // 为后面的mod数据传输做保留

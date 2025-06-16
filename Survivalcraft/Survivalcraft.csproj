@@ -133,6 +133,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ADD\CreativeFlyTogglePackage.cs" />
+    <Compile Include="ADD\OpenCreativeModePackage.cs" />
     <Compile Include="ADD\PlayerGameMode.cs" />
     <Compile Include="ADD\SerNotificationHelper.cs" />
     <Compile Include="ADD\TokenMatchPackage.cs" />
