@@ -1,6 +1,5 @@
-using System;
-using System.Drawing;
-using System.Linq;
+/*using System;
+using Engine;
 using Game.NetWork.Packages;
 
 namespace Game.NetWork.Packages
@@ -61,7 +60,12 @@ namespace Game.NetWork.Packages
                     componentPlayer.ComponentGui.DisplaySmallMessage("飞行模式已关闭", messageColor, blinking: false, playNotificationSound: false);
                 }
             }
+            else
+            {
+                // 如果客户端或玩家数据无效，记录错误信息
+                Log.Error("CreativeFlyTogglePackage: Client or PlayerData is null.");
+            }
         }
-
     }
 }
+*/

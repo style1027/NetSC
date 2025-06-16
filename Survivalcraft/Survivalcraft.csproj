@@ -553,6 +553,7 @@
     <Compile Include="Screen\ServerConfigScreen.cs" />
     <Compile Include="Server\AbstractProcessCmd.cs" />
     <Compile Include="Server\AuthLevelManager.cs" />
+    <Compile Include="Server\EssentialCmd\MyPlayerManagersCmd.cs" />
     <Compile Include="Server\Event\BanEventManager.cs" />
     <Compile Include="Server\CmdManager.cs" />
     <Compile Include="Server\Creator\CreatorGenerationAlgorithm.cs" />

@@ -1,4 +1,5 @@
-using System;
+/*using System;
+using Engine;
 using Game.NetWork.Packages;
 
 namespace Game.NetWork.Packages
@@ -37,10 +38,16 @@ namespace Game.NetWork.Packages
             {
                 var componentPlayer = client.PlayerData.ComponentPlayer;
                 if (componentPlayer.ComponentGui != null)
-                {                  
+                {
                     componentPlayer.ComponentGui.ModalPanelWidget = new CreativeInventoryWidget(componentPlayer.Entity);
                 }
+            }
+            else
+            {
+                // 如果客户端或玩家数据无效，记录错误信息
+                Log.Error("OpenCreativeModePackage: Client or PlayerData is null.");
             }
         }
     }
 }
+*/
