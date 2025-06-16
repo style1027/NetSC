@@ -24,6 +24,7 @@
                     <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="50, 150, 35" BevelColor="50, 150, 35" />
                 </BevelledButtonWidget>
                 <BevelledButtonWidget Name="AddRoom" Style="{Styles/ButtonStyle_160x60}" Text="添加房间" VerticalAlignment="Center" />
+                <BevelledButtonWidget Name="FavoriteToggle" Style="{Styles/ButtonStyle_160x60}" Text="收藏" VerticalAlignment="Center" IsVisible="False" />
                 <CanvasWidget Size="Infinity, 0" />
                 <BevelledButtonWidget Name="Refresh" Style="{Styles/ButtonStyle_160x60}" Text="刷新" VerticalAlignment="Center" />
             </StackPanelWidget>

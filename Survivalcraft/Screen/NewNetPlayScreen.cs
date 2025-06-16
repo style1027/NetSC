@@ -15,6 +15,7 @@ namespace Game
         private ListPanelWidget m_serversListWidget;
         private BevelledButtonWidget m_createRoomButton;
         private BevelledButtonWidget m_addRoomButton;
+        private BevelledButtonWidget m_favoriteToggleButton;
         private BevelledButtonWidget m_refreshButton;
 
         // 服务器列表
@@ -39,6 +40,7 @@ namespace Game
             m_serversListWidget = Children.Find<ListPanelWidget>("ServersList");
             m_createRoomButton = Children.Find<BevelledButtonWidget>("CreateRoom");
             m_addRoomButton = Children.Find<BevelledButtonWidget>("AddRoom");
+            m_favoriteToggleButton = Children.Find<BevelledButtonWidget>("FavoriteToggle");
             m_refreshButton = Children.Find<BevelledButtonWidget>("Refresh");
 
             // 初始化服务器检查器
@@ -350,6 +352,11 @@ namespace Game
                 OnAddRoomClicked();
             }
 
+            if (m_favoriteToggleButton.IsClicked)
+            {
+                OnFavoriteToggleClicked();
+            }
+
             if (m_refreshButton.IsClicked)
             {
                 OnRefreshClicked();
@@ -360,8 +367,63 @@ namespace Game
                 OnExitClicked();
             }
 
+            // 更新收藏按钮状态
+            UpdateFavoriteButton();
+
             // 更新状态提示
             UpdateStatusHint();
+        }
+
+        private void UpdateFavoriteButton()
+        {
+            var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
+
+            if (selectedServer != null)
+            {
+                // 有选中的服务器，显示收藏按钮
+                m_favoriteToggleButton.IsVisible = true;
+
+                if (selectedServer.IsFavorite)
+                {
+                    // 已收藏，显示取消收藏按钮
+                    m_favoriteToggleButton.Text = "取消收藏";
+                    // 设置为红色调，表示移除操作
+                    var rectangle = m_favoriteToggleButton.Children.Find<BevelledRectangleWidget>("BevelledButton.Rectangle", false);
+                    if (rectangle != null)
+                    {
+                        rectangle.CenterColor = new Color(150, 50, 35);
+                        rectangle.BevelColor = new Color(150, 50, 35);
+                    }
+                }
+                else
+                {
+                    // 未收藏，显示收藏按钮
+                    m_favoriteToggleButton.Text = "收藏";
+                    // 设置为金色调，表示收藏操作
+                    var rectangle = m_favoriteToggleButton.Children.Find<BevelledRectangleWidget>("BevelledButton.Rectangle", false);
+                    if (rectangle != null)
+                    {
+                        rectangle.CenterColor = new Color(255, 215, 0);
+                        rectangle.BevelColor = new Color(255, 215, 0);
+                    }
+                    else
+                    {
+                        // 如果没有找到Rectangle，创建一个
+                        var newRectangle = new BevelledRectangleWidget
+                        {
+                            Name = "BevelledButton.Rectangle",
+                            CenterColor = new Color(255, 215, 0),
+                            BevelColor = new Color(255, 215, 0)
+                        };
+                        m_favoriteToggleButton.Children.Add(newRectangle);
+                    }
+                }
+            }
+            else
+            {
+                // 没有选中的服务器，隐藏收藏按钮
+                m_favoriteToggleButton.IsVisible = false;
+            }
         }
 
         private void UpdateStatusHint()
@@ -441,6 +503,24 @@ namespace Game
             );
 
             DialogsManager.ShowDialog(null, addressDialog);
+        }
+
+        private void OnFavoriteToggleClicked()
+        {
+            var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
+            if (selectedServer != null)
+            {
+                if (selectedServer.IsFavorite)
+                {
+                    // 取消收藏
+                    RemoveFavoriteServerDirect(selectedServer);
+                }
+                else
+                {
+                    // 添加到收藏
+                    AddToFavoritesDirect(selectedServer);
+                }
+            }
         }
 
         private void OnRefreshClicked()
@@ -525,6 +605,48 @@ namespace Game
         {
             // 进入屏幕时刷新服务器列表
             InitializeServersFromConfig();
+        }
+
+        /// <summary>
+        /// 直接添加服务器到收藏（不需要确认对话框）
+        /// </summary>
+        private void AddToFavoritesDirect(SimpleServer server)
+        {
+            try
+            {
+                if (FavoriteServerManager.AddToFavorites(m_servers, server.Name, server.Address))
+                {
+                    // 更新UI显示
+                    UpdateServersList();
+                    Log.Information($"服务器 {server.Name} 已添加到收藏");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"添加收藏失败: {ex.Message}");
+                DialogsManager.ShowDialog(null, new MessageDialog("错误", "添加收藏失败", "确定", null, null));
+            }
+        }
+
+        /// <summary>
+        /// 直接移除服务器收藏（不需要确认对话框）
+        /// </summary>
+        private void RemoveFavoriteServerDirect(SimpleServer server)
+        {
+            try
+            {
+                if (FavoriteServerManager.RemoveFromFavorites(m_servers, server))
+                {
+                    // 更新UI显示
+                    UpdateServersList();
+                    Log.Information($"服务器 {server.Name} 已移除收藏");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"移除收藏失败: {ex.Message}");
+                DialogsManager.ShowDialog(null, new MessageDialog("错误", "移除收藏失败", "确定", null, null));
+            }
         }
 
         public override void Leave()
