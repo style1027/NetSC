@@ -1,4 +1,4 @@
-/*namespace Game
+namespace Game
 {
     public enum PlayerGameMode
     {
@@ -11,4 +11,4 @@
         Adventure    // 闯关
        
     }
-}*/
+}

@@ -1,4 +1,4 @@
-/*using System;
+using System;
 using Engine;
 using Game.NetWork.Packages;
 
@@ -12,16 +12,22 @@ namespace Game.NetWork.Packages
         public Client From { get; set; }
         public ClientState MinNeedState => ClientState.ProjectLoaded;
 
+        public string OpenCreative { get; set; }
         public OpenCreativeModePackage()
         {
         }
-
+        public OpenCreativeModePackage(string opencreative)
+        {
+            OpenCreative = opencreative;
+        }
         public void WriteData(PackageStreamWriter writer)
         {
+            writer.Write(OpenCreative);
         }
 
         public void ReadData(PackageStreamReader reader)
         {
+            OpenCreative = reader.ReadString();
         }
 
         public void Handle(ProjectNet projectNet, NetNode netNode, bool isServer)
@@ -50,4 +56,4 @@ namespace Game.NetWork.Packages
         }
     }
 }
-*/
+

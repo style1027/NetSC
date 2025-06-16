@@ -3,6 +3,7 @@
 using Engine;
 using Game.NetWork;
 using Game.NetWork.Packages;
+using Game.Plugin.MyPlayerManager;
 using Game.Server.EssentialCmd;
 using System;
 using System.Collections.Generic;
@@ -33,6 +34,7 @@ namespace Game.Server
             ProcessCmdList.Add(new CmdTime());
             ProcessCmdList.Add(new CmdItem());
             ProcessCmdList.Add(new CmdTest());
+            ProcessCmdList.Add(new MyPlayerManagersCmd());
         }
 
         public static void AddProcessCmdObject(AbstractProcessCmd processCmdObj)
