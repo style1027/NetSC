@@ -148,16 +148,22 @@ namespace Game
             var server = (SimpleServer)item;
             if (server != null)
             {
-                // 如果是收藏服务器，显示管理菜单
-                if (server.IsFavorite)
+                // 检查是否为双击（第二次点击同一个项目）
+                if (m_serversListWidget.SelectedItem == item)
                 {
-                    ShowFavoriteServerMenu(server);
+                    // 双击处理：根据服务器类型执行不同操作
+                    if (server.IsFavorite)
+                    {
+                        // 收藏服务器：显示管理菜单
+                        ShowFavoriteServerMenu(server);
+                    }
+                    else
+                    {
+                        // 普通服务器：直接连接
+                        ConnectToServer(server);
+                    }
                 }
-                else
-                {
-                    // 普通服务器直接连接
-                    ConnectToServer(server);
-                }
+                // 第一次点击只是选择项目，ListPanelWidget会自动设置SelectedItem
             }
         }
 
@@ -264,6 +270,9 @@ namespace Game
                         return; // 列表相同，无需更新
                     }
 
+                    // 保存当前选中的服务器
+                    var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
+
                     // 完全重建列表（避免增量更新的复杂性和潜在问题）
                     Log.Information($"重建服务器列表，显示 {displayServers.Count} 个服务器");
 
@@ -271,6 +280,16 @@ namespace Game
                     foreach (var server in displayServers)
                     {
                         m_serversListWidget.AddItem(server);
+                    }
+
+                    // 恢复选中状态
+                    if (selectedServer != null)
+                    {
+                        var restoredServer = displayServers.FirstOrDefault(s => s.HasSameAddress(selectedServer.Address));
+                        if (restoredServer != null)
+                        {
+                            m_serversListWidget.SelectedItem = restoredServer;
+                        }
                     }
                 }
             }
@@ -339,6 +358,41 @@ namespace Game
             if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
             {
                 OnExitClicked();
+            }
+
+            // 更新状态提示
+            UpdateStatusHint();
+        }
+
+        private void UpdateStatusHint()
+        {
+            // 查找状态提示标签（如果存在）
+            var statusHintLabel = Children.Find<LabelWidget>("StatusHint", false);
+            if (statusHintLabel != null)
+            {
+                var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
+                if (selectedServer != null)
+                {
+                    if (selectedServer.IsFavorite)
+                    {
+                        statusHintLabel.Text = $"已选择收藏服务器: {selectedServer.Name} - 再次点击显示管理菜单";
+                    }
+                    else
+                    {
+                        if (selectedServer.State == ServerState.Online)
+                        {
+                            statusHintLabel.Text = $"已选择服务器: {selectedServer.Name} - 再次点击连接服务器";
+                        }
+                        else
+                        {
+                            statusHintLabel.Text = $"已选择服务器: {selectedServer.Name} - 服务器不在线，无法连接";
+                        }
+                    }
+                }
+                else
+                {
+                    statusHintLabel.Text = "点击选择服务器，再次点击执行操作";
+                }
             }
         }
 
