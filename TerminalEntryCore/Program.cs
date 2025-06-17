@@ -48,7 +48,7 @@ namespace TerminalEntryCore
             ScreensManager.OnEnterScreen += OnEnterScreen;
             Window.Frame += Initialize;
             foreach (var c in args) { param.Add(c); }
-            Game.Program.Main();
+            Game.Program.Main(args);
         }
 
         private static void ProcessExit()

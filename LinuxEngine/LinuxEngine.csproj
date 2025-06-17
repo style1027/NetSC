@@ -494,6 +494,9 @@
     <Compile Include="..\Engine\Engine\DynamicArrayExtensions.cs">
       <Link>Engine\DynamicArrayExtensions.cs</Link>
     </Compile>
+    <Compile Include="..\Engine\Engine\GUIManager.cs">
+      <Link>Engine\GUIManager.cs</Link>
+    </Compile>
     <Compile Include="..\Engine\Engine\ILogSink.cs">
       <Link>Engine\ILogSink.cs</Link>
     </Compile>

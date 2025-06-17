@@ -72,6 +72,11 @@ namespace Game
                 foreach (var c in args)
                 {
 					if (c.StartsWith(Scheme)) HandleUriHandler(new Uri(c));
+                    // Check for --NOGUI command line argument
+                    if (c.Equals("--NOGUI", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Engine.GUIManager.IsNoGUIMode = true;
+                    }
                 }
             }
 			NetDebug.Logger = new LiteNetLog();
