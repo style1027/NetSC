@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CanvasWidget>
+  <!-- 背景遮罩 -->
+  <RectangleWidget Color="0, 0, 0, 160" />
+  
+  <!-- 主对话框 -->
+  <BevelledRectangleWidget Size="400, 200" HorizontalAlignment="Center" VerticalAlignment="Center" 
+                          CenterColor="64, 64, 64" BevelColor="128, 128, 128" BevelSize="2">
+    
+    <StackPanelWidget Direction="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+      
+      <!-- 标题 -->
+      <LabelWidget Name="Title" Text="下载FRP工具" Font="{Fonts/Pericles18}" 
+                   HorizontalAlignment="Center" Color="255, 255, 255" Margin="0, 0, 0, 10" />
+      
+      <!-- 状态文本 -->
+      <LabelWidget Name="Status" Text="准备下载..." Font="{Fonts/Pericles14}" 
+                   HorizontalAlignment="Center" Color="200, 200, 200" Margin="0, 0, 0, 15" />
+      
+      <!-- 进度条 -->
+      <ValueBarWidget Name="ProgressBar" Size="320, 20" HorizontalAlignment="Center" 
+                      BarColor="50, 150, 50" LitBarColor="100, 200, 100" 
+                      Value="0" Margin="0, 0, 0, 20" />
+      
+      <!-- 按钮区域 -->
+      <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center">
+        
+        <!-- 取消/关闭按钮 -->
+        <BevelledButtonWidget Name="Cancel" Size="120, 40" Text="取消" Margin="5, 0">
+          <BevelledRectangleWidget Name="BevelledButton.Rectangle" 
+                                  CenterColor="128, 128, 128" BevelColor="160, 160, 160" />
+        </BevelledButtonWidget>
+        
+        <!-- 重试按钮 -->
+        <BevelledButtonWidget Name="Retry" Size="120, 40" Text="重试" Margin="5, 0" IsVisible="false">
+          <BevelledRectangleWidget Name="BevelledButton.Rectangle" 
+                                  CenterColor="50, 150, 35" BevelColor="80, 180, 65" />
+        </BevelledButtonWidget>
+        
+      </StackPanelWidget>
+      
+    </StackPanelWidget>
+    
+  </BevelledRectangleWidget>
+  
+</CanvasWidget>

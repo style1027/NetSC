@@ -34,17 +34,13 @@
         <BevelledButtonWidget Name="RelayServer" Style="{Styles/ButtonStyle_310x60}" VerticalAlignment="Center" Margin="5, 0" />
       </UniformSpacingPanelWidget>
 
-      <!-- 是否对外开放 -->
+      <!-- 是否可被发现 -->
       <UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center">
-        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="对外开放" Margin="10, 0" />
-        <BevelledButtonWidget Name="PublicAccess" Style="{Styles/ButtonStyle_310x60}" VerticalAlignment="Center" Margin="5, 0" />
+        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="可被发现" Margin="10, 0" />
+        <BevelledButtonWidget Name="PublicFind" Style="{Styles/ButtonStyle_310x60}" VerticalAlignment="Center" Margin="5, 0" />
       </UniformSpacingPanelWidget>
 
-      <!-- 房间人数 -->
-      <UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center">
-        <LabelWidget HorizontalAlignment="Far" VerticalAlignment="Center" Text="最大人数" Margin="10, 0" />
-        <BevelledButtonWidget Name="MaxPlayers" Style="{Styles/ButtonStyle_310x60}" VerticalAlignment="Center" Margin="5, 0" />
-      </UniformSpacingPanelWidget>
+
 
       <!-- 服务器设置 -->
       <UniformSpacingPanelWidget Direction="Horizontal" VerticalAlignment="Center">
@@ -69,12 +65,11 @@
       <CanvasWidget Size="0, Infinity"/>
 
       <!-- 底部按钮 -->
-      <StackPanelWidget HorizontalAlignment="Center" VerticalAlignment="Far">
-        <CanvasWidget Size="Infinity, 0"/>
-        <BevelledButtonWidget Name="CreateRoom" Style="{Styles/ButtonStyle_310x60}" Text="创建房间" Margin="6, 0">
+      <CanvasWidget HorizontalAlignment="Center" VerticalAlignment="Far">
+        <BevelledButtonWidget Name="CreateRoom" Style="{Styles/ButtonStyle_310x60}" Text="创建房间" HorizontalAlignment="Center" Margin="6, 0">
           <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="50, 150, 35" BevelColor="50, 150, 35" />
         </BevelledButtonWidget>
-      </StackPanelWidget>
+      </CanvasWidget>
     </StackPanelWidget>
   </StackPanelWidget>
 

@@ -21,7 +21,7 @@ public class PlayScreen : Screen
         XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
         LoadContents(this, node);
         m_worldsListWidget = Children.Find<ListPanelWidget>("WorldsList");
-        Children.Find<BevelledButtonWidget>("Play").Text="创建服务器";
+        Children.Find<BevelledButtonWidget>("Play").Text="开始游戏";
         ListPanelWidget worldsListWidget = m_worldsListWidget;
         worldsListWidget.ItemWidgetFactory = (Func<object, Widget>)Delegate.Combine(worldsListWidget.ItemWidgetFactory, (Func<object, Widget>)delegate (object item)
         {
@@ -94,14 +94,14 @@ public class PlayScreen : Screen
 #if SERVER
 
             var alertDialog = new AlertDialog("提示", "是否创建服务器\n\n服务器地址 " + CommonLib.GetInnerIp() + ":" + SettingsManager.ServerPort, "是", "否", () => {
-#else
-            var alertDialog = new AlertDialog("提示","是否创建服务器","是","否",()=> {
-#endif
                 var info = (WorldInfo)(m_worldsListWidget.SelectedItem);
                 info.WorldSettings.RunServer = true;
                 Play(m_worldsListWidget.SelectedItem);
             }, DialogsManager.HideAllDialogs);
             DialogsManager.ShowDialog(null, alertDialog);
+#endif
+            var info = (WorldInfo)(m_worldsListWidget.SelectedItem);
+            Play(m_worldsListWidget.SelectedItem);
         }
         if (Children.Find<ButtonWidget>("NewWorld").IsClicked)
         {

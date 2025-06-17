@@ -1,49 +1,15 @@
 using Engine;
 using Game.NetWork;
-using Game.NetWork.Packages;
-using LiteNetLib;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Net;
-using System.Threading;
 using System.Xml.Linq;
 
 namespace Game
 {
     public class NewNetPlayScreen : Screen
     {
-        public enum ServerState
-        {
-            Unknown,
-            Checking,
-            Online,
-            Offline
-        }
-
-        // 简化的服务器信息类
-        public class SimpleServer
-        {
-            public string Name { get; set; }
-            public string Address { get; set; }
-            public ServerState State { get; set; } = ServerState.Unknown;
-            public string Version { get; set; } = "";
-            public ushort PlayerCount { get; set; } = 0;
-            public ushort MaxPlayerCount { get; set; } = 0;
-            public GameMode GameMode { get; set; } = GameMode.Survival;
-            public float TimeOfDay { get; set; } = 0.5f;
-            public Season Season { get; set; } = Season.Summer;
-            public float TimeOfSeason { get; set; } = 0.5f;
-            public bool IsNeedLoginCommunity { get; set; } = false;
-            public bool HasPassword { get; set; } = false;
-            public long Ping { get; set; } = 0;
-
-            public override string ToString()
-            {
-                return Name; // 只显示名称，不显示IP地址
-            }
-        }
 
         // UI组件
         private ListPanelWidget m_serversListWidget;
@@ -54,22 +20,17 @@ namespace Game
         // 服务器列表
         private List<SimpleServer> m_servers = new List<SimpleServer>();
 
-        // 检查任务管理
-        private List<Thread> m_runningTasks = new List<Thread>();
+        // 服务器检查器
+        private ServerChecker m_serverChecker;
 
-        // 窄屏模式检测（屏幕宽度小于1200时启用）
+        // 本地发现状态
+        private bool m_isDiscoveringLocal = false;
+
+        // 窄屏模式检测
         private bool m_isNarrowScreen = false;
 
-        // 硬编码的服务器配置（JSON格式数据）
-        private readonly string[] m_serverConfigs = new string[]
-        {
-            "{\"name\":\"[34] 原版无序2服\",\"address\":\"mc7.rhymc.com:43164\"}",
-            "{\"name\":\"[34] 原版生存1服\",\"address\":\"202.189.7.167\"}",
-            "{\"name\":\"[34] 假红包起床战争服务器\",\"address\":\"202.189.7.167:29000\"}",
-            "{\"name\":\"[34] 原版无序1服\",\"address\":\"110.41.78.61:28907\"}",
-            "{\"name\":\"[34] 变迁生存1服\",\"address\":\"103.40.14.239:28897\"}",
-            "{\"name\":\"[simple][有序]高性能变迁服\",\"address\":\"1733646126:34188\"}"
-        };
+        // 防止多线程同时更新UI的锁
+        private readonly object m_updateLock = new object();
 
         public NewNetPlayScreen()
         {
@@ -83,42 +44,16 @@ namespace Game
             m_addRoomButton = Children.Find<BevelledButtonWidget>("AddRoom");
             m_refreshButton = Children.Find<BevelledButtonWidget>("Refresh");
 
+            // 初始化服务器检查器
+            m_serverChecker = new ServerChecker();
+            m_serverChecker.OnServerStatusUpdated += UpdateServersList;
+
             // 设置列表项工厂
             m_serversListWidget.ItemWidgetFactory = CreateServerWidget;
             m_serversListWidget.ItemClicked = OnServerClicked;
 
-            // 检测窄屏模式
-            m_isNarrowScreen = Window.Size.X < 1200;
-            Log.Information($"屏幕模式: {(m_isNarrowScreen ? "窄屏" : "宽屏")} (宽度: {Window.Size.X})");
-
             // 初始化服务器列表
             InitializeServersFromConfig();
-        }
-
-        // 获取季节文本的方法（与NetPlayScreen保持一致）
-        private string GetSeasonText(Season season, float timeOfSeason)
-        {
-            string seasonName;
-            switch (season)
-            {
-                case Season.Summer:
-                    seasonName = timeOfSeason < 0.33f ? "立夏" : (timeOfSeason < 0.67f ? "盛夏" : "末夏");
-                    break;
-                case Season.Autumn:
-                    seasonName = timeOfSeason < 0.33f ? "初秋" : (timeOfSeason < 0.67f ? "桂秋" : "深秋");
-                    break;
-                case Season.Winter:
-                    seasonName = timeOfSeason < 0.33f ? "开冬" : (timeOfSeason < 0.67f ? "仲冬" : "腊冬");
-                    break;
-                case Season.Spring:
-                    seasonName = timeOfSeason < 0.33f ? "新春" : (timeOfSeason < 0.67f ? "春半" : "暮春");
-                    break;
-                default:
-                    seasonName = "未知";
-                    break;
-            }
-
-            return LanguageControl.Get("SubsystemSeasons", seasonName);
         }
 
         private void InitializeServersFromConfig()
@@ -126,197 +61,30 @@ namespace Game
             m_servers.Clear();
 
             // 停止所有正在运行的检查任务
-            StopAllCheckTasks();
+            m_serverChecker.StopAllCheckTasks();
 
-            // 从JSON配置创建服务器列表
-            foreach (string configJson in m_serverConfigs)
+            // 首先加载收藏服务器
+            var favoriteServers = FavoriteServerManager.LoadFavoriteServers();
+            m_servers.AddRange(favoriteServers);
+
+            // 从硬编码配置创建服务器列表
+            var hardcodedServers = ServerConfigParser.GetHardcodedServers();
+            foreach (var server in hardcodedServers)
             {
-                try
+                // 检查是否已存在相同地址的服务器（避免重复）
+                if (!m_servers.Any(s => s.HasSameAddress(server.Address)))
                 {
-                    // 简单的JSON解析（只解析name和address）
-                    var config = ParseServerConfig(configJson);
-                    if (config != null)
-                    {
-                        var server = new SimpleServer
-                        {
-                            Name = config.Item1,
-                            Address = config.Item2,
-                            State = ServerState.Unknown
-                        };
-                        m_servers.Add(server);
-                        Log.Information($"成功添加服务器: {server.Name} ({server.Address})");
-                    }
-                    else
-                    {
-                        Log.Error($"解析配置失败: {configJson}");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log.Error($"解析服务器配置失败: {ex.Message}, 配置: {configJson}");
+                    m_servers.Add(server);
                 }
             }
+
             UpdateServersList();
 
             // 开始逐个检查服务器
-            StartServerChecking();
-        }
+            m_serverChecker.StartServerChecking(m_servers);
 
-        private Tuple<string, string> ParseServerConfig(string json)
-        {
-            try
-            {
-                // 简单的JSON解析，提取name和address
-                json = json.Trim();
-                if (!json.StartsWith("{") || !json.EndsWith("}"))
-                {
-                    Log.Error($"JSON格式错误: {json}");
-                    return null;
-                }
-
-                // 移除大括号
-                json = json.Substring(1, json.Length - 2);
-                string name = "";
-                string address = "";
-
-                // 更精确的JSON解析
-                string[] pairs = json.Split(',');
-                foreach (string pair in pairs)
-                {
-                    string trimmedPair = pair.Trim();
-                    int colonIndex = trimmedPair.IndexOf(':');
-
-                    if (colonIndex > 0)
-                    {
-                        string key = trimmedPair.Substring(0, colonIndex).Trim().Trim('"');
-                        string value = trimmedPair.Substring(colonIndex + 1).Trim().Trim('"');
-
-                        if (key == "name")
-                            name = value;
-                        else if (key == "address")
-                            address = value;
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(address))
-                {
-                    return new Tuple<string, string>(name, address);
-                }
-                else
-                {
-                    Log.Error($"解析失败: name='{name}', address='{address}'");
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Error($"JSON解析错误: {ex.Message}");
-            }
-
-            return null;
-        }
-
-        private void StartServerChecking()
-        {
-            // 逐个检查服务器，每个服务器间隔一定时间开始检查
-            for (int i = 0; i < m_servers.Count; i++)
-            {
-                int index = i; // 捕获循环变量
-                var server = m_servers[index];
-
-                // 延迟启动检查，避免同时发起太多网络请求
-                var delayedCheckThread = new Thread(() =>
-                {
-                    CheckServerInfo(server);
-                })
-                {
-                    IsBackground = true
-                };
-
-                delayedCheckThread.Start();
-                m_runningTasks.Add(delayedCheckThread);
-            }
-        }
-
-        private void CheckServerInfo(SimpleServer server)
-        {
-            var listener = new EventBasedNetListener();
-            var net = new NetManager(listener) { ReuseAddress = true };
-
-            try
-            {
-                // 设置服务器状态为检查中，但不立即更新UI（因为检查中的服务器不显示）
-                server.State = ServerState.Checking;
-
-                net.UnconnectedMessagesEnabled = true;
-                net.Start();
-                bool received = false;
-
-                if (CommonLib.Resolve(server.Address, out IPEndPoint endpoint))
-                {
-                    var stopwatch = Stopwatch.StartNew();
-
-                    listener.NetworkReceiveUnconnectedEvent += (ep, reader, messageType) =>
-                    {
-                        if (ep.Address.Equals(endpoint.Address))
-                        {
-                            try
-                            {
-                                ServerInfoPackage serverInfoPackage = PackageManager.DecodePackage<ServerInfoPackage>(null, reader, null, null, ep);
-
-                                // 更新服务器信息
-                                server.State = ServerState.Online;
-                                server.Ping = stopwatch.ElapsedMilliseconds;
-                                server.PlayerCount = serverInfoPackage.m_clientCount;
-                                server.MaxPlayerCount = serverInfoPackage.m_maxPlayerCount;
-                                server.GameMode = serverInfoPackage.m_gameMode;
-                                server.TimeOfDay = serverInfoPackage.m_timeOfDay;
-                                server.Season = serverInfoPackage.m_season;
-                                server.TimeOfSeason = serverInfoPackage.m_timeOfSeason;
-                                server.HasPassword = serverInfoPackage.m_needPasswd;
-                                server.IsNeedLoginCommunity = serverInfoPackage.m_needLogin;
-                                server.Version = serverInfoPackage.m_version;
-
-                                received = true;
-
-                                // 只有在状态变为在线时才更新UI显示
-                                UpdateServersList();
-                            }
-                            catch (Exception ex)
-                            {
-                                Log.Error($"解析服务器信息包失败: {ex.Message}");
-                            }
-                        }
-                    };
-
-                    // 发送服务器信息请求
-                    NetNode.SendWriterFromPackage(net, new IPackage[] { new ServerInfoPackage(true) }, endpoint);
-
-                    // 等待响应，超时时间500ms
-                    while (stopwatch.ElapsedMilliseconds < 500 && !received)
-                    {
-                        net.PollEvents();
-                        Thread.Sleep(1);
-                    }
-                }
-
-                // 如果没有收到响应，标记为离线
-                if (!received)
-                {
-                    server.State = ServerState.Offline;
-                    // 只有在状态变为离线时才更新UI显示
-                    UpdateServersList();
-                }
-            }
-            catch
-            {
-                server.State = ServerState.Offline;
-                // 只有在状态变为离线时才更新UI显示
-                UpdateServersList();
-            }
-            finally
-            {
-                net.Stop();
-            }
+            // 启动本地房间发现
+            StartLocalDiscovery();
         }
 
         private Widget CreateServerWidget(object item)
@@ -332,7 +100,7 @@ namespace Game
             };
 
             // 智能截断服务器名称（考虑全角/半角字符）
-            string displayName = TruncateServerName(server.Name);
+            string displayName = ServerDisplayHelper.TruncateServerName(server.Name);
 
             var nameLabel = new LabelWidget
             {
@@ -345,38 +113,7 @@ namespace Game
             };
 
             // 创建服务器详细信息字符串
-            string serverInfo = "";
-            if (server.State == ServerState.Online)
-            {
-                // 格式化玩家数量，不足10人前面补0 (例如: "03/20", "12/30")
-                string playerInfo = $"{server.PlayerCount:D2}/{server.MaxPlayerCount:D2}";
-                string gameModeText = LanguageControl.Get("GameMode", server.GameMode.ToString());
-
-                if (m_isNarrowScreen)
-                {
-                    // 窄屏模式：不显示时间和季节
-                    serverInfo = $"玩家 {playerInfo} | 模式: {gameModeText} | 延迟: {server.Ping}ms";
-                }
-                else
-                {
-                    // 宽屏模式：显示完整信息
-                    string timeOfDay = SubsystemTimeOfDay.GetTimeOfDayText(server.TimeOfDay);
-                    string seasonText = GetSeasonText(server.Season, server.TimeOfSeason);
-                    serverInfo = $"玩家 {playerInfo} | 模式: {gameModeText} | {timeOfDay} | 季节: {seasonText} | 延迟: {server.Ping}ms";
-                }
-            }
-            else if (server.State == ServerState.Checking)
-            {
-                serverInfo = "检查连接中...";
-            }
-            else if (server.State == ServerState.Offline)
-            {
-                serverInfo = "连接失败";
-            }
-            else
-            {
-                serverInfo = "等待检查";
-            }
+            string serverInfo = ServerDisplayHelper.FormatServerInfo(server, m_isNarrowScreen);
 
             var infoLabel = new LabelWidget
             {
@@ -388,28 +125,8 @@ namespace Game
             };
 
             // 状态显示
-            string statusText = "";
-            Color statusColor = Color.Gray;
-
-            switch (server.State)
-            {
-                case ServerState.Online:
-                    statusText = "在线";
-                    statusColor = Color.Green;
-                    break;
-                case ServerState.Checking:
-                    statusText = "检查中";
-                    statusColor = Color.Yellow;
-                    break;
-                case ServerState.Offline:
-                    statusText = "离线";
-                    statusColor = Color.Red;
-                    break;
-                default:
-                    statusText = "未知";
-                    statusColor = Color.Gray;
-                    break;
-            }
+            string statusText = ServerDisplayHelper.GetStatusText(server, m_isNarrowScreen);
+            Color statusColor = ServerDisplayHelper.GetStatusColor(server);
 
             var statusLabel = new LabelWidget
             {
@@ -432,169 +149,117 @@ namespace Game
 
         private void OnServerClicked(object item)
         {
-            // 服务器被点击时直接连接
             var server = (SimpleServer)item;
             if (server != null)
             {
-                ConnectToServer(server);
+                // 检查是否为双击（第二次点击同一个项目）
+                if (m_serversListWidget.SelectedItem == item)
+                {
+                    ConnectToServer(server);
+                }
+                // 第一次点击只是选择项目，ListPanelWidget会自动设置SelectedItem
+            }
+        }
+
+        private void CheckIsNarrowScreen()
+        {
+            m_isNarrowScreen = false; // 默认为宽屏模式
+        }
+
+        /// <summary>
+        /// 获取服务器排序优先级
+        /// 优先级顺序：收藏 > 本地发现 > 在线普通服务器 > 离线普通服务器
+        /// </summary>
+        private int GetServerSortPriority(SimpleServer server)
+        {
+            // 收藏服务器优先级最高
+            if (server.IsFavorite)
+            {
+                if (server.State == ServerState.Online)
+                {
+                    return 1; // 在线收藏服务器
+                }
+                else
+                {
+                    return 2; // 离线收藏服务器
+                }
+            }
+
+            // 本地发现服务器次之
+            if (server.IsLocalDiscovered)
+            {
+                if (server.State == ServerState.Online)
+                {
+                    return 3; // 在线本地服务器
+                }
+                else
+                {
+                    // 按理来说应该没有这项的
+                    return 4; // 离线本地服务器
+                }
+            }
+
+            // 普通服务器最后
+            if (server.State == ServerState.Online)
+            {
+                return 5; // 在线普通服务器
+            }
+            else
+            {
+                return 6; // 离线普通服务器
             }
         }
 
         private void UpdateServersList()
         {
-            // 只显示在线和离线状态的服务器，不显示未知和检查中状态
-            var displayServers = m_servers.Where(s => s.State == ServerState.Online || s.State == ServerState.Offline)
-                                          .OrderBy(s => s.State == ServerState.Online ? 0 : 1) // 在线服务器排在前面
-                                          .ToList();
-
-            // 智能更新：尝试增量插入而不是完全重建
-            if (TryIncrementalUpdate(displayServers))
+            try
             {
-                return; // 增量更新成功，无需完全重建
-            }
-
-            // 如果增量更新失败，则完全重建列表
-            m_serversListWidget.ClearItems();
-            foreach (var server in displayServers)
-            {
-                m_serversListWidget.AddItem(server);
-            }
-        }
-
-        private bool TryIncrementalUpdate(List<SimpleServer> targetServers)
-        {
-            var currentServers = m_serversListWidget.Items.Cast<SimpleServer>().ToList();
-
-            // 如果目标列表为空，清空当前列表
-            if (targetServers.Count == 0)
-            {
-                if (currentServers.Count > 0)
+                // 使用锁防止多线程同时更新UI
+                lock (m_updateLock)
                 {
-                    m_serversListWidget.ClearItems();
-                }
-                return true;
-            }
+                    // 检查是否宽屏模式
+                    CheckIsNarrowScreen();
+                    // 只显示在线和离线状态的服务器，不显示未知和检查中状态
+                    var displayServers = m_servers.Where(s => s.State == ServerState.Online || s.State == ServerState.Offline)
+                                                  .OrderBy(s => GetServerSortPriority(s)) // 按优先级排序
+                                                  .ToList();
 
-            // 查找新增的服务器
-            var newServers = targetServers.Where(t => !currentServers.Contains(t)).ToList();
-
-            // 查找移除的服务器
-            var removedServers = currentServers.Where(c => !targetServers.Contains(c)).ToList();
-
-            // 如果有服务器被移除，则需要完全重建
-            if (removedServers.Count > 0)
-            {
-                return false; // 需要完全重建
-            }
-
-            // 如果没有新服务器，无需更新
-            if (newServers.Count == 0)
-            {
-                return true;
-            }
-
-            // 增量添加新服务器：重建列表但保持增量的概念
-            // 由于 Items 是只读的，我们需要重建，但这仍然比完全排序更高效
-            var newList = new List<SimpleServer>(currentServers);
-
-            foreach (var newServer in newServers)
-            {
-                int insertIndex = GetInsertPosition(newServer, newList);
-                newList.Insert(insertIndex, newServer);
-            }
-
-            // 重建列表
-            m_serversListWidget.ClearItems();
-            foreach (var server in newList)
-            {
-                m_serversListWidget.AddItem(server);
-            }
-
-            return true; // 增量更新成功
-        }
-        private int GetInsertPosition(SimpleServer server, List<SimpleServer> currentList)
-        {
-            // 根据服务器状态确定插入位置
-            // 在线服务器插入到在线组的末尾，离线服务器插入到离线组的末尾
-
-            if (server.State == ServerState.Online)
-            {
-                // 在线服务器：找到第一个离线服务器的位置，插入到它之前
-                for (int i = 0; i < currentList.Count; i++)
-                {
-                    if (currentList[i].State == ServerState.Offline)
+                    // 获取当前显示的服务器列表
+                    var currentItems = new List<SimpleServer>();
+                    try
                     {
-                        return i; // 插入到第一个离线服务器之前
+                        currentItems = m_serversListWidget.Items.Cast<SimpleServer>().ToList();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Warning($"获取当前服务器列表失败: {ex.Message}");
+                        currentItems = new List<SimpleServer>();
+                    }
+
+                    // 保存当前选中的服务器
+                    var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
+
+                    m_serversListWidget.ClearItems();
+                    foreach (var server in displayServers)
+                    {
+                        m_serversListWidget.AddItem(server);
+                    }
+
+                    // 恢复选中状态
+                    if (selectedServer != null)
+                    {
+                        var restoredServer = displayServers.FirstOrDefault(s => s.HasSameAddress(selectedServer.Address));
+                        if (restoredServer != null)
+                        {
+                            m_serversListWidget.SelectedItem = restoredServer;
+                        }
                     }
                 }
-                // 如果没有离线服务器，插入到末尾
-                return currentList.Count;
             }
-            else if (server.State == ServerState.Offline)
+            catch (Exception ex)
             {
-                // 离线服务器：直接插入到末尾
-                return currentList.Count;
+                Log.Error($"更新服务器列表失败: {ex.Message}");
             }
-
-            return currentList.Count; // 默认插入到末尾
-        }
-
-        /// <summary>
-        /// 智能截断服务器名称，考虑全角和半角字符的宽度差异
-        /// 全角字符（如汉字）占用2个单位宽度，半角字符（如英文）占用1个单位宽度
-        /// 最大允许16个半角字符的宽度（即8个全角字符或16个半角字符的组合）
-        /// </summary>
-        private string TruncateServerName(string name)
-        {
-            if (string.IsNullOrEmpty(name)) return name;
-
-            const int maxWidth = 16; // 最大宽度（以半角字符为单位）
-            int currentWidth = 0;
-            int truncateIndex = 0;
-
-            for (int i = 0; i < name.Length; i++)
-            {
-                char c = name[i];
-                int charWidth = IsFullWidthCharacter(c) ? 2 : 1; // 全角字符占2个单位，半角字符占1个单位
-
-                if (currentWidth + charWidth > maxWidth)
-                {
-                    // 超出最大宽度，在此处截断
-                    truncateIndex = i;
-                    break;
-                }
-
-                currentWidth += charWidth;
-                truncateIndex = i + 1; // 如果没有超出，包含当前字符
-            }
-
-            // 如果需要截断，添加省略号
-            if (truncateIndex < name.Length)
-            {
-                return name.Substring(0, truncateIndex) + "...";
-            }
-
-            return name;
-        }
-
-        /// <summary>
-        /// 判断字符是否为全角字符
-        /// </summary>
-        private bool IsFullWidthCharacter(char c)
-        {
-            // Unicode范围判断全角字符
-            // 中文汉字：4E00-9FFF
-            // 全角标点：3000-303F
-            // 全角字母数字：FF00-FFEF
-            // 日文平假名：3040-309F
-            // 日文片假名：30A0-30FF
-            // 韩文：AC00-D7AF
-            return (c >= 0x4E00 && c <= 0x9FFF) ||  // 中文汉字
-                   (c >= 0x3000 && c <= 0x303F) ||  // 全角标点
-                   (c >= 0xFF00 && c <= 0xFFEF) ||  // 全角字母数字
-                   (c >= 0x3040 && c <= 0x309F) ||  // 日文平假名
-                   (c >= 0x30A0 && c <= 0x30FF) ||  // 日文片假名
-                   (c >= 0xAC00 && c <= 0xD7AF);    // 韩文
         }
 
         public override void Update()
@@ -621,26 +286,184 @@ namespace Game
             {
                 OnExitClicked();
             }
+
+            // 更新创建房间按钮状态（动态显示收藏功能）
+            UpdateCreateRoomButton();
+
+            // 更新状态提示
+            UpdateStatusHint();
+        }
+
+        private void UpdateCreateRoomButton()
+        {
+            var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
+
+            if (selectedServer != null)
+            {
+                // 有选中的服务器，改变按钮文字为收藏功能
+                if (selectedServer.IsFavorite)
+                {
+                    // 已收藏，显示取消收藏
+                    m_createRoomButton.Text = "取消收藏";
+                    // 设置为红色调，表示移除操作
+                    var rectangle = m_createRoomButton.Children.Find<BevelledRectangleWidget>("BevelledButton.Rectangle", false);
+                    if (rectangle != null)
+                    {
+                        rectangle.CenterColor = new Color(250, 50, 35);
+                        rectangle.BevelColor = new Color(250, 50, 35);
+                    }
+                }
+                else
+                {
+                    // 未收藏，显示收藏
+                    m_createRoomButton.Text = "收藏";
+                    // 设置为金色调，表示收藏操作
+                    var rectangle = m_createRoomButton.Children.Find<BevelledRectangleWidget>("BevelledButton.Rectangle", false);
+                    if (rectangle != null)
+                    {
+                        rectangle.CenterColor = new Color(255, 215, 0);
+                        rectangle.BevelColor = new Color(255, 215, 0);
+                    }
+                }
+            }
+            else
+            {
+                // 没有选中的服务器，显示原来的创建房间功能
+                m_createRoomButton.Text = "创建房间";
+                // 恢复原来的绿色
+                var rectangle = m_createRoomButton.Children.Find<BevelledRectangleWidget>("BevelledButton.Rectangle", false);
+                if (rectangle != null)
+                {
+                    rectangle.CenterColor = new Color(50, 150, 35);
+                    rectangle.BevelColor = new Color(50, 150, 35);
+                }
+            }
+        }
+
+        private void UpdateStatusHint()
+        {
+            // 查找状态提示标签（如果存在）
+            var statusHintLabel = Children.Find<LabelWidget>("StatusHint", false);
+            if (statusHintLabel != null)
+            {
+                var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
+                if (selectedServer != null)
+                {
+                    if (selectedServer.IsFavorite)
+                    {
+                        statusHintLabel.Text = $"已选择收藏服务器: {selectedServer.Name} - 再次点击显示管理菜单";
+                    }
+                    else
+                    {
+                        if (selectedServer.State == ServerState.Online)
+                        {
+                            statusHintLabel.Text = $"已选择服务器: {selectedServer.Name} - 再次点击连接服务器";
+                        }
+                        else
+                        {
+                            statusHintLabel.Text = $"已选择服务器: {selectedServer.Name} - 服务器不在线，无法连接";
+                        }
+                    }
+                }
+                else
+                {
+                    statusHintLabel.Text = "点击选择服务器，再次点击执行操作";
+                }
+            }
         }
 
         private void OnCreateRoomClicked()
         {
-            // 创建房间功能 - 跳转到创建房间界面
-            ScreensManager.SwitchScreen("CreateRoomWorldSelect");
+            UpdateServersList();
+            var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
+
+            if (selectedServer != null)
+            {
+                // 有选中的服务器，执行收藏/取消收藏操作
+                if (selectedServer.IsFavorite)
+                {
+                    // 取消收藏
+                    RemoveFavoriteServerDirect(selectedServer);
+                }
+                else
+                {
+                    // 添加到收藏
+                    AddToFavoritesDirect(selectedServer);
+                }
+            }
+            else
+            {
+                // 没有选中服务器，执行原来的创建房间功能
+                ScreensManager.SwitchScreen("CreateRoomWorldSelect");
+            }
         }
 
         private void OnAddRoomClicked()
         {
             // 添加房间功能 - 手动添加服务器地址
-            Log.Information("添加房间按钮被点击");
-            // TODO: 实现添加房间的具体逻辑
-            DialogsManager.ShowDialog(null, new MessageDialog("提示", "添加房间功能待实现", "确定", null, null));
+            ShowAddRoomDialog();
+        }
+
+        private void ShowAddRoomDialog()
+        {
+            // 输入服务器地址，自动补全端口号28887
+            var addressDialog = new TextBoxDialog(
+                "添加房间/服务器",
+                "",
+                100,
+                delegate (string address)
+                {
+                    // 如果用户取消（address为null），直接返回，不显示任何提示
+                    if (address == null)
+                    {
+                        return;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(address))
+                    {
+                        DialogsManager.ShowDialog(null, new MessageDialog("错误", "服务器地址不能为空", "确定", null, null));
+                        return;
+                    }
+
+                    // 自动补全端口号28887
+                    if (!address.Contains(":"))
+                    {
+                        address = address + ":28887";
+                    }
+
+                    // 直接添加服务器，使用地址作为名称
+                    AddCustomServer(address, address);
+                }
+            );
+
+            DialogsManager.ShowDialog(null, addressDialog);
+        }
+
+
+
+        /// <summary>
+        /// 启动本地房间发现
+        /// </summary>
+        private void StartLocalDiscovery()
+        {
+            if (m_isDiscoveringLocal)
+            {
+                return; // 已经在发现中，避免重复启动
+            }
+
+            m_isDiscoveringLocal = true;
+            Log.Information("开始本地房间发现...");
+
+            m_serverChecker.DiscoverLocalServers(m_servers, () =>
+            {
+                m_isDiscoveringLocal = false;
+                Log.Information("本地房间发现完成");
+            });
         }
 
         private void OnRefreshClicked()
         {
-            // 刷新功能 - 重新检查所有服务器
-            StopAllCheckTasks();
+            // 刷新功能 - 重新检查所有服务器并重新发现本地房间
             InitializeServersFromConfig();
         }
 
@@ -650,23 +473,35 @@ namespace Game
             ScreensManager.SwitchScreen("MainMenu");
         }
 
-        private void StopAllCheckTasks()
+        private void AddCustomServer(string name, string address)
         {
-            foreach (var task in m_runningTasks)
+            try
             {
-                try
+                // 使用收藏管理器添加服务器
+                if (FavoriteServerManager.AddToFavorites(m_servers, name, address))
                 {
-                    if (task.IsAlive)
+                    // 立即开始检查新服务器
+                    var newServer = m_servers.FirstOrDefault(s => s.HasSameAddress(address));
+                    if (newServer != null)
                     {
-                        task.Interrupt();
+                        m_serverChecker.CheckSingleServerAsync(newServer);
                     }
+
+                    // 更新UI显示
+                    UpdateServersList();
+
+                    DialogsManager.ShowDialog(null, new MessageDialog("提示", $"服务器 {address} 已添加到收藏", "确定", null, null));
                 }
-                catch (Exception ex)
+                else
                 {
-                    Log.Error($"停止检查任务失败: {ex.Message}");
+                    DialogsManager.ShowDialog(null, new MessageDialog("提示", $"服务器地址 {address} 已在收藏列表中", "确定", null, null));
                 }
             }
-            m_runningTasks.Clear();
+            catch (Exception ex)
+            {
+                Log.Error($"添加服务器失败: {ex.Message}");
+                DialogsManager.ShowDialog(null, new MessageDialog("错误", "添加服务器失败", "确定", null, null));
+            }
         }
 
         private void ConnectToServer(SimpleServer server)
@@ -710,10 +545,68 @@ namespace Game
             InitializeServersFromConfig();
         }
 
+        /// <summary>
+        /// 直接添加服务器到收藏（不需要确认对话框）
+        /// </summary>
+        private void AddToFavoritesDirect(SimpleServer server)
+        {
+            try
+            {
+                if (FavoriteServerManager.AddToFavorites(m_servers, server.Name, server.Address))
+                {
+                    Log.Information($"服务器 {server.Name} 已添加到收藏");
+
+                    // 立即更新UI显示，确保收藏状态正确显示
+                    UpdateServersList();
+
+                    // 重新选中该服务器以保持用户的选择状态
+                    var updatedServer = m_servers.FirstOrDefault(s => s.HasSameAddress(server.Address));
+                    if (updatedServer != null)
+                    {
+                        m_serversListWidget.SelectedItem = updatedServer;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"添加收藏失败: {ex.Message}");
+                DialogsManager.ShowDialog(null, new MessageDialog("错误", "添加收藏失败", "确定", null, null));
+            }
+        }
+
+        /// <summary>
+        /// 直接移除服务器收藏（不需要确认对话框）
+        /// </summary>
+        private void RemoveFavoriteServerDirect(SimpleServer server)
+        {
+            try
+            {
+                if (FavoriteServerManager.RemoveFromFavorites(m_servers, server))
+                {
+                    Log.Information($"服务器 {server.Name} 已移除收藏");
+
+                    // 立即更新UI显示，确保收藏状态正确显示
+                    UpdateServersList();
+
+                    // 重新选中该服务器以保持用户的选择状态
+                    var updatedServer = m_servers.FirstOrDefault(s => s.HasSameAddress(server.Address));
+                    if (updatedServer != null)
+                    {
+                        m_serversListWidget.SelectedItem = updatedServer;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"移除收藏失败: {ex.Message}");
+                DialogsManager.ShowDialog(null, new MessageDialog("错误", "移除收藏失败", "确定", null, null));
+            }
+        }
+
         public override void Leave()
         {
             // 离开屏幕时的清理工作
-            StopAllCheckTasks();
+            m_serverChecker?.Dispose();
             base.Leave();
         }
     }

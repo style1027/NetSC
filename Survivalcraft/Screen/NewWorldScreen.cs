@@ -33,6 +33,15 @@ public class NewWorldScreen : Screen
 
     public WorldSettings m_worldSettings;
 
+    /// <summary>
+    /// 检查是否来自多人游戏房间创建流程
+    /// </summary>
+    private bool IsFromMultiplayerFlow()
+    {
+        // 检查前一个屏幕是否为CreateRoomWorldSelectScreen
+        return ScreensManager.PreviousScreen is CreateRoomWorldSelectScreen;
+    }
+
     // Server configuration is now handled by ServerConfigScreen
 
     public NewWorldScreen()
@@ -140,27 +149,57 @@ public class NewWorldScreen : Screen
                 m_worldSettings.ResetOptionsForNonCreativeMode();
             }
 
-            if (SettingsManager.AllowLanConnection)
+            // 检查是否来自多人游戏房间创建流程
+            if (IsFromMultiplayerFlow())
             {
-                if (CommonLib.StartServer())
+                // 多人游戏流程：创建世界后跳转到房间设置
+                var roomSettingsScreen = ScreensManager.FindScreen<RoomSettingsScreen>("RoomSettings");
+                if (roomSettingsScreen != null)
                 {
-                    ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
+                    roomSettingsScreen.Initialize(worldInfo);
+                    ScreensManager.SwitchScreen("RoomSettings");
                 }
                 else
                 {
-                    DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) => {
-                        CommonLib.Net.StopImmediate(); DialogsManager.HideAllDialogs();
-                    }));
+                    // 如果房间设置屏幕不存在，返回到世界选择屏幕
+                    ScreensManager.SwitchScreen("CreateRoomWorldSelect");
                 }
             }
             else
             {
-                ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
+                // 单机游戏流程：直接进入游戏
+                if (SettingsManager.AllowLanConnection)
+                {
+                    if (CommonLib.StartServer())
+                    {
+                        ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
+                    }
+                    else
+                    {
+                        DialogsManager.ShowDialog(this, new MessageDialog("提示", "创建服务器失败，端口已被占用", "确定", null, (txt) =>
+                        {
+                            CommonLib.Net.StopImmediate();
+                            DialogsManager.HideAllDialogs();
+                        }));
+                    }
+                }
+                else
+                {
+                    ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
+                }
             }
         }
         if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
         {
-            ScreensManager.SwitchScreen("Play");
+            // 根据来源决定返回到哪个屏幕
+            if (IsFromMultiplayerFlow())
+            {
+                ScreensManager.SwitchScreen("CreateRoomWorldSelect");
+            }
+            else
+            {
+                ScreensManager.SwitchScreen("Play");
+            }
         }
     }
 }

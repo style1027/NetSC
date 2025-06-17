@@ -130,69 +130,6 @@ namespace Game
             }
         }
 
-        private void CreateRoom(object item)
-        {
-            var worldInfo = (WorldInfo)item;
-            
-            // 显示确认对话框
-            var alertDialog = new AlertDialog(
-                "创建房间", 
-                $"是否使用世界 \"{worldInfo.WorldSettings.Name}\" 创建房间？\n\n服务器将在端口 {SettingsManager.ServerPort} 上运行",
-                "创建", 
-                "取消", 
-                () => {
-                    // 确认创建房间
-                    StartServer(worldInfo);
-                }, 
-                DialogsManager.HideAllDialogs
-            );
-            
-            DialogsManager.ShowDialog(null, alertDialog);
-        }
-
-        private void StartServer(WorldInfo worldInfo)
-        {
-            try
-            {
-                // 设置世界为服务器模式
-                worldInfo.WorldSettings.RunServer = true;
-                
-                Log.Information($"开始创建房间，使用世界: {worldInfo.WorldSettings.Name}");
-                
-                // 启动服务器
-                if (CommonLib.StartServer())
-                {
-                    // 跳转到游戏加载界面
-                    ScreensManager.SwitchScreen("GameLoading", worldInfo, null);
-                }
-                else
-                {
-                    // 服务器启动失败
-                    DialogsManager.ShowDialog(this, new MessageDialog(
-                        "错误", 
-                        "创建房间失败：端口被占用或网络错误", 
-                        "确定", 
-                        null, 
-                        (txt) => {
-                            CommonLib.Net.StopImmediate();
-                            DialogsManager.HideAllDialogs();
-                        }
-                    ));
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Error($"创建房间失败: {ex.Message}");
-                DialogsManager.ShowDialog(null, new MessageDialog(
-                    "错误", 
-                    $"创建房间失败: {ex.Message}", 
-                    "确定", 
-                    null, 
-                    null
-                ));
-            }
-        }
-
         private void CreateNewWorld()
         {
             // 检查世界数量限制
