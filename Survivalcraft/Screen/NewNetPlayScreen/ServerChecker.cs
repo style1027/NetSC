@@ -91,8 +91,8 @@ namespace Game
                                     server.MaxPlayerCount = serverInfoPackage.m_maxPlayerCount;
                                     server.GameMode = serverInfoPackage.m_gameMode;
                                     server.TimeOfDay = serverInfoPackage.m_timeOfDay;
-                                    server.Season = serverInfoPackage.Season;
-                                    server.TimeOfSeason = serverInfoPackage.TimeOfSeason;
+                                    server.Season = serverInfoPackage.m_season;
+                                    server.TimeOfSeason = serverInfoPackage.m_timeOfSeason;
                                     server.HasPassword = serverInfoPackage.m_needPasswd;
                                     server.IsNeedLoginCommunity = serverInfoPackage.m_needLogin;
                                     server.Version = serverInfoPackage.m_version;
@@ -231,8 +231,8 @@ namespace Game
                                     MaxPlayerCount = serverInfoPackage.m_maxPlayerCount,
                                     GameMode = serverInfoPackage.m_gameMode,
                                     TimeOfDay = serverInfoPackage.m_timeOfDay,
-                                    Season = serverInfoPackage.Season,
-                                    TimeOfSeason = serverInfoPackage.TimeOfSeason,
+                                    Season = serverInfoPackage.m_season,
+                                    TimeOfSeason = serverInfoPackage.m_timeOfSeason,
                                     HasPassword = serverInfoPackage.m_needPasswd,
                                     IsNeedLoginCommunity = serverInfoPackage.m_needLogin,
                                     Version = serverInfoPackage.m_version
@@ -257,8 +257,8 @@ namespace Game
                                     existingServer.MaxPlayerCount = serverInfoPackage.m_maxPlayerCount;
                                     existingServer.GameMode = serverInfoPackage.m_gameMode;
                                     existingServer.TimeOfDay = serverInfoPackage.m_timeOfDay;
-                                    existingServer.Season = serverInfoPackage.Season;
-                                    existingServer.TimeOfSeason = serverInfoPackage.TimeOfSeason;
+                                    existingServer.Season = serverInfoPackage.m_season;
+                                    existingServer.TimeOfSeason = serverInfoPackage.m_timeOfSeason;
                                     existingServer.HasPassword = serverInfoPackage.m_needPasswd;
                                     existingServer.IsNeedLoginCommunity = serverInfoPackage.m_needLogin;
                                     existingServer.Version = serverInfoPackage.m_version;

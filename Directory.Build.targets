@@ -34,7 +34,7 @@
             <LastWriteTime>$([System.IO.File]::GetLastWriteTime('$(ContentScpakPath)').Ticks)</LastWriteTime>
             <CurrentTime>$([System.DateTime]::Now.Ticks)</CurrentTime>
             <TimeDiff>$([MSBuild]::Subtract($(CurrentTime), $(LastWriteTime)))</TimeDiff>
-            <IsExpired Condition="'$(TimeDiff)' > '864000000000'">true</IsExpired>
+            <IsExpired Condition="$(TimeDiff) &gt; 864000000000">true</IsExpired>
             <IsExpired Condition="'$(IsExpired)' == ''">false</IsExpired>
         </PropertyGroup>
 
