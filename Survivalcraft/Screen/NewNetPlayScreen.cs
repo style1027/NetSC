@@ -155,84 +155,9 @@ namespace Game
                 // 检查是否为双击（第二次点击同一个项目）
                 if (m_serversListWidget.SelectedItem == item)
                 {
-                    // 双击处理：根据服务器类型执行不同操作
-                    if (server.IsFavorite)
-                    {
-                        // 收藏服务器：显示管理菜单
-                        ShowFavoriteServerMenu(server);
-                    }
-                    else
-                    {
-                        // 普通服务器：直接连接
-                        ConnectToServer(server);
-                    }
+                    ConnectToServer(server);
                 }
                 // 第一次点击只是选择项目，ListPanelWidget会自动设置SelectedItem
-            }
-        }
-
-        /// <summary>
-        /// 显示收藏服务器管理菜单
-        /// </summary>
-        private void ShowFavoriteServerMenu(SimpleServer server)
-        {
-            var menuItems = new List<string> { "连接服务器", "移除收藏" };
-
-            DialogsManager.ShowDialog(null, new ListSelectionDialog(
-                $"管理收藏服务器: {server.Name}",
-                menuItems.ToArray(),
-                64f, // itemSize
-                (object item) => (string)item, // itemToStringConverter
-                delegate (object selectedItem)
-                {
-                    string selectedOption = (string)selectedItem;
-                    switch (selectedOption)
-                    {
-                        case "连接服务器":
-                            ConnectToServer(server);
-                            break;
-                        case "移除收藏":
-                            RemoveFavoriteServer(server);
-                            break;
-                        default:
-                            // 什么都不做
-                            break;
-                    }
-                }
-            ));
-        }
-
-        /// <summary>
-        /// 移除收藏服务器
-        /// </summary>
-        private void RemoveFavoriteServer(SimpleServer server)
-        {
-            try
-            {
-                // 确认对话框
-                DialogsManager.ShowDialog(null, new MessageDialog(
-                    "确认移除",
-                    $"确定要从收藏中移除服务器 \"{server.Name}\" 吗？",
-                    "确定",
-                    "取消",
-                    delegate (MessageDialogButton result)
-                    {
-                        if (result == MessageDialogButton.Button1)
-                        {
-                            // 使用收藏管理器移除服务器
-                            if (FavoriteServerManager.RemoveFromFavorites(m_servers, server))
-                            {
-                                // 更新UI显示
-                                UpdateServersList();
-                            }
-                        }
-                    }
-                ));
-            }
-            catch (Exception ex)
-            {
-                Log.Error($"移除收藏服务器失败: {ex.Message}");
-                DialogsManager.ShowDialog(null, new MessageDialog("错误", "移除收藏失败", "确定", null, null));
             }
         }
 
@@ -269,6 +194,7 @@ namespace Game
                 }
                 else
                 {
+                    // 按理来说应该没有这项的
                     return 4; // 离线本地服务器
                 }
             }
