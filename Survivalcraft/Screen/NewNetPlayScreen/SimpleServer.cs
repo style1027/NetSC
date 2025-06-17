@@ -32,6 +32,7 @@ namespace Game
         public bool HasPassword { get; set; } = false;
         public long Ping { get; set; } = 0;
         public bool IsFavorite { get; set; } = false;  // 是否为收藏服务器
+        public bool IsLocalDiscovered { get; set; } = false;  // 是否为本地发现的服务器
 
         public override string ToString()
         {

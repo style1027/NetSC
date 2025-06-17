@@ -23,6 +23,9 @@ namespace Game
         // 服务器检查器
         private ServerChecker m_serverChecker;
 
+        // 本地发现状态
+        private bool m_isDiscoveringLocal = false;
+
         // 窄屏模式检测
         private bool m_isNarrowScreen = false;
 
@@ -79,9 +82,10 @@ namespace Game
 
             // 开始逐个检查服务器
             m_serverChecker.StartServerChecking(m_servers);
+
+            // 启动本地房间发现
+            StartLocalDiscovery();
         }
-
-
 
         private Widget CreateServerWidget(object item)
         {
@@ -237,6 +241,49 @@ namespace Game
             m_isNarrowScreen = false; // 默认为宽屏模式
         }
 
+        /// <summary>
+        /// 获取服务器排序优先级
+        /// 优先级顺序：收藏 > 本地发现 > 在线普通服务器 > 离线普通服务器
+        /// </summary>
+        private int GetServerSortPriority(SimpleServer server)
+        {
+            // 收藏服务器优先级最高
+            if (server.IsFavorite)
+            {
+                if (server.State == ServerState.Online)
+                {
+                    return 1; // 在线收藏服务器
+                }
+                else
+                {
+                    return 2; // 离线收藏服务器
+                }
+            }
+
+            // 本地发现服务器次之
+            if (server.IsLocalDiscovered)
+            {
+                if (server.State == ServerState.Online)
+                {
+                    return 3; // 在线本地服务器
+                }
+                else
+                {
+                    return 4; // 离线本地服务器
+                }
+            }
+
+            // 普通服务器最后
+            if (server.State == ServerState.Online)
+            {
+                return 5; // 在线普通服务器
+            }
+            else
+            {
+                return 6; // 离线普通服务器
+            }
+        }
+
         private void UpdateServersList()
         {
             try
@@ -248,8 +295,7 @@ namespace Game
                     CheckIsNarrowScreen();
                     // 只显示在线和离线状态的服务器，不显示未知和检查中状态
                     var displayServers = m_servers.Where(s => s.State == ServerState.Online || s.State == ServerState.Offline)
-                                                  .OrderBy(s => s.IsFavorite ? 0 : 1) // 收藏服务器排在最前面
-                                                  .ThenBy(s => s.State == ServerState.Online ? 0 : 1) // 然后按在线状态排序
+                                                  .OrderBy(s => GetServerSortPriority(s)) // 按优先级排序
                                                   .ToList();
 
                     // 获取当前显示的服务器列表
@@ -469,9 +515,29 @@ namespace Game
 
 
 
+        /// <summary>
+        /// 启动本地房间发现
+        /// </summary>
+        private void StartLocalDiscovery()
+        {
+            if (m_isDiscoveringLocal)
+            {
+                return; // 已经在发现中，避免重复启动
+            }
+
+            m_isDiscoveringLocal = true;
+            Log.Information("开始本地房间发现...");
+
+            m_serverChecker.DiscoverLocalServers(m_servers, () =>
+            {
+                m_isDiscoveringLocal = false;
+                Log.Information("本地房间发现完成");
+            });
+        }
+
         private void OnRefreshClicked()
         {
-            // 刷新功能 - 重新检查所有服务器
+            // 刷新功能 - 重新检查所有服务器并重新发现本地房间
             InitializeServersFromConfig();
         }
 

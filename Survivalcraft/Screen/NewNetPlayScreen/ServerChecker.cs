@@ -5,6 +5,7 @@ using LiteNetLib;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Net;
 using System.Threading;
 
@@ -184,6 +185,126 @@ namespace Game
 
             checkThread.Start();
             m_runningTasks.Add(checkThread);
+        }
+
+        /// <summary>
+        /// 发现本地局域网服务器
+        /// </summary>
+        public void DiscoverLocalServers(List<SimpleServer> servers, Action onCompleted = null)
+        {
+            var discoveryThread = new Thread(() =>
+            {
+                var listener = new EventBasedNetListener();
+                var net = new NetManager(listener) { ReuseAddress = true };
+                bool received = false;
+
+                try
+                {
+                    net.UnconnectedMessagesEnabled = true;
+                    net.Start();
+                    var stopwatch = Stopwatch.StartNew();
+
+                    listener.NetworkReceiveUnconnectedEvent += (ep, reader, messageType) =>
+                    {
+                        if (ep.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork)
+                            return;
+
+                        try
+                        {
+                            ServerInfoPackage serverInfoPackage = PackageManager.DecodePackage<ServerInfoPackage>(null, reader, null, null, ep);
+
+                            // 检查是否已存在该服务器
+                            string serverAddress = $"{ep.Address}:{ep.Port}";
+                            var existingServer = servers.FirstOrDefault(s => s.HasSameAddress(serverAddress));
+
+                            if (existingServer == null)
+                            {
+                                // 创建新的本地发现服务器
+                                var localServer = new SimpleServer
+                                {
+                                    Name = $"本地房间 {ep.Address}",
+                                    Address = serverAddress,
+                                    State = ServerState.Online,
+                                    IsLocalDiscovered = true,
+                                    Ping = stopwatch.ElapsedMilliseconds,
+                                    PlayerCount = serverInfoPackage.m_clientCount,
+                                    MaxPlayerCount = serverInfoPackage.m_maxPlayerCount,
+                                    GameMode = serverInfoPackage.m_gameMode,
+                                    TimeOfDay = serverInfoPackage.m_timeOfDay,
+                                    Season = serverInfoPackage.Season,
+                                    TimeOfSeason = serverInfoPackage.TimeOfSeason,
+                                    HasPassword = serverInfoPackage.m_needPasswd,
+                                    IsNeedLoginCommunity = serverInfoPackage.m_needLogin,
+                                    Version = serverInfoPackage.m_version
+                                };
+
+                                lock (m_updateLock)
+                                {
+                                    servers.Add(localServer);
+                                }
+
+                                Log.Information($"发现本地服务器: {serverAddress}");
+                            }
+                            else if (!existingServer.IsLocalDiscovered)
+                            {
+                                // 更新现有服务器为本地发现
+                                lock (m_updateLock)
+                                {
+                                    existingServer.IsLocalDiscovered = true;
+                                    existingServer.State = ServerState.Online;
+                                    existingServer.Ping = stopwatch.ElapsedMilliseconds;
+                                    existingServer.PlayerCount = serverInfoPackage.m_clientCount;
+                                    existingServer.MaxPlayerCount = serverInfoPackage.m_maxPlayerCount;
+                                    existingServer.GameMode = serverInfoPackage.m_gameMode;
+                                    existingServer.TimeOfDay = serverInfoPackage.m_timeOfDay;
+                                    existingServer.Season = serverInfoPackage.Season;
+                                    existingServer.TimeOfSeason = serverInfoPackage.TimeOfSeason;
+                                    existingServer.HasPassword = serverInfoPackage.m_needPasswd;
+                                    existingServer.IsNeedLoginCommunity = serverInfoPackage.m_needLogin;
+                                    existingServer.Version = serverInfoPackage.m_version;
+                                }
+
+                                Log.Information($"更新服务器为本地发现: {serverAddress}");
+                            }
+
+                            received = true;
+                            // 触发状态更新事件
+                            OnServerStatusUpdated?.Invoke();
+                        }
+                        catch (Exception ex)
+                        {
+                            Log.Error($"处理本地服务器发现失败: {ex.Message}");
+                        }
+                    };
+
+                    // 发送广播请求
+                    NetNode.SendWriterFromPackage(net, new IPackage[] { new ServerInfoPackage(true) }, null);
+
+                    // 等待2秒收集本地服务器响应
+                    while (stopwatch.ElapsedMilliseconds < 2000)
+                    {
+                        net.PollEvents();
+                        Thread.Sleep(1);
+                    }
+
+                    Log.Information($"本地服务器发现完成，耗时: {stopwatch.ElapsedMilliseconds}ms");
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"本地服务器发现失败: {ex.Message}");
+                }
+                finally
+                {
+                    net.Stop();
+                    onCompleted?.Invoke();
+                }
+            })
+            {
+                IsBackground = true
+            };
+
+            discoveryThread.Start();
+            m_runningTasks.Add(discoveryThread);
         }
 
         /// <summary>

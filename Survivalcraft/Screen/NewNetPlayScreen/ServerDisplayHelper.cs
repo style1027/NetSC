@@ -150,6 +150,10 @@ namespace Game
             {
                 return new Color(255, 215, 0); // 金色
             }
+            else if (server.IsLocalDiscovered)
+            {
+                return new Color(0, 215, 255); // 青蓝色 - 本地发现的服务器
+            }
             else
             {
                 // 普通服务器
