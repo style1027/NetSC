@@ -452,6 +452,7 @@
     <Compile Include="Game\GetMachineID.cs" />
     <Compile Include="Game\IntervalUtils.cs" />
     <Compile Include="Game\LeavesParticleSystem.cs" />
+    <Compile Include="Managers\DimensionManager.cs" />
     <Compile Include="Game\PathRenderer.cs" />
     <Compile Include="Game\Season.cs" />
     <Compile Include="Game\SkyPrimitiveRender.cs" />
