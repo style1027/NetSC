@@ -97,38 +97,67 @@ namespace TerminalEntry
             if (ScreensManager.CurrentScreen is PlayScreen playScreen)
             {
                 // 检查是否存在AutorunWorldDirectory.txt文件
-                if (File.Exists("AutorunWorldDirectory.txt"))
+                string autorunFilePath = "AutorunWorldDirectory.txt";
+                if (!File.Exists(autorunFilePath))
                 {
-                    // 读取文件内容，获取存档路径
-                    string worldPath = File.ReadAllText("AutorunWorldDirectory.txt").Trim();
-                    // 加载指定的存档
-                    playScreen.Play(WorldsManager.GetWorldInfo(worldPath));
+                    // 如果文件不存在，创建一个空文件
+                    File.Create(autorunFilePath).Dispose();
                 }
-                else if (param.Count > 0)
+
+                // 读取文件内容
+                string worldPath = File.ReadAllText(autorunFilePath).Trim();
+
+                // 检查文件内容是否为空
+                if (!string.IsNullOrWhiteSpace(worldPath))
                 {
-                    // 处理通过参数传递的world=1形式的存档加载
-                    foreach (var item in param)
+                    // 如果文件内容不为空，尝试加载指定的存档路径
+                    if (worldPath.StartsWith("app:/"))
                     {
-                        string[] arr = item.Split(new char[] { '=' });
-                        if (arr.Length == 2 && arr[0] == "world")
+                        // 加载路径
+                        var worldInfo = WorldsManager.GetWorldInfo(worldPath);
+                        if (worldInfo != null)
                         {
-                            int position;
-                            if (int.TryParse(arr[1], out position) && position > 0)
+                            playScreen.Play(worldInfo);
+                        }
+                        else
+                        {
+                            Log.Information("无效的存档路径: " + worldPath);
+                        }
+                    }
+                    else
+                    {
+                        Log.Information("无效的存档路径: " + worldPath);
+                    }
+                }
+
+                // 如果文件为空，或者路径无效，则检查参数列表
+                if (string.IsNullOrWhiteSpace(worldPath) || !worldPath.StartsWith("app:/") || WorldsManager.GetWorldInfo(worldPath) == null)
+                {
+                    if (param.Count > 0)
+                    {
+                        foreach (var item in param)
+                        {
+                            string[] arr = item.Split(new char[] { '=' });
+                            if (arr.Length == 2 && arr[0] == "world")
                             {
-                                position -= 1; // 数组索引从0开始
-                                WorldsManager.UpdateWorldsList();
-                                if (position < WorldsManager.WorldInfos.Count)
+                                int position;
+                                if (int.TryParse(arr[1], out position) && position > 0)
                                 {
-                                    playScreen.Play(WorldsManager.WorldInfos[position]);
-                                }
-                                else
-                                {
-                                    Log.Information("不存在的存档坐标: " + position);
+                                    position -= 1; // 数组索引从0开始
+                                    WorldsManager.UpdateWorldsList();
+                                    if (position < WorldsManager.WorldInfos.Count)
+                                    {
+                                        playScreen.Play(WorldsManager.WorldInfos[position]);
+                                    }
+                                    else
+                                    {
+                                        Log.Information("不存在的存档坐标: " + position);
+                                    }
                                 }
                             }
                         }
+                        param.Clear();
                     }
-                    param.Clear();
                 }
             }
         }
