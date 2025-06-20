@@ -40,7 +40,7 @@ namespace Game.IPC.Examples
                 await dimensionManager.CreateDimensionAsync("end", "末地");
 
                 // 4. 向维度发送不同类型的消息
-                
+
                 // 发送玩家数据同步消息
                 var playerMessage = IpcHelper.CreatePlayerDataMessage(
                     "GameServer",
@@ -100,8 +100,8 @@ namespace Game.IPC.Examples
             try
             {
                 // 创建自定义管道名称
-                string pipeName = IpcHelper.GeneratePipeName("CustomGame", "ModSystem");
-                
+                string pipeName = IpcHelper.GeneratePipeName("CustomGame" + "ModSystem");
+
                 // 创建服务器（模拟游戏主进程）
                 using (var server = new IpcServer(pipeName))
                 {
@@ -109,7 +109,7 @@ namespace Game.IPC.Examples
                     server.MessageReceived += async (clientId, message) =>
                     {
                         Log.Information($"游戏主进程收到消息: {message.Content}");
-                        
+
                         // 根据消息类型进行不同处理
                         switch (message.Type)
                         {
@@ -118,14 +118,14 @@ namespace Game.IPC.Examples
                                 var response = message.CreateResponse("命令执行成功");
                                 await server.SendMessageAsync(clientId, response);
                                 break;
-                                
+
                             case IpcCommandType.PlayerDataSync:
                                 if (message is PlayerDataMessage playerMsg)
                                 {
                                     Log.Information($"处理玩家数据: {playerMsg.PlayerName} - {playerMsg.Action}");
                                 }
                                 break;
-                                
+
                             case IpcCommandType.WorldDataSync:
                                 if (message is WorldDataMessage worldMsg)
                                 {
@@ -148,7 +148,7 @@ namespace Game.IPC.Examples
                         if (await client.ConnectAsync())
                         {
                             // 发送各种类型的消息
-                            
+
                             // 1. 发送执行命令
                             var executeMessage = new IpcMessage
                             {
@@ -207,12 +207,12 @@ namespace Game.IPC.Examples
             try
             {
                 string pipeName = IpcHelper.GeneratePipeName("ErrorTest");
-                
+
                 using (var client = new IpcClient(pipeName + "_Client_0", "ErrorTestClient"))
                 {
                     // 尝试连接到不存在的服务器
                     bool connected = await client.ConnectAsync(2000); // 2秒超时
-                    
+
                     if (!connected)
                     {
                         Log.Warning("连接失败，这是预期的结果");
@@ -230,7 +230,7 @@ namespace Game.IPC.Examples
                                 {
                                     throw new InvalidOperationException("模拟的处理错误");
                                 }
-                                
+
                                 var response = message.CreateResponse("处理成功");
                                 await server.SendMessageAsync(clientId, response);
                             }
@@ -289,10 +289,10 @@ namespace Game.IPC.Examples
         {
             await DemonstrateGameIpcUsage();
             await Task.Delay(1000);
-            
+
             await DemonstrateCustomIpcClient();
             await Task.Delay(1000);
-            
+
             await DemonstrateErrorHandling();
         }
     }

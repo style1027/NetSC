@@ -482,6 +482,7 @@
     <Compile Include="IPC\IpcHelper.cs" />
     <Compile Include="IPC\Examples\IpcTestExample.cs" />
     <Compile Include="IPC\Examples\SimpleIpcExample.cs" />
+    <Compile Include="Managers\IPCManager.cs" />
     <Compile Include="Managers\ShaderCodeManager.cs" />
     <Compile Include="ModsManager\FastDebugModEntity.cs" />
     <Compile Include="ModsManager\JsonModelReader.cs" />

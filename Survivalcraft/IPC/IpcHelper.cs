@@ -208,9 +208,9 @@ namespace Game.IPC
         /// <summary>
         /// 生成管道名称
         /// </summary>
-        public static string GeneratePipeName(string baseName, string suffix = null)
+        public static string GeneratePipeName(string suffix = null)
         {
-            var pipeName = $"SurvivalCraft_IPC_{baseName}";
+            var pipeName = $"SurvivalCraft_IPC";
             if (!string.IsNullOrEmpty(suffix))
             {
                 pipeName += $"_{suffix}";

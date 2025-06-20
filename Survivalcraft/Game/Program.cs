@@ -75,7 +75,11 @@ namespace Game
                     // Check for --NOGUI command line argument
                     if (c.Equals("--NOGUI", StringComparison.OrdinalIgnoreCase))
                     {
-                        Engine.GUIManager.IsNoGUIMode = true;
+                        GUIManager.IsNoGUIMode = true;
+                    }
+                    if (c.Equals("--IPCLIENT", StringComparison.OrdinalIgnoreCase))
+                    {
+                        IPCManager.IsIPClient = true;
                     }
                 }
             }
@@ -124,7 +128,6 @@ namespace Game
 				e.IsHandled = true;
 			};
             ScreensManager.OnEnterScreen += AutoEnterServer.EnterServer;
-            IPC.Examples.IpcTestExample.RunAllTests();
 
 #if DEBUG
             Window.Run(480, 320, WindowMode.Resizable, "[Debug]生存战争2.4联机" + ProjectNet.Server_Version);
@@ -173,6 +176,7 @@ namespace Game
 			ExternalContentManager.Initialize();
 			ContentManager.Initialize();
 			ScreensManager.Initialize();
+            IPCManager.Initialize();
 
 #if NOGUI
             Game.Server.ServerManager.Initialize();
