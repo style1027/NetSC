@@ -80,7 +80,8 @@ namespace Game.NetWork.Packages
                     Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{From.IPPoint}]用户[缓存]登录名称[{nickname}]，社区ID[{communityAccountId}]");
                     AcceptAclient(token, netNode, ConnectionError, useExternalPassword, saveKey);
                 }
-                else {
+                else
+                {
                     var header = new Dictionary<string, string> { { "Content-Type", "application/x-www-form-urlencoded" } };
                     var postData = WebManager.UrlParametersToStream(new Dictionary<string, string>() { { "user", m_user }, { "token", key }, { "client_ip", From.IPPoint.ToString() }, { "server_ip", CommonLib.GetInnerIp() } });
                     WebManager.Post(SchubExternalContentProvider.GetPath("/com/checkUser_t"), null, header, postData, new CancellableProgress(), data =>
@@ -105,7 +106,7 @@ namespace Game.NetWork.Packages
                                 nickname = "Anonymous_" + (new Engine.Random()).Int(10000, 99999);
                             }
                             Log.Information($"{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}[{From.IPPoint}]用户登录名称[{nickname}]，社区ID[{communityAccountId}]");
-                           
+
 #if NOGUI
                             if (Server.BanEventManager.IsBan(nickname, communityAccountId, m_password, From.Request.RemoteEndPoint.Address.ToString(), netNode, From, out bool UseExternalPassword) == true)
                             {
@@ -168,9 +169,6 @@ namespace Game.NetWork.Packages
                 if (CommonLib.Net.Self.GUID == guid)
                 {
                     ConnectionError.AppendLine("客户端和服务器token相同");
-                    // 创建并发送 ShowTokenMatchDialogPackage 数据包                   
-                    var showTokenMatchDialogPackage = new ShowTokenMatchDialogPackage(token);
-                    netNode.SendWriterFromPackage(showTokenMatchDialogPackage, From.Request, true);
                 }
                 else if (modInfos.Count != mList.Count)
                 {
@@ -215,10 +213,25 @@ namespace Game.NetWork.Packages
                 }
                 else if (!string.IsNullOrEmpty(pwd2))
                 {
+#if NOGUI
+                    // 使用自定义密码验证接口
+                    if (Server.Event.PasswordValidationEventManager.ValidatePassword(m_password, pwd2, useExternalPassword, nickname, communityAccountId, From.Request.RemoteEndPoint.Address.ToString(), netNode, From, out string customErrorMessage))
+                    {
+                        if (!string.IsNullOrEmpty(customErrorMessage))
+                        {
+                            ConnectionError.AppendLine(customErrorMessage);
+                        }
+                    }
+                    else if (!useExternalPassword && m_password != pwd2)
+                    {
+                        ConnectionError.AppendLine("房间密码验证错误");
+                    }
+#else
                     if (!useExternalPassword && m_password != pwd2)
                     {
                         ConnectionError.AppendLine("房间密码验证错误");
                     }
+#endif
                 }
                 else if (string.IsNullOrEmpty(token))
                 {
@@ -237,7 +250,7 @@ namespace Game.NetWork.Packages
                 {
                     netNode.pendingPeer = From.Request.Accept();
                     Client AddClient = netNode.CreateClient(netNode.pendingPeer, m_tmp_token, guid, communityAccountId, nickname);
-                    var clientPackage = new ClientPackage(AddClient.ID,AddClient.TokenId, AddClient.GUID, AddClient.CommunityAccountId, AddClient.Nickname);
+                    var clientPackage = new ClientPackage(AddClient.ID, AddClient.TokenId, AddClient.GUID, AddClient.CommunityAccountId, AddClient.Nickname);
                     foreach (var c in netNode.Peers)
                     {
 #if DEBUG

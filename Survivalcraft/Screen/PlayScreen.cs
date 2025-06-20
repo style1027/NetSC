@@ -94,8 +94,7 @@ namespace Game
 #if NOGUI
 
 				var alertDialog = new AlertDialog("提示", "是否创建服务器\n\n服务器地址 " + CommonLib.GetInnerIp() + ":" + SettingsManager.ServerPort, "是", "否", () => {
-					var info = (WorldInfo)(m_worldsListWidget.SelectedItem);
-					info.WorldSettings.RunServer = true;
+                    ((WorldInfo)(m_worldsListWidget.SelectedItem)).WorldSettings.RunServer = true;
                     Play(m_worldsListWidget.SelectedItem);
                 }, DialogsManager.HideAllDialogs);
                 DialogsManager.ShowDialog(null, alertDialog);
