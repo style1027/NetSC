@@ -961,7 +961,7 @@ namespace TerminalEntry
 
             string loginFilePath = "login_info.txt";
 
-            // 自动生成文件逻辑不变
+            // 如果文件不存在，自动创建并让用户手动输入一次
             if (!File.Exists(loginFilePath))
             {
                 string defaultUser = "default_username";
@@ -972,21 +972,24 @@ namespace TerminalEntry
                 try
                 {
                     File.WriteAllText(loginFilePath, content);
-                    Console.WriteLine($"自动生成的登录信息文件已创建：{loginFilePath}");
-                    Console.WriteLine("请修改该文件中的用户名、密码和验证码（如果需要），然后重新运行程序。");
-                    Console.ReadKey();
-                    Environment.Exit(0);
+                    Console.WriteLine($"已创建登录信息模板文件：{loginFilePath}");
+                    Console.WriteLine("请输入一次用户名、密码（验证码可空）以进行登录（成功后将自动保存）。");
+                    //立刻让用户手动输入一次
+                    TryLoginFromFileOrPrompt(loginFilePath, true);
+                    return; // 防止下面再调用一次
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine($"创建登录信息文件时出错：{e.Message}");
+                    Console.WriteLine($"创建文件出错：{e.Message}");
                     Console.ReadKey();
                     Environment.Exit(0);
                 }
             }
 
+            // 文件已存在，正常尝试自动登录
             TryLoginFromFileOrPrompt(loginFilePath, false);
         }
+
 
         // 新增方法：尝试登录逻辑
         private static void TryLoginFromFileOrPrompt(string loginFilePath, bool isRetry)
@@ -1118,6 +1121,11 @@ namespace TerminalEntry
                         else
                         {
                             Console.WriteLine("登录验证异常：" + e.Message);
+
+                            if (e.Message.Contains("NameResolutionFailure") || e.Message.Contains("No such host"))
+                                Console.WriteLine("提示：无法连接服务器，请检查网络或服务地址是否正确。");
+                            else if (e.Message.Contains("Timeout"))
+                                Console.WriteLine("提示：连接超时，服务器可能繁忙或您的网络不稳定。");
                             Console.ReadKey();
                             Environment.Exit(0);
                         }
