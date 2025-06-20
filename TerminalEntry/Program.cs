@@ -959,73 +959,81 @@ namespace TerminalEntry
             if (!IsCheckLogin) return;
             if (GetSettingValue() == ModsManager.GetMd5(GetMachineID.GetMachineGuid() + "yan")) return;
 
-            string loginFilePath = "login_info.txt"; // 指定登录信息文件的路径为当前目录下的login_info.txt
+            string loginFilePath = "login_info.txt";
 
+            // 自动生成文件逻辑不变
             if (!File.Exists(loginFilePath))
             {
-                // 自动生成login_info.txt文件
                 string defaultUser = "default_username";
                 string defaultPass = "default_password";
-                string defaultCode = ""; // 默认验证码为空
+                string defaultCode = "";
 
                 string content = $"user={defaultUser}\npass={defaultPass}\ncode={defaultCode}";
-
                 try
                 {
                     File.WriteAllText(loginFilePath, content);
                     Console.WriteLine($"自动生成的登录信息文件已创建：{loginFilePath}");
                     Console.WriteLine("请修改该文件中的用户名、密码和验证码（如果需要），然后重新运行程序。");
                     Console.ReadKey();
-                    System.Environment.Exit(0);
+                    Environment.Exit(0);
                 }
                 catch (Exception e)
                 {
                     Console.WriteLine($"创建登录信息文件时出错：{e.Message}");
                     Console.ReadKey();
-                    System.Environment.Exit(0);
+                    Environment.Exit(0);
                 }
             }
 
+            TryLoginFromFileOrPrompt(loginFilePath, false);
+        }
+
+        // 新增方法：尝试登录逻辑
+        private static void TryLoginFromFileOrPrompt(string loginFilePath, bool isRetry)
+        {
             try
             {
-                string[] lines = File.ReadAllLines(loginFilePath);
-                string userno = "";
-                string password = "";
-                string code = ""; // 验证码
+                string userno = "", password = "", code = "";
 
-                foreach (string line in lines)
+                if (!isRetry)
                 {
-                    string[] parts = line.Split('=');
-                    if (parts.Length == 2)
+                    // 读取 login_info.txt 文件
+                    string[] lines = File.ReadAllLines(loginFilePath);
+                    foreach (string line in lines)
                     {
-                        switch (parts[0].Trim().ToLower())
+                        string[] parts = line.Split('=');
+                        if (parts.Length == 2)
                         {
-                            case "user":
-                                userno = parts[1].Trim();
-                                break;
-                            case "pass":
-                                password = parts[1].Trim();
-                                break;
-                            case "code":
-                                code = parts[1].Trim();
-                                break;
+                            switch (parts[0].Trim().ToLower())
+                            {
+                                case "user": userno = parts[1].Trim(); break;
+                                case "pass": password = parts[1].Trim(); break;
+                                case "code": code = parts[1].Trim(); break;
+                            }
                         }
                     }
+                }
+                else
+                {
+                    Console.WriteLine("请输入用户名:");
+                    userno = Console.ReadLine()?.Trim() ?? "";
+                    Console.WriteLine("请输入密码:");
+                    password = Console.ReadLine()?.Trim() ?? "";
+                    Console.WriteLine("请输入验证码（如无则直接回车）:");
+                    code = Console.ReadLine()?.Trim() ?? "";
                 }
 
                 if (!string.IsNullOrEmpty(userno) && !string.IsNullOrEmpty(password))
                 {
                     var para = new Dictionary<string, string>
-            {
-                { "user", userno },
-                { "pass", password }
-            };
-                    if (!string.IsNullOrEmpty(code))
-                    {
-                        para.Add("code", code);
-                    }
+     {
+         { "user", userno },
+         { "pass", password }
+     };
+                    if (!string.IsNullOrEmpty(code)) para.Add("code", code);
 
-                    WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/com/api/login", para, null, new MemoryStream(), new CancellableProgress(), delegate (byte[] result)
+                    WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/com/api/login", para, null, new MemoryStream(), new CancellableProgress(),
+                    result =>
                     {
                         try
                         {
@@ -1039,47 +1047,78 @@ namespace TerminalEntry
                                 {
                                     Console.WriteLine("身份验证通过");
                                     ScreensManager.OnEnterScreen += WriteOnlineAccessToken;
+
+                                    // 如果是手动输入，保存信息到 login_info.txt
+                                    if (isRetry)
+                                    {
+                                        try
+                                        {
+                                            string saveContent = $"user={userno}\npass={password}\ncode={code}";
+                                            File.WriteAllText(loginFilePath, saveContent);
+                                            Console.WriteLine("已将登录信息保存到 login_info.txt");
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            Console.WriteLine("保存登录信息失败：" + ex.Message);
+                                        }
+                                    }
                                 }
                                 else
                                 {
                                     Console.WriteLine("身份验证失败，已终止程序");
                                     Console.ReadKey();
-                                    System.Environment.Exit(0);
+                                    Environment.Exit(0);
                                 }
                             }
                             else
                             {
-                                string msg = json["msg"].ToString();
-                                Console.WriteLine(msg + "，已终止程序");
-                                Console.ReadKey();
-                                System.Environment.Exit(0);
+                                if (!isRetry)
+                                {
+                                    Console.WriteLine("自动登录失败，您可以手动输入登录信息。");
+                                    TryLoginFromFileOrPrompt(loginFilePath, true);
+                                }
+                                else
+                                {
+                                    Console.WriteLine(json["msg"].ToString() + "，已终止程序");
+                                    Console.ReadKey();
+                                    Environment.Exit(0);
+                                }
                             }
                         }
                         catch (Exception e)
                         {
-                            Console.WriteLine("接口处理异常，已终止程序：" + e.Message);
+                            Console.WriteLine("接口处理异常：" + e.Message);
                             Console.ReadKey();
-                            System.Environment.Exit(0);
+                            Environment.Exit(0);
                         }
-                    }, delegate (Exception e)
+                    },
+                    e =>
                     {
-                        Console.WriteLine("登录验证异常，已终止程序");
-                        Console.ReadKey();
-                        System.Environment.Exit(0);
+                        if (!isRetry)
+                        {
+                            Console.WriteLine("自动登录失败，您可以手动输入登录信息。");
+                            TryLoginFromFileOrPrompt(loginFilePath, true);
+                        }
+                        else
+                        {
+                            Console.WriteLine("登录验证异常：" + e.Message);
+                            Console.ReadKey();
+                            Environment.Exit(0);
+                        }
                     });
                 }
                 else
                 {
-                    Console.WriteLine("登录信息文件格式错误，缺少用户名或密码");
+                    Console.WriteLine("用户名或密码为空");
                     Console.ReadKey();
-                    System.Environment.Exit(0);
+                    Environment.Exit(0);
                 }
             }
             catch (Exception e)
             {
-                Console.WriteLine("读取登录信息文件时出错：" + e.Message);
+                Console.WriteLine("读取登录信息失败：" + e.Message);
                 Console.ReadKey();
-                System.Environment.Exit(0);
+                Environment.Exit(0);
             }
         }
 
