@@ -280,8 +280,8 @@ namespace Game
                     // 发送广播请求
                     NetNode.SendWriterFromPackage(net, new IPackage[] { new ServerInfoPackage(true) }, null);
 
-                    // 等待2秒收集本地服务器响应
-                    while (stopwatch.ElapsedMilliseconds < 2000)
+                    // 等待0.5秒收集本地服务器响应
+                    while (stopwatch.ElapsedMilliseconds < 500)
                     {
                         net.PollEvents();
                         Thread.Sleep(1);

@@ -32,6 +32,11 @@ namespace Game
         // 防止多线程同时更新UI的锁
         private readonly object m_updateLock = new object();
 
+        // 批量更新控制
+        private volatile bool m_batchUpdateMode = false;
+        private volatile bool m_localDiscoveryCompleted = false;
+        private DateTime m_batchUpdateStartTime;
+
         public NewNetPlayScreen()
         {
             // 加载UI布局
@@ -46,7 +51,7 @@ namespace Game
 
             // 初始化服务器检查器
             m_serverChecker = new ServerChecker();
-            m_serverChecker.OnServerStatusUpdated += UpdateServersList;
+            m_serverChecker.OnServerStatusUpdated += OnServerStatusUpdated;
 
             // 设置列表项工厂
             m_serversListWidget.ItemWidgetFactory = CreateServerWidget;
@@ -78,10 +83,26 @@ namespace Game
                 }
             }
 
-            UpdateServersList();
+            Log.Information($"已加载 {m_servers.Count} 个服务器（收藏: {favoriteServers.Count}, 硬编码: {hardcodedServers.Count}）");
+
+            // 启用批量更新模式 - 等所有服务器检查完成后再显示
+            m_batchUpdateMode = true;
+            m_localDiscoveryCompleted = false;
+            m_batchUpdateStartTime = DateTime.Now;
+
+            // 清空当前列表，显示加载状态
+            m_serversListWidget.ClearItems();
 
             // 开始逐个检查服务器
-            m_serverChecker.StartServerChecking(m_servers);
+            if (m_servers.Count > 0)
+            {
+                Log.Information($"启动批量更新模式，等待服务器检查完成（初始: {m_servers.Count} 个）");
+                m_serverChecker.StartServerChecking(m_servers);
+            }
+            else
+            {
+                Log.Information("启动批量更新模式，暂无服务器");
+            }
 
             // 启动本地房间发现
             StartLocalDiscovery();
@@ -217,48 +238,57 @@ namespace Game
                 // 使用锁防止多线程同时更新UI
                 lock (m_updateLock)
                 {
-                    // 检查是否宽屏模式
-                    CheckIsNarrowScreen();
-                    // 只显示在线和离线状态的服务器，不显示未知和检查中状态
-                    var displayServers = m_servers.Where(s => s.State == ServerState.Online || s.State == ServerState.Offline)
-                                                  .OrderBy(s => GetServerSortPriority(s)) // 按优先级排序
-                                                  .ToList();
-
-                    // 获取当前显示的服务器列表
-                    var currentItems = new List<SimpleServer>();
-                    try
-                    {
-                        currentItems = m_serversListWidget.Items.Cast<SimpleServer>().ToList();
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Warning($"获取当前服务器列表失败: {ex.Message}");
-                        currentItems = new List<SimpleServer>();
-                    }
-
-                    // 保存当前选中的服务器
-                    var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
-
-                    m_serversListWidget.ClearItems();
-                    foreach (var server in displayServers)
-                    {
-                        m_serversListWidget.AddItem(server);
-                    }
-
-                    // 恢复选中状态
-                    if (selectedServer != null)
-                    {
-                        var restoredServer = displayServers.FirstOrDefault(s => s.HasSameAddress(selectedServer.Address));
-                        if (restoredServer != null)
-                        {
-                            m_serversListWidget.SelectedItem = restoredServer;
-                        }
-                    }
+                    PerformServerListUpdate();
                 }
             }
             catch (Exception ex)
             {
                 Log.Error($"更新服务器列表失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 执行实际的服务器列表更新
+        /// </summary>
+        private void PerformServerListUpdate()
+        {
+            // 检查是否宽屏模式
+            CheckIsNarrowScreen();
+
+            // 只显示在线和离线状态的服务器，不显示未知和检查中状态
+            var displayServers = m_servers.Where(s => s.State == ServerState.Online || s.State == ServerState.Offline)
+                                          .OrderBy(s => GetServerSortPriority(s)) // 按优先级排序
+                                          .ToList();
+
+            // 获取当前显示的服务器列表
+            var currentItems = new List<SimpleServer>();
+            try
+            {
+                currentItems = m_serversListWidget.Items.Cast<SimpleServer>().ToList();
+            }
+            catch (Exception ex)
+            {
+                Log.Warning($"获取当前服务器列表失败: {ex.Message}");
+                currentItems = new List<SimpleServer>();
+            }
+
+            // 保存当前选中的服务器
+            var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
+
+            m_serversListWidget.ClearItems();
+            foreach (var server in displayServers)
+            {
+                m_serversListWidget.AddItem(server);
+            }
+
+            // 恢复选中状态
+            if (selectedServer != null)
+            {
+                var restoredServer = displayServers.FirstOrDefault(s => s.HasSameAddress(selectedServer.Address));
+                if (restoredServer != null)
+                {
+                    m_serversListWidget.SelectedItem = restoredServer;
+                }
             }
         }
 
@@ -287,11 +317,14 @@ namespace Game
                 OnExitClicked();
             }
 
+            // 检查批量更新是否完成
+            if (m_batchUpdateMode)
+            {
+                CheckBatchUpdateCompletion();
+            }
+
             // 更新创建房间按钮状态（动态显示收藏功能）
             UpdateCreateRoomButton();
-
-            // 更新状态提示
-            UpdateStatusHint();
         }
 
         private void UpdateCreateRoomButton()
@@ -336,38 +369,6 @@ namespace Game
                 {
                     rectangle.CenterColor = new Color(50, 150, 35);
                     rectangle.BevelColor = new Color(50, 150, 35);
-                }
-            }
-        }
-
-        private void UpdateStatusHint()
-        {
-            // 查找状态提示标签（如果存在）
-            var statusHintLabel = Children.Find<LabelWidget>("StatusHint", false);
-            if (statusHintLabel != null)
-            {
-                var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
-                if (selectedServer != null)
-                {
-                    if (selectedServer.IsFavorite)
-                    {
-                        statusHintLabel.Text = $"已选择收藏服务器: {selectedServer.Name} - 再次点击显示管理菜单";
-                    }
-                    else
-                    {
-                        if (selectedServer.State == ServerState.Online)
-                        {
-                            statusHintLabel.Text = $"已选择服务器: {selectedServer.Name} - 再次点击连接服务器";
-                        }
-                        else
-                        {
-                            statusHintLabel.Text = $"已选择服务器: {selectedServer.Name} - 服务器不在线，无法连接";
-                        }
-                    }
-                }
-                else
-                {
-                    statusHintLabel.Text = "点击选择服务器，再次点击执行操作";
                 }
             }
         }
@@ -439,7 +440,54 @@ namespace Game
             DialogsManager.ShowDialog(null, addressDialog);
         }
 
+        /// <summary>
+        /// 处理服务器状态更新
+        /// </summary>
+        private void OnServerStatusUpdated()
+        {
+            // 在批量更新模式下，不立即更新UI
+            if (!m_batchUpdateMode)
+            {
+                UpdateServersList();
+            }
+        }
 
+        /// <summary>
+        /// 检查批量更新是否完成
+        /// </summary>
+        private void CheckBatchUpdateCompletion()
+        {
+            // 统计完成的服务器数量
+            int totalServers = m_servers.Count;
+            int completedServers = m_servers.Count(s => s.State == ServerState.Online || s.State == ServerState.Offline);
+
+            // 检查是否所有服务器都已完成检查，并且本地发现也已完成
+            bool allServersCompleted = (totalServers > 0) && (completedServers >= totalServers);
+            bool localDiscoveryDone = m_localDiscoveryCompleted;
+
+            // 超时检查（1秒）
+            bool isTimeout = (DateTime.Now - m_batchUpdateStartTime).TotalSeconds > 1;
+
+            if ((allServersCompleted && localDiscoveryDone) || isTimeout)
+            {
+                if (isTimeout)
+                {
+                    Log.Warning($"批量更新超时，强制显示结果 (服务器: {completedServers}/{totalServers}, 本地发现: {localDiscoveryDone})");
+                }
+                else
+                {
+                    Log.Information($"批量更新完成，显示 {completedServers} 个服务器结果 (本地发现: {localDiscoveryDone})");
+                }
+
+                m_batchUpdateMode = false;
+                UpdateServersList();
+            }
+            else
+            {
+                // 记录当前进度（用于调试）
+                Log.Verbose($"批量更新进度: 服务器 {completedServers}/{totalServers}, 本地发现: {localDiscoveryDone}");
+            }
+        }
 
         /// <summary>
         /// 启动本地房间发现
@@ -457,6 +505,7 @@ namespace Game
             m_serverChecker.DiscoverLocalServers(m_servers, () =>
             {
                 m_isDiscoveringLocal = false;
+                m_localDiscoveryCompleted = true;
                 Log.Information("本地房间发现完成");
             });
         }
