@@ -137,7 +137,8 @@ namespace Game.NetWork.Packages
                     m_modServerAddress = string.Empty;
                 }
  				Season = (Season)reader.ReadInt32(); // 读取季节
-                TimeOfSeason = reader.ReadSingle(); // 读取季节进度            }
+                TimeOfSeason = reader.ReadSingle(); // 读取季节进度
+            }
         }
 
         public void WriteData(PackageStreamWriter writer)

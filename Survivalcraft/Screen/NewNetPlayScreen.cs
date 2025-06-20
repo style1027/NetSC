@@ -85,23 +85,13 @@ namespace Game
 
             Log.Information($"已加载 {m_servers.Count} 个服务器（收藏: {favoriteServers.Count}, 硬编码: {hardcodedServers.Count}）");
 
-            // 启用批量更新模式 - 等所有服务器检查完成后再显示
-            m_batchUpdateMode = true;
-            m_localDiscoveryCompleted = false;
-            m_batchUpdateStartTime = DateTime.Now;
+            // 启动批量更新模式
+            StartBatchUpdateMode();
 
-            // 清空当前列表，显示加载状态
-            m_serversListWidget.ClearItems();
-
-            // 开始逐个检查服务器
+            // 开始检查服务器
             if (m_servers.Count > 0)
             {
-                Log.Information($"启动批量更新模式，等待服务器检查完成（初始: {m_servers.Count} 个）");
                 m_serverChecker.StartServerChecking(m_servers);
-            }
-            else
-            {
-                Log.Information("启动批量更新模式，暂无服务器");
             }
 
             // 启动本地房间发现
@@ -452,6 +442,44 @@ namespace Game
             }
         }
 
+        #region 批量更新管理
+
+        /// <summary>
+        /// 启动批量更新模式
+        /// </summary>
+        private void StartBatchUpdateMode()
+        {
+            m_batchUpdateMode = true;
+            m_localDiscoveryCompleted = false;
+            m_batchUpdateStartTime = DateTime.Now;
+
+            // 清空当前列表，显示加载状态
+            m_serversListWidget.ClearItems();
+
+            Log.Information($"启动批量更新模式，等待服务器检查完成（初始: {m_servers.Count} 个）");
+        }
+
+        /// <summary>
+        /// 结束批量更新模式
+        /// </summary>
+        private void EndBatchUpdateMode()
+        {
+            m_batchUpdateMode = false;
+            UpdateServersList();
+            Log.Information("批量更新模式结束，服务器列表已显示");
+        }
+
+        /// <summary>
+        /// 标记本地发现完成
+        /// </summary>
+        private void MarkLocalDiscoveryCompleted()
+        {
+            m_localDiscoveryCompleted = true;
+            Log.Information("本地房间发现完成");
+        }
+
+        #endregion
+
         /// <summary>
         /// 检查批量更新是否完成
         /// </summary>
@@ -479,8 +507,7 @@ namespace Game
                     Log.Information($"批量更新完成，显示 {completedServers} 个服务器结果 (本地发现: {localDiscoveryDone})");
                 }
 
-                m_batchUpdateMode = false;
-                UpdateServersList();
+                EndBatchUpdateMode();
             }
             else
             {
@@ -505,8 +532,7 @@ namespace Game
             m_serverChecker.DiscoverLocalServers(m_servers, () =>
             {
                 m_isDiscoveringLocal = false;
-                m_localDiscoveryCompleted = true;
-                Log.Information("本地房间发现完成");
+                MarkLocalDiscoveryCompleted();
             });
         }
 
