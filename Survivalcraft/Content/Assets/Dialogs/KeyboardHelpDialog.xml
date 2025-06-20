@@ -29,7 +29,8 @@
               <LabelWidget Text="[KeyboardHelpDialog:13]"  HorizontalAlignment="Center" />
  			<LabelWidget Text="[KeyboardHelpDialog:14]"  HorizontalAlignment="Center" />
               <LabelWidget Text="[KeyboardHelpDialog:60]"  HorizontalAlignment="Center" />
-              <LabelWidget Text="[KeyboardHelpDialog:62]"  HorizontalAlignment="Center" />              <LabelWidget Text="[KeyboardHelpDialog:52]"  HorizontalAlignment="Center" />
+              <LabelWidget Text="[KeyboardHelpDialog:62]"  HorizontalAlignment="Center" />
+                <LabelWidget Text="[KeyboardHelpDialog:52]"  HorizontalAlignment="Center" />
               <LabelWidget Text="[KeyboardHelpDialog:54]"  HorizontalAlignment="Center" />
               <LabelWidget Text="[KeyboardHelpDialog:56]"  HorizontalAlignment="Center" />
               <LabelWidget Text="[KeyboardHelpDialog:58]"  HorizontalAlignment="Center" />             
