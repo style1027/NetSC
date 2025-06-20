@@ -13,6 +13,7 @@ using SimpleJson;
 using System.Threading.Tasks;
 using System.Xml;
 
+
 namespace TerminalEntry
 {
     class Program
@@ -26,6 +27,8 @@ namespace TerminalEntry
         private static ControlCtrlDelegate cancelHandler = new ControlCtrlDelegate(HandlerRoutine);
         private static List<string> param = new List<string>();
         private static bool IsCheckLogin = false; //是否进行登录验证
+
+
         public static bool IsWindows()
         {
             string os = Environment.OSVersion.Platform.ToString();
@@ -40,6 +43,8 @@ namespace TerminalEntry
 
         static void Main(string[] args)
         {
+            //生成启动脚本
+            ScriptGenerator.GenerateScripts();
             if (IsWindows())
             {
                 SetConsoleCtrlHandler(cancelHandler, true);
@@ -53,6 +58,8 @@ namespace TerminalEntry
             Window.Frame += Initialize;
             foreach (var c in args) { param.Add(c); }
             Game.Program.Main();
+           
+
         }
         private static void ProcessExit()
         {

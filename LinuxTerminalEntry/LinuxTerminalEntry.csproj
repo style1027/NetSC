@@ -97,6 +97,9 @@
     <Compile Include="..\TerminalEntry\DropOutList.cs">
       <Link>DropOutList.cs</Link>
     </Compile>
+    <Compile Include="..\TerminalEntry\GenerateScripts.cs">
+      <Link>GenerateScripts.cs</Link>
+    </Compile>
     <Compile Include="..\TerminalEntry\Program.cs">
       <Link>Program.cs</Link>
     </Compile>
