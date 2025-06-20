@@ -45,17 +45,35 @@ namespace Game
                 // 设置客户端事件处理
                 _client.Connected += () =>
                 {
-                    Log.Information("测试客户端: 已连接到服务器");
+                    Log.Information("客户端: 已连接到服务器");
                 };
 
                 _client.Disconnected += () =>
                 {
-                    Log.Information("测试客户端: 已断开连接");
+                    Log.Information("客户端: 已断开连接");
                 };
 
-                _client.MessageReceived += (message) =>
+                _client.MessageReceived += async (message) =>
                 {
-                    Log.Information($"测试客户端: 收到消息 - {message.Content}");
+                    Log.Information($"客户端: 收到消息 - {message.Content}");
+
+                    switch (message.Type)
+                    {
+                        case IpcCommandType.Execute:
+                            Log.Information($"[客户端] 执行命令: {message.Content}");
+                            if (message.Content == "StartWorld")
+                            {
+                                WorldsManager.StartWorldByIndex(0);
+                            }
+                            var execReply = message.CreateResponse("命令执行成功");
+                            await _client.SendMessageAsync(execReply);
+                            break;
+
+                        case IpcCommandType.Shutdown:
+                            Log.Information("[客户端] 收到关闭命令");
+                            await ShutdownAsync();
+                            return;
+                    }
                 };
 
                 // 连接到服务器
@@ -68,7 +86,7 @@ namespace Game
                     var testMessage = new IpcMessage
                     {
                         Type = IpcCommandType.Message,
-                        Content = "Hello from test client!",
+                        Content = "测试客户端启动成功",
                         SenderId = "TestClient"
                     };
 
@@ -111,21 +129,7 @@ namespace Game
                     // 根据消息类型处理
                     switch (message.Type)
                     {
-                        case IpcCommandType.Message:
-                            var reply = message.CreateResponse($"服务器回复: 已处理消息 '{message.Content}'");
-                            await _server.SendMessageAsync(clientId, reply);
-                            break;
-
-                        case IpcCommandType.Execute:
-                            Log.Information($"[服务器] 执行命令: {message.Content}");
-                            var execReply = message.CreateResponse("命令执行成功");
-                            await _server.SendMessageAsync(clientId, execReply);
-                            break;
-
-                        case IpcCommandType.Shutdown:
-                            Log.Information("[服务器] 收到关闭命令");
-                            await ShutdownAsync();
-                            return;
+                        // 父进程暂时不需要处理消息
                     }
                 };
 
@@ -201,6 +205,21 @@ namespace Game
         public static void Initialize()
         {
             Task.Run(async () => await InitializeAsync());
+        }
+
+        public static async Task SendIPCMessage(IpcMessage ipcMessage)
+        {
+            if (IsIPClient)
+            {
+                await _client.SendMessageAsync(ipcMessage);
+            }
+            else
+            {
+                foreach (string clientId in _server.GetClients().Keys)
+                {
+                    await _server.SendMessageAsync(clientId, ipcMessage);
+                }
+            }
         }
     }
 }

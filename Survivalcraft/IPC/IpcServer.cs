@@ -229,6 +229,11 @@ namespace Game.IPC
                 _disposed = true;
             }
         }
+
+        public ConcurrentDictionary<string, ClientConnection> GetClients()
+        {
+            return _clients;
+        }
     }
 
     /// <summary>

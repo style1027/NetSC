@@ -1,4 +1,5 @@
 using Engine;
+using Game.IPC;
 using Game.NetWork;
 using System;
 using System.Collections.Generic;
@@ -142,7 +143,15 @@ namespace Game
             if (DimensionManager.UseDimension)
             {
                 // 使子服务端进程启动世界
+                var startWorldCommand = new IpcMessage()
+                {
+                    Type = IpcCommandType.Execute,
+                    Content = "StartWorld",
+                    SenderId = "TestClient"
+                };
+                IPCManager.SendIPCMessage(startWorldCommand);
 
+                return;
             }
             if (SettingsManager.AllowLanConnection)
             {
