@@ -1047,7 +1047,10 @@
         "14": "Mode",
         "15": "(Failed)",
         "16": "Community Login Required",
-        "17": "Loading..."
+        "17": "Loading...",
+        "18": "Expiration time",
+        "19": "Time",
+        "20": "Season"
     },
     "CottonBlock": [ "Cotton", "Wild Cotton" ],
     "ArrowBlock": [ "Wooden Tip Arrow", "Stone Tip Arrow", "Iron Tip Arrow", "Diamond Tip Arrow", "Fire Arrow", "Iron Bolt", "Diamond Tip Iron Bolt", "Explosive Bolt", "Copper Tip Arrow" ],
@@ -3591,13 +3594,17 @@
             "50": "OK",
             "51": "Help",
             "52": "J",
-            "53": "join team",
+            "53": "Join team",
             "54": "N",
-            "55": "create team",
+            "55": "Create team",
             "56": "B",
-            "57": "exit team",
+            "57": "Exit team",
             "58": "Z",
-            "59": "toggle show list"
+            "59": "Toggle show list",
+            "60": "Y",
+            "61": "Toggle precipitation",
+            "62": "O",
+            "63": "Toggle fog"
         },
         "LevelFactorDialog": {
             "1": "Current multipliers:",
