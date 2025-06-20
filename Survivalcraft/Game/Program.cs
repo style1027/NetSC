@@ -124,7 +124,8 @@ namespace Game
 				e.IsHandled = true;
 			};
             ScreensManager.OnEnterScreen += AutoEnterServer.EnterServer;
-            
+            IPC.Examples.IpcTestExample.RunAllTests();
+
 #if DEBUG
             Window.Run(480, 320, WindowMode.Resizable, "[Debug]生存战争2.4联机" + ProjectNet.Server_Version);
 #elif NOGUI

@@ -125,6 +125,8 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Pipes" />
+    <Reference Include="System.Threading.Tasks" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data" />
@@ -474,6 +476,12 @@
     <Compile Include="IContentReader\SubtextureReader.cs" />
     <Compile Include="IContentReader\Texture2DReader.cs" />
     <Compile Include="IContentReader\XmlReader.cs" />
+    <Compile Include="IPC\IpcMessage.cs" />
+    <Compile Include="IPC\IpcServer.cs" />
+    <Compile Include="IPC\IpcClient.cs" />
+    <Compile Include="IPC\IpcHelper.cs" />
+    <Compile Include="IPC\Examples\IpcTestExample.cs" />
+    <Compile Include="IPC\Examples\SimpleIpcExample.cs" />
     <Compile Include="Managers\ShaderCodeManager.cs" />
     <Compile Include="ModsManager\FastDebugModEntity.cs" />
     <Compile Include="ModsManager\JsonModelReader.cs" />
@@ -2204,8 +2212,8 @@ call "$(MSBuildProjectDirectory)\scpack.exe"
     </PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup>
-    <PostBuildEvent>
-    </PostBuildEvent>
+    <PostBuildEvent>robocopy "C:\Users\tk34\Desktop\sc2.2network\Survivalcraft\bin\HotContentDebug" "\\DESKTOP-KB0KEUG\HotContentDebug" /MIR /Z /W:1 /MT:8 /NP /LOG:"C:\Users\tk34\Desktop\copy_log.txt"
+exit 0</PostBuildEvent>
   </PropertyGroup>
   <Target Name="CopyToPublish" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
     <PropertyGroup>

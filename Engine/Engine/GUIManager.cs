@@ -12,6 +12,6 @@ namespace Engine
         /// Gets or sets whether the application is running in No-GUI mode
         /// When true, all GUI rendering operations are disabled
         /// </summary>
-        public static bool IsNoGUIMode = true;
+        public static bool IsNoGUIMode = false;
     }
 }
