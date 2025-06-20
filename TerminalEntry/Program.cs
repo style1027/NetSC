@@ -1072,9 +1072,25 @@ namespace TerminalEntry
                             }
                             else
                             {
+                                string errorCode = json["code"]?.ToString();
+                                string errorMsg = json["msg"]?.ToString() ?? "未知错误";
+
+                                switch (errorCode)
+                                {
+                                    case "300":
+                                        Console.WriteLine("登录失败：不存在的用户");
+                                        break;
+                                    case "301":
+                                        Console.WriteLine("登录失败：密码错误");
+                                        break;                                   
+                                    default:
+                                        Console.WriteLine($"登录失败：{errorMsg}（错误码：{errorCode}）");
+                                        break;
+                                }
+
                                 if (!isRetry)
                                 {
-                                    Console.WriteLine("自动登录失败，您可以手动输入登录信息。");
+                                     Console.WriteLine("自动登录失败，您可以手动输入登录信息。");
                                     TryLoginFromFileOrPrompt(loginFilePath, true);
                                 }
                                 else
