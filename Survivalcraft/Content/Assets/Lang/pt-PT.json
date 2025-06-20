@@ -1040,7 +1040,10 @@
         "14": "Modo",
         "15": "(Falhou)",
         "16": "Login na comunidade requerido",
-        "17": "Carregando..."
+        "17": "Carregando...",
+        "18": "Tiempo de expiración",
+        "19": "Estación",
+        "20": "Tiempo"
     },
     "CottonBlock": [
         "Algodão",
@@ -3319,7 +3322,11 @@
             "56": "B",
             "57": "Sair da equipa",
             "58": "Z",
-            "59": "Alternar lista de jogadores"
+            "59": "Alternar lista de jogadores",
+            "60": "Y",
+            "61": "Desactivar precipitación",
+            "62": "O",
+            "63": "Desactivar niebla"
         },
         "LevelFactorDialog": {
             "1": "Multiplicador atual:",
