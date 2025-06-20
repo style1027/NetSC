@@ -47,6 +47,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="MultiProcessTest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <!-- 直接包含IPC相关的源文件 -->
     <Compile Include="..\Survivalcraft\IPC\IpcMessage.cs">

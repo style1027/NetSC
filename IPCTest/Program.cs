@@ -9,18 +9,33 @@ namespace IPCTest
     {
         static async Task Main(string[] args)
         {
+            // 检查命令行参数
+            if (args.Length > 0)
+            {
+                switch (args[0].ToLower())
+                {
+                    case "--server":
+                        await MultiProcessTest.RunServerProcess();
+                        return;
+                    case "--client":
+                        await MultiProcessTest.RunClientProcess();
+                        return;
+                }
+            }
+
             Console.WriteLine("=== IPC机制测试程序 ===");
             Console.WriteLine("请选择测试类型:");
-            Console.WriteLine("1. 基本IPC通信测试");
-            Console.WriteLine("2. 请求-响应测试");
-            Console.WriteLine("3. 多客户端测试");
-            Console.WriteLine("4. 维度管理器测试");
-            Console.WriteLine("5. 运行所有测试");
+            Console.WriteLine("1. 基本IPC通信测试 (单进程内)");
+            Console.WriteLine("2. 请求-响应测试 (单进程内)");
+            Console.WriteLine("3. 多客户端测试 (单进程内)");
+            Console.WriteLine("4. 维度管理器测试 (单进程内)");
+            Console.WriteLine("5. 运行所有测试 (单进程内)");
+            Console.WriteLine("6. 多进程IPC测试 (真正的进程间通信)");
             Console.WriteLine("0. 退出");
             
             while (true)
             {
-                Console.Write("\n请输入选择 (0-5): ");
+                Console.Write("\n请输入选择 (0-6): ");
                 var input = Console.ReadLine();
                 
                 try
@@ -51,7 +66,12 @@ namespace IPCTest
                             Console.WriteLine("\n--- 开始运行所有测试 ---");
                             await IpcTestExample.RunAllTests();
                             break;
-                            
+
+                        case "6":
+                            Console.WriteLine("\n--- 开始多进程IPC测试 ---");
+                            await MultiProcessTest.StartMultiProcessTest();
+                            break;
+
                         case "0":
                             Console.WriteLine("退出程序...");
                             return;
