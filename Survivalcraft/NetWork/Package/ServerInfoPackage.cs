@@ -126,7 +126,7 @@ namespace Game.NetWork.Packages
                 m_needLogin = reader.ReadBoolean();
                 m_needPasswd = reader.ReadBoolean();
                 m_timeOfDay = reader.ReadSingle();
-               
+
                 // 如果不考虑兼容03.04版本可以删掉try-catch语句
                 try
                 {

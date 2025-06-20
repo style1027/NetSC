@@ -74,30 +74,6 @@ namespace TerminalEntry
                 Window.Frame -= Initialize;
             }
         }
-        /*
-        private static void OnEnterScreen()
-        {
-            term.DropTask(last_ls);
-            last_ls = term.TriggerCmd("ls", 20);
-            if (ScreensManager.CurrentScreen is PlayScreen && param.Count > 0)
-            {
-                foreach (var item in param)
-                {
-                    string[] arr = item.Split(new char[] { '=' });
-                    if (arr[0] == "world")
-                    {
-                        int position = 0;
-                        int.TryParse(arr[1], out position);
-                        position -= 1;
-                        var screen = ScreensManager.FindScreen<PlayScreen>("Play");
-                        WorldsManager.UpdateWorldsList();
-                        if (position < WorldsManager.WorldInfos.Count) screen.Play(WorldsManager.WorldInfos[position]);
-                        else Log.Information("不存在的存档坐标" + position);
-                    }
-                }
-                param.Clear();
-            }
-        }*/
         private static void OnEnterScreen()
         {
             // 尝试清理控制台输出
@@ -113,16 +89,76 @@ namespace TerminalEntry
                 Window.Close();
                 return;
             }
+
             // 触发命令'ls'，列出当前屏幕的选项
             last_ls = term.TriggerCmd("ls", 20);
 
-            // 检查当前屏幕是否为PlayScreen，并且是否存在AutorunWorldDirectory.txt文件
-            if (ScreensManager.CurrentScreen is PlayScreen playScreen && File.Exists("AutorunWorldDirectory.txt"))
+            // 检查当前屏幕是否为PlayScreen
+            if (ScreensManager.CurrentScreen is PlayScreen playScreen)
             {
-                // 读取文件内容，获取存档路径
-                string worldPath = File.ReadAllText("AutorunWorldDirectory.txt").Trim();
-                // 加载指定的存档
-                playScreen.Play(WorldsManager.GetWorldInfo(worldPath));
+                // 检查是否存在AutorunWorldDirectory.txt文件
+                string autorunFilePath = "AutorunWorldDirectory.txt";
+                if (!File.Exists(autorunFilePath))
+                {
+                    // 如果文件不存在，创建一个空文件
+                    File.Create(autorunFilePath).Dispose();
+                }
+
+                // 读取文件内容
+                string worldPath = File.ReadAllText(autorunFilePath).Trim();
+
+                // 检查文件内容是否为空
+                if (!string.IsNullOrWhiteSpace(worldPath))
+                {
+                    // 如果文件内容不为空，尝试加载指定的存档路径
+                    if (worldPath.StartsWith("app:/"))
+                    {
+                        // 加载路径
+                        var worldInfo = WorldsManager.GetWorldInfo(worldPath);
+                        if (worldInfo != null)
+                        {
+                            playScreen.Play(worldInfo);
+                        }
+                        else
+                        {
+                            Log.Information("无效的存档路径: " + worldPath);
+                        }
+                    }
+                    else
+                    {
+                        Log.Information("无效的存档路径: " + worldPath);
+                    }
+                }
+
+                // 如果文件为空，或者路径无效，则检查参数列表
+                if (string.IsNullOrWhiteSpace(worldPath) || !worldPath.StartsWith("app:/") || WorldsManager.GetWorldInfo(worldPath) == null)
+                {
+                    if (param.Count > 0)
+                    {
+                        foreach (var item in param)
+                        {
+                            string[] arr = item.Split(new char[] { '=' });
+                            if (arr.Length == 2 && arr[0] == "world")
+                            {
+                                int position;
+                                if (int.TryParse(arr[1], out position) && position > 0)
+                                {
+                                    position -= 1; // 数组索引从0开始
+                                    WorldsManager.UpdateWorldsList();
+                                    if (position < WorldsManager.WorldInfos.Count)
+                                    {
+                                        playScreen.Play(WorldsManager.WorldInfos[position]);
+                                    }
+                                    else
+                                    {
+                                        Log.Information("不存在的存档坐标: " + position);
+                                    }
+                                }
+                            }
+                        }
+                        param.Clear();
+                    }
+                }
             }
         }
 
