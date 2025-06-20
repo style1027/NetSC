@@ -126,7 +126,7 @@ namespace Game.NetWork.Packages
                 m_needLogin = reader.ReadBoolean();
                 m_needPasswd = reader.ReadBoolean();
                 m_timeOfDay = reader.ReadSingle();
-               
+
                 // 如果不考虑兼容03.04版本可以删掉try-catch语句
                 try
                 {
@@ -136,8 +136,9 @@ namespace Game.NetWork.Packages
                 {
                     m_modServerAddress = string.Empty;
                 }
- 				Season = (Season)reader.ReadInt32(); // 读取季节
-                TimeOfSeason = reader.ReadSingle(); // 读取季节进度            }
+                Season = (Season)reader.ReadInt32(); // 读取季节
+                TimeOfSeason = reader.ReadSingle(); // 读取季节进度
+            }                                      
         }
 
         public void WriteData(PackageStreamWriter writer)
