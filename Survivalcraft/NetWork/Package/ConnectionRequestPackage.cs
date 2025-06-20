@@ -169,6 +169,9 @@ namespace Game.NetWork.Packages
                 if (CommonLib.Net.Self.GUID == guid)
                 {
                     ConnectionError.AppendLine("客户端和服务器token相同");
+                    //当客户端和服务器token相同时，发送数据包，客户端显示token匹配对话框，让玩家修改重复的token                                      
+                    var showTokenMatchDialogPackage = new ShowTokenMatchDialogPackage(token);
+                    netNode.SendWriterFromPackage(showTokenMatchDialogPackage, From.Request, true);
                 }
                 else if (modInfos.Count != mList.Count)
                 {
