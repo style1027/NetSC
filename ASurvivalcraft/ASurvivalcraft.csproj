@@ -1364,6 +1364,9 @@
     <Compile Include="..\Survivalcraft\Dialog\ExternalContentLinkDialog.cs">
       <Link>Dialog\ExternalContentLinkDialog.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\FrpDownloadDialog.cs">
+      <Link>Dialog\FrpDownloadDialog.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Dialog\GameMenuDialog.cs">
       <Link>Dialog\GameMenuDialog.cs</Link>
     </Compile>
@@ -2501,6 +2504,33 @@
     <Compile Include="..\Survivalcraft\NetWork\Project\ProjectNet.cs">
       <Link>NetWork\Project\ProjectNet.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\RoomManager\FrpConfigGenerator.cs">
+      <Link>NetWork\FrpConfigGenerator.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\RoomManager\FrpDownloadManager.cs">
+      <Link>NetWork\FrpDownloadManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\RoomManager\FrpNode.cs">
+      <Link>NetWork\FrpNode.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\RoomManager\FrpNodes.cs">
+      <Link>NetWork\FrpNodes.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\RoomManager\FrpResourceManager.cs">
+      <Link>NetWork\FrpResourceManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\RoomManager\FrpSecurityHelper.cs">
+      <Link>NetWork\FrpSecurityHelper.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\RoomManager\RoomInfo.cs">
+      <Link>NetWork\RoomInfo.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\RoomManager\RoomManager.cs">
+      <Link>NetWork\RoomManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\NetWork\RoomManager\WindowsFrpManager.cs">
+      <Link>NetWork\WindowsFrpManager.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\NetWork\SafeFloat.cs">
       <Link>NetWork\SafeFloat.cs</Link>
     </Compile>
@@ -2582,6 +2612,21 @@
     <Compile Include="..\Survivalcraft\Screen\NetPlayScreen.cs">
       <Link>Screen\NetPlayScreen.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen\FavoriteServerManager.cs">
+      <Link>Screen\FavoriteServerManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen\ServerChecker.cs">
+      <Link>Screen\ServerChecker.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen\ServerConfigParser.cs">
+      <Link>Screen\ServerConfigParser.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen\ServerDisplayHelper.cs">
+      <Link>Screen\ServerDisplayHelper.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen\SimpleServer.cs">
+      <Link>Screen\SimpleServer.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Screen\NewWorldScreen.cs">
       <Link>Screen\NewWorldScreen.cs</Link>
     </Compile>
@@ -2602,6 +2647,9 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\RecipaediaScreen.cs">
       <Link>Screen\RecipaediaScreen.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\RoomSettingsScreen.cs">
+      <Link>Screen\RoomSettingsScreen.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\Screen.cs">
       <Link>Screen\Screen.cs</Link>
