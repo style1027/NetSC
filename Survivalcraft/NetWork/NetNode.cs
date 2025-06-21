@@ -448,8 +448,9 @@ namespace Game.NetWork
         }
         public void StartLocal()
         {
+            Guid guid = IPCManager.IsIPClient ? Guid.NewGuid() : new Guid(SettingsManager.OnlineAccessToken);
             Clients.Clear();
-            Self = new Client(new Guid(), ProjectNet.project);
+            Self = new Client(guid, ProjectNet.project);
             AddClient(Self);
         }
         /// <summary>
