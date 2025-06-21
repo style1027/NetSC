@@ -191,7 +191,7 @@ namespace Game
                     StartInfo = new ProcessStartInfo
                     {
                         FileName = exePath,
-                        Arguments = "--IPCLIENT",
+                        Arguments = "--IPCLIENT --NOGUI",
                         UseShellExecute = true,
                         CreateNoWindow = false
                     }
