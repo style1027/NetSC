@@ -105,7 +105,21 @@ namespace Game.IPC
         {
             try
             {
-                return JsonConvert.DeserializeObject<IpcMessage>(json);
+                // 首先尝试反序列化为基类以获取类型信息
+                var baseMessage = JsonConvert.DeserializeObject<IpcMessage>(json);
+                if (baseMessage == null)
+                    return null;
+
+                // 根据消息类型反序列化为具体类型
+                switch (baseMessage.Type)
+                {
+                    case IpcCommandType.Error:
+                        return JsonConvert.DeserializeObject<ErrorMessage>(json);
+                    case IpcCommandType.Log:
+                        return JsonConvert.DeserializeObject<LogMessage>(json);
+                    default:
+                        return baseMessage;
+                }
             }
             catch
             {
@@ -162,6 +176,46 @@ namespace Game.IPC
             ErrorDetails = ex.Message;
             StackTrace = ex.StackTrace;
             Content = $"Error: {ex.Message}";
+        }
+    }
+
+    /// <summary>
+    /// 日志消息
+    /// </summary>
+    public class LogMessage : IpcMessage
+    {
+        /// <summary>
+        /// 日志消息内容
+        /// </summary>
+        public string LogContent { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 进程ID
+        /// </summary>
+        public int ProcessId { get; set; }
+
+        /// <summary>
+        /// 进程名称
+        /// </summary>
+        public string ProcessName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 日志时间戳
+        /// </summary>
+        public DateTime LogTimestamp { get; set; } = DateTime.Now;
+
+        public LogMessage()
+        {
+            Type = IpcCommandType.Log;
+        }
+
+        public LogMessage(string logContent, int processId = 0, string processName = "") : this()
+        {
+            LogContent = logContent;
+            ProcessId = processId == 0 ? System.Diagnostics.Process.GetCurrentProcess().Id : processId;
+            ProcessName = string.IsNullOrEmpty(processName) ? System.Diagnostics.Process.GetCurrentProcess().ProcessName : processName;
+            Content = $"{LogContent}";
+            SenderId = $"Process_{ProcessId}";
         }
     }
 }

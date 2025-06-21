@@ -127,13 +127,28 @@ namespace Game
 
                 _server.MessageReceived += async (clientId, message) =>
                 {
-                    Log.Information($"[服务器] 收到消息: {message.Content}");
+                    // Log.Information($"[服务器] 收到消息: {message.Content}");
 
                     // 根据消息类型处理
                     switch (message.Type)
                     {
                         case IpcCommandType.Log:
-                            Log.Information($"[客户端日志]: {message.Content}");
+                            // 处理来自子进程的日志消息
+                            if (message is LogMessage logMsg)
+                            {
+                                // 在父进程中显示子进程的日志，添加前缀标识
+                                string formattedLog = $"[子进程-{logMsg.ProcessId}] {logMsg.LogContent}";
+                                Log.Information(formattedLog);
+                            }
+                            break;
+
+                        case IpcCommandType.Message:
+                            // 处理普通消息
+                            Log.Information($"[服务器] 收到子进程消息: {message.Content}");
+                            break;
+
+                        default:
+                            Log.Information($"[服务器] 收到未知类型消息: {message.Type} - {message.Content}");
                             break;
                     }
                 };
@@ -212,18 +227,54 @@ namespace Game
             Task.Run(async () => await InitializeAsync());
         }
 
+        /// <summary>
+        /// 发送IPC消息
+        /// </summary>
+        /// <param name="ipcMessage">要发送的IPC消息</param>
         public static async Task SendIPCMessage(IpcMessage ipcMessage)
         {
-            if (IsIPClient)
+            try
             {
-                await _client.SendMessageAsync(ipcMessage);
-            }
-            else
-            {
-                foreach (string clientId in _server.GetClients().Keys)
+                if (IsIPClient && _client != null && _client.IsConnected)
                 {
-                    await _server.SendMessageAsync(clientId, ipcMessage);
+                    await _client.SendMessageAsync(ipcMessage);
                 }
+                else if (!IsIPClient && _server != null)
+                {
+                    // 向所有连接的客户端发送消息
+                    var clients = _server.GetClients();
+                    foreach (var clientId in clients.Keys)
+                    {
+                        await _server.SendMessageAsync(clientId, ipcMessage);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // 避免在日志发送时引起递归错误
+                Debug.WriteLine($"发送IPC消息失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 发送日志消息到父进程（仅子进程可用）
+        /// </summary>
+        /// <param name="logLevel">日志级别</param>
+        /// <param name="message">日志消息</param>
+        public static async Task SendLogMessage(string message)
+        {
+            if (!IsIPClient)
+                return;
+
+            try
+            {
+                var logMessage = new LogMessage(message);
+                await SendIPCMessage(logMessage);
+            }
+            catch (Exception ex)
+            {
+                // 避免在日志发送时引起递归错误
+                Debug.WriteLine($"发送日志消息失败: {ex.Message}");
             }
         }
     }

@@ -12,15 +12,7 @@ namespace Game
     {
         public void Log(LogType type, string message)
         {
-            if (IPCManager.IsIPClient)
-            {
-                IpcMessage ipcMessage = new IpcMessage
-                {
-                    Type = IpcCommandType.Log,
-                    Content = $"{message}"
-                };
-                IPCManager.SendIPCMessage(ipcMessage);
-            }
+            IPCManager.SendLogMessage(message);
         }
     }
 }
