@@ -669,23 +669,5 @@ namespace Game
                 return false;
             }
         }
-
-        public static void StartWorldByIndex(int index)
-        {
-            try
-            {
-                // 先进入PlayScreen
-                ScreensManager.SwitchScreen("Play");
-                PlayScreen playScreen =
-                    ScreensManager.FindScreen<PlayScreen>();
-                // 更新worldlist
-                UpdateWorldsList();
-                playScreen.Play(WorldInfos[index]);
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex);
-            }
-        }
     }
 }

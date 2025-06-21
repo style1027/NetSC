@@ -185,7 +185,6 @@ namespace Game.NetWork
 				throw;
 			}
             project = this;
-            DimensionManager.OnServerStarted();
         }
 
         public override void AddEntity(Entity entity)

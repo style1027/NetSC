@@ -19,7 +19,7 @@ namespace Game
         /// <summary>
         /// 子进程世界启动完成事件
         /// </summary>
-        public static event Action WorldStartedReceived;
+        public static event Action WorldStartedEvent;
 
         public static async Task InitializeAsync()
         {
@@ -71,7 +71,7 @@ namespace Game
                             Log.Information($"[客户端] 执行命令: {message.Content}");
                             if (message.Content == "StartWorld")
                             {
-                                WorldsManager.StartWorldByIndex(0);
+                                WorldLauncher.StartWorldByIndex(0);
                             }
                             var execReply = message.CreateResponse("命令执行成功");
                             await _client.SendMessageAsync(execReply);
@@ -158,7 +158,7 @@ namespace Game
                             {
                                 // 告诉主进程的UI界面子进程的世界已经加载完了
                                 Log.Information("[服务器] 子进程世界启动完成，通知UI界面");
-                                WorldStartedReceived?.Invoke();
+                                WorldStartedEvent?.Invoke();
                             }
                             break;
                         default:
@@ -273,7 +273,6 @@ namespace Game
         /// <summary>
         /// 发送日志消息到父进程（仅子进程可用）
         /// </summary>
-        /// <param name="logLevel">日志级别</param>
         /// <param name="message">日志消息</param>
         public static async Task SendLogMessage(string message)
         {
@@ -289,6 +288,33 @@ namespace Game
             {
                 // 避免在日志发送时引起递归错误
                 Debug.WriteLine($"发送日志消息失败: {ex.Message}");
+            }
+        }
+
+        public static void OnWorldLoaded()
+        {
+            if (IsIPClient)
+            {
+                // 子进程世界启动完成，通知父进程
+                var worldStartedCommand = new IpcMessage()
+                {
+                    Type = IpcCommandType.Execute,
+                    Content = "WorldStarted",
+                    SenderId = "ChildServer"
+                };
+
+                Log.Information("[子进程] 世界启动完成，发送WorldStarted消息到父进程");
+                Task.Run(async () =>
+                {
+                    try
+                    {
+                        await SendIPCMessage(worldStartedCommand);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"发送WorldStarted消息失败: {ex.Message}");
+                    }
+                });
             }
         }
     }

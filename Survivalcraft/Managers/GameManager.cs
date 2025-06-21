@@ -95,6 +95,7 @@ namespace Game
             }
             if (m_project == null) throw new Exception("未能加载Project");
             m_worldInfo = worldInfo;
+            IPCManager.OnWorldLoaded();
             Log.Information("Loaded world, GameMode={0}, StartingPosition={1}, WorldName={2}, VisibilityRange={3}, Resolution={4}", worldInfo.WorldSettings.GameMode, worldInfo.WorldSettings.StartingPositionMode, worldInfo.WorldSettings.Name, SettingsManager.VisibilityRange.ToString(), SettingsManager.ResolutionMode.ToString());
             GC.Collect();
 #if NOGUI

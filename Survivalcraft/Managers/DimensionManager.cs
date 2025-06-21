@@ -16,32 +16,5 @@ namespace Game
     public class DimensionManager
     {
         public static bool UseDimension = true;
-
-        public static void OnServerStarted()
-        {
-            if (IPCManager.IsIPClient)
-            {
-                // 子进程世界启动完成，通知父进程
-                var worldStartedCommand = new IpcMessage()
-                {
-                    Type = IpcCommandType.Execute,
-                    Content = "WorldStarted",
-                    SenderId = "ChildServer"
-                };
-
-                Log.Information("[子进程] 世界启动完成，发送WorldStarted消息到父进程");
-                Task.Run(async () =>
-                {
-                    try
-                    {
-                        await IPCManager.SendIPCMessage(worldStartedCommand);
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Error($"发送WorldStarted消息失败: {ex.Message}");
-                    }
-                });
-            }
-        }
     }
 }

@@ -152,7 +152,7 @@ namespace Game
                 onWorldStarted = () =>
                 {
                     // 取消订阅事件
-                    IPCManager.WorldStartedReceived -= onWorldStarted;
+                    IPCManager.WorldStartedEvent -= onWorldStarted;
 
                     // 隐藏等待对话框
                     DialogsManager.HideDialog(busyDialog);
@@ -167,7 +167,7 @@ namespace Game
                     }
                 };
 
-                IPCManager.WorldStartedReceived += onWorldStarted;
+                IPCManager.WorldStartedEvent += onWorldStarted;
 
                 // 使子服务端进程启动世界
                 var startWorldCommand = new IpcMessage()

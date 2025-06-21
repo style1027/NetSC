@@ -455,6 +455,7 @@
     <Compile Include="Game\IntervalUtils.cs" />
     <Compile Include="Game\IpcLogSink.cs" />
     <Compile Include="Game\LeavesParticleSystem.cs" />
+    <Compile Include="Game\WorldLauncher.cs" />
     <Compile Include="Managers\DimensionManager.cs" />
     <Compile Include="Game\PathRenderer.cs" />
     <Compile Include="Game\Season.cs" />

@@ -12,7 +12,7 @@ namespace Game
     {
         public void Log(LogType type, string message)
         {
-            IPCManager.SendLogMessage(message);
+            _ = IPCManager.SendLogMessage(message);
         }
     }
 }
