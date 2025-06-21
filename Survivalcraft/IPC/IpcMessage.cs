@@ -23,49 +23,21 @@ namespace Game.IPC
         /// 关闭进程
         /// </summary>
         Shutdown,
-        
+
         /// <summary>
-        /// 心跳检测
-        /// </summary>
-        Heartbeat,
-        
-        /// <summary>
-        /// 维度管理相关
-        /// </summary>
-        DimensionCommand,
-        
-        /// <summary>
-        /// 玩家数据同步
-        /// </summary>
-        PlayerDataSync,
-        
-        /// <summary>
-        /// 世界数据同步
-        /// </summary>
-        WorldDataSync,
-        
-        /// <summary>
-        /// 错误报告
+        /// 错误信息
         /// </summary>
         Error,
-        
+
         /// <summary>
         /// 响应消息
         /// </summary>
-        Response
-    }
+        Response,
 
-    /// <summary>
-    /// 维度操作类型
-    /// </summary>
-    public enum DimensionOperation
-    {
-        Create,
-        Load,
-        Unload,
-        Save,
-        Transfer,
-        Query
+        /// <summary>
+        /// 日志消息
+        /// </summary>
+        Log,
     }
 
     /// <summary>
@@ -156,84 +128,6 @@ namespace Game.IPC
                 ResponseToMessageId = MessageId,
                 RequiresResponse = false
             };
-        }
-    }
-
-    /// <summary>
-    /// 维度管理消息
-    /// </summary>
-    public class DimensionMessage : IpcMessage
-    {
-        /// <summary>
-        /// 维度操作类型
-        /// </summary>
-        public DimensionOperation Operation { get; set; }
-        
-        /// <summary>
-        /// 维度ID
-        /// </summary>
-        public string DimensionId { get; set; } = string.Empty;
-        
-        /// <summary>
-        /// 维度名称
-        /// </summary>
-        public string DimensionName { get; set; }
-
-        public DimensionMessage()
-        {
-            Type = IpcCommandType.DimensionCommand;
-        }
-    }
-
-    /// <summary>
-    /// 玩家数据同步消息
-    /// </summary>
-    public class PlayerDataMessage : IpcMessage
-    {
-        /// <summary>
-        /// 玩家GUID
-        /// </summary>
-        public string PlayerGuid { get; set; } = string.Empty;
-        
-        /// <summary>
-        /// 玩家名称
-        /// </summary>
-        public string PlayerName { get; set; } = string.Empty;
-        
-        /// <summary>
-        /// 操作类型（Join, Leave, Update等）
-        /// </summary>
-        public string Action { get; set; } = string.Empty;
-
-        public PlayerDataMessage()
-        {
-            Type = IpcCommandType.PlayerDataSync;
-        }
-    }
-
-    /// <summary>
-    /// 世界数据同步消息
-    /// </summary>
-    public class WorldDataMessage : IpcMessage
-    {
-        /// <summary>
-        /// 世界名称
-        /// </summary>
-        public string WorldName { get; set; } = string.Empty;
-        
-        /// <summary>
-        /// 操作类型
-        /// </summary>
-        public string Action { get; set; } = string.Empty;
-        
-        /// <summary>
-        /// 区块坐标（如果适用）
-        /// </summary>
-        public string ChunkCoordinates { get; set; }
-
-        public WorldDataMessage()
-        {
-            Type = IpcCommandType.WorldDataSync;
         }
     }
 

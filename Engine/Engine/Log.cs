@@ -9,6 +9,8 @@ namespace Engine
 
 		private static List<ILogSink> m_logSinks;
 
+        public static List<ILogSink> LogSinks => m_logSinks;
+
 		public static LogType MinimumLogType
 		{
 			get;

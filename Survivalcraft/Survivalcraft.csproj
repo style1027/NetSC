@@ -453,6 +453,7 @@
     <Compile Include="Game\GameUpdateHelper.cs" />
     <Compile Include="Game\GetMachineID.cs" />
     <Compile Include="Game\IntervalUtils.cs" />
+    <Compile Include="Game\IpcLogSink.cs" />
     <Compile Include="Game\LeavesParticleSystem.cs" />
     <Compile Include="Managers\DimensionManager.cs" />
     <Compile Include="Game\PathRenderer.cs" />
@@ -480,8 +481,6 @@
     <Compile Include="IPC\IpcServer.cs" />
     <Compile Include="IPC\IpcClient.cs" />
     <Compile Include="IPC\IpcHelper.cs" />
-    <Compile Include="IPC\Examples\IpcTestExample.cs" />
-    <Compile Include="IPC\Examples\SimpleIpcExample.cs" />
     <Compile Include="Managers\IPCManager.cs" />
     <Compile Include="Managers\ShaderCodeManager.cs" />
     <Compile Include="ModsManager\FastDebugModEntity.cs" />

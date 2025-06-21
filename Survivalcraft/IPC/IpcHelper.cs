@@ -114,20 +114,6 @@ namespace Game.IPC
         }
 
         /// <summary>
-        /// 创建心跳消息
-        /// </summary>
-        public static IpcMessage CreateHeartbeatMessage(string senderId)
-        {
-            return new IpcMessage
-            {
-                Type = IpcCommandType.Heartbeat,
-                Content = "Heartbeat",
-                SenderId = senderId,
-                Timestamp = DateTime.UtcNow
-            };
-        }
-
-        /// <summary>
         /// 创建错误消息
         /// </summary>
         public static ErrorMessage CreateErrorMessage(string senderId, Exception exception)
@@ -135,51 +121,6 @@ namespace Game.IPC
             return new ErrorMessage(exception)
             {
                 SenderId = senderId
-            };
-        }
-
-        /// <summary>
-        /// 创建维度操作消息
-        /// </summary>
-        public static DimensionMessage CreateDimensionMessage(string senderId, DimensionOperation operation, string dimensionId, string dimensionName = null)
-        {
-            return new DimensionMessage
-            {
-                SenderId = senderId,
-                Operation = operation,
-                DimensionId = dimensionId,
-                DimensionName = dimensionName,
-                Content = $"Dimension {operation}: {dimensionId}"
-            };
-        }
-
-        /// <summary>
-        /// 创建玩家数据消息
-        /// </summary>
-        public static PlayerDataMessage CreatePlayerDataMessage(string senderId, string playerGuid, string playerName, string action)
-        {
-            return new PlayerDataMessage
-            {
-                SenderId = senderId,
-                PlayerGuid = playerGuid,
-                PlayerName = playerName,
-                Action = action,
-                Content = $"Player {action}: {playerName} ({playerGuid})"
-            };
-        }
-
-        /// <summary>
-        /// 创建世界数据消息
-        /// </summary>
-        public static WorldDataMessage CreateWorldDataMessage(string senderId, string worldName, string action, string chunkCoordinates = null)
-        {
-            return new WorldDataMessage
-            {
-                SenderId = senderId,
-                WorldName = worldName,
-                Action = action,
-                ChunkCoordinates = chunkCoordinates,
-                Content = $"World {action}: {worldName}"
             };
         }
 

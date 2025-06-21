@@ -32,6 +32,9 @@ namespace Game
             {
                 await InitializeServerAsync();
             }
+
+            // 初始化日志系统 子进程->父进程
+            Log.LogSinks.Add(new IpcLogSink());
         }
 
         private static async Task InitializeClientAsync()
@@ -129,7 +132,9 @@ namespace Game
                     // 根据消息类型处理
                     switch (message.Type)
                     {
-                        // 父进程暂时不需要处理消息
+                        case IpcCommandType.Log:
+                            Log.Information($"[客户端日志]: {message.Content}");
+                            break;
                     }
                 };
 

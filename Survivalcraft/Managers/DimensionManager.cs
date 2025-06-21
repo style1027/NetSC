@@ -239,7 +239,6 @@ namespace Game
 
             _ipcServer.ClientConnected += OnClientConnected;
             _ipcServer.ClientDisconnected += OnClientDisconnected;
-            _ipcServer.MessageReceived += OnMessageReceived;
         }
 
         private void OnClientConnected(string clientId, ClientConnection client)
@@ -258,101 +257,6 @@ namespace Game
                 _dimensionClientMap.TryRemove(dimensionToRemove.Key, out _);
                 Log.Information($"移除维度映射: {dimensionToRemove.Key} -> {clientId}");
             }
-        }
-
-        private async void OnMessageReceived(string clientId, IpcMessage message)
-        {
-            try
-            {
-                // 处理维度相关消息
-                if (message is DimensionMessage dimensionMessage)
-                {
-                    await HandleDimensionMessage(clientId, dimensionMessage);
-                }
-                else
-                {
-                    // 转发给事件处理器
-                    var dimensionId = _dimensionClientMap.FirstOrDefault(kvp => kvp.Value == clientId).Key;
-                    if (!string.IsNullOrEmpty(dimensionId))
-                    {
-                        DimensionMessageReceived?.Invoke(dimensionId, message);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Error($"处理维度消息时发生错误: {ex.Message}");
-
-                // 发送错误响应
-                var errorMessage = IpcHelper.CreateErrorMessage("DimensionManager", ex);
-                errorMessage.ReceiverId = clientId;
-                await _ipcServer?.SendMessageAsync(clientId, errorMessage);
-            }
-        }
-
-        private async Task HandleDimensionMessage(string clientId, DimensionMessage message)
-        {
-            switch (message.Operation)
-            {
-                case DimensionOperation.Create:
-                    await HandleDimensionCreate(clientId, message);
-                    break;
-
-                case DimensionOperation.Load:
-                    await HandleDimensionLoad(clientId, message);
-                    break;
-
-                case DimensionOperation.Unload:
-                    await HandleDimensionUnload(clientId, message);
-                    break;
-
-                case DimensionOperation.Query:
-                    await HandleDimensionQuery(clientId, message);
-                    break;
-
-                default:
-                    Log.Warning($"未知的维度操作: {message.Operation}");
-                    break;
-            }
-        }
-
-        private async Task HandleDimensionCreate(string clientId, DimensionMessage message)
-        {
-            var success = await CreateDimensionAsync(message.DimensionId, message.DimensionName ?? message.DimensionId);
-
-            if (success)
-            {
-                _dimensionClientMap.TryAdd(message.DimensionId, clientId);
-            }
-
-            var response = message.CreateResponse(success ? "Dimension created successfully" : "Failed to create dimension");
-            await _ipcServer?.SendMessageAsync(clientId, response);
-        }
-
-        private async Task HandleDimensionLoad(string clientId, DimensionMessage message)
-        {
-            // 建立维度和客户端的映射关系
-            _dimensionClientMap.TryAdd(message.DimensionId, clientId);
-
-            var response = message.CreateResponse("Dimension loaded successfully");
-            await _ipcServer?.SendMessageAsync(clientId, response);
-        }
-
-        private async Task HandleDimensionUnload(string clientId, DimensionMessage message)
-        {
-            _dimensionClientMap.TryRemove(message.DimensionId, out _);
-
-            var response = message.CreateResponse("Dimension unloaded successfully");
-            await _ipcServer?.SendMessageAsync(clientId, response);
-        }
-
-        private async Task HandleDimensionQuery(string clientId, DimensionMessage message)
-        {
-            var dimensionExists = DimensionExists(message.DimensionId);
-            var responseData = $"{{\"exists\": {dimensionExists.ToString().ToLower()}}}";
-
-            var response = message.CreateResponse($"Dimension {message.DimensionId} query result", responseData);
-            await _ipcServer?.SendMessageAsync(clientId, response);
         }
 
         public void Dispose()
