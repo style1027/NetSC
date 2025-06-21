@@ -18,6 +18,11 @@ namespace Game
         public ListPanelWidget m_worldsListWidget;
         public static int MaxWorlds = 300;
         public static string fName = "PlayScreen";
+
+        // 用于直接调用的静态引用
+        private static PlayScreen s_currentPlayScreen;
+        private static BusyDialog s_currentBusyDialog;
+
         public PlayScreen()
         {
             XElement node = ContentManager.Get<XElement>("Screens/PlayScreen");
@@ -147,27 +152,9 @@ namespace Game
                 var busyDialog = new BusyDialog("正在启动世界服务器", "请等待子进程加载世界...");
                 DialogsManager.ShowDialog(this, busyDialog);
 
-                // 订阅世界启动完成事件
-                Action onWorldStarted = null;
-                onWorldStarted = () =>
-                {
-                    // 取消订阅事件
-                    IPCManager.WorldStartedEvent -= onWorldStarted;
-
-                    // 隐藏等待对话框
-                    DialogsManager.HideDialog(busyDialog);
-
-                    // 父进程收到启动完成信息
-                    Log.Information("[父进程] 收到子进程世界启动完成通知");
-
-                    // 进入服务器
-                    if (CommonLib.Resolve("127.0.0.1", out IPEndPoint endpoint))
-                    {
-                        ScreensManager.SwitchScreen("GameLoading", null, null, endpoint, null);
-                    }
-                };
-
-                IPCManager.WorldStartedEvent += onWorldStarted;
+                // 存储当前实例和对话框引用，供OnWorldStarted方法使用
+                s_currentPlayScreen = this;
+                s_currentBusyDialog = busyDialog;
 
                 // 使子服务端进程启动世界
                 var startWorldCommand = new IpcMessage()
@@ -212,6 +199,38 @@ namespace Game
             else
             {
                 ScreensManager.SwitchScreen("GameLoading", item, null);
+            }
+        }
+
+        private void OnWorldStartedInternal(BusyDialog busyDialog)
+        {
+            // 隐藏等待对话框
+            DialogsManager.HideDialog(busyDialog);
+
+            // 父进程收到启动完成信息
+            Log.Information("[父进程] 收到子进程世界启动完成通知");
+
+            // 进入服务器
+            if (CommonLib.Resolve("127.0.0.1", out IPEndPoint endpoint))
+            {
+                ScreensManager.SwitchScreen("GameLoading", null, null, endpoint, null);
+            }
+        }
+
+        public static void OnWorldStarted()
+        {
+            // 当所有子进程都启动完的时候，直接调用处理逻辑
+            if (s_currentPlayScreen != null && s_currentBusyDialog != null)
+            {
+                s_currentPlayScreen.OnWorldStartedInternal(s_currentBusyDialog);
+
+                // 清理静态引用
+                s_currentPlayScreen = null;
+                s_currentBusyDialog = null;
+            }
+            else
+            {
+                Log.Warning("OnWorldStarted called but no current PlayScreen or BusyDialog reference");
             }
         }
     }

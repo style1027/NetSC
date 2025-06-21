@@ -16,11 +16,6 @@ namespace Game
         private static IpcClient _client;
         private static IpcServer _server;
 
-        /// <summary>
-        /// 子进程世界启动完成事件
-        /// </summary>
-        public static event Action WorldStartedEvent;
-
         public static async Task InitializeAsync()
         {
             if (!DimensionManager.UseDimension)
@@ -158,7 +153,7 @@ namespace Game
                             {
                                 // 告诉主进程的UI界面子进程的世界已经加载完了
                                 Log.Information("[服务器] 子进程世界启动完成，通知UI界面");
-                                WorldStartedEvent?.Invoke();
+                                PlayScreen.OnWorldStarted();
                             }
                             break;
                         default:
@@ -171,41 +166,11 @@ namespace Game
                 Log.Information("IPC服务器启动成功");
 
                 // 然后启动子进程
-                await StartClientProcessAsync();
+                await ProcessManager.StartClientProcessAsync();
             }
             catch (Exception ex)
             {
                 Log.Error($"初始化IPC服务器失败: {ex.Message}");
-            }
-        }
-
-        private static async Task StartClientProcessAsync()
-        {
-            try
-            {
-                string exePath = Process.GetCurrentProcess().MainModule.FileName;
-
-                // 启动子进程
-                var clientProcess = new Process
-                {
-                    StartInfo = new ProcessStartInfo
-                    {
-                        FileName = exePath,
-                        Arguments = "--IPCLIENT --NOGUI",
-                        UseShellExecute = true,
-                        CreateNoWindow = false
-                    }
-                };
-
-                Log.Information("启动客户端进程...");
-                clientProcess.Start();
-
-                // 等待一段时间确保进程启动
-                await Task.Delay(1000);
-            }
-            catch (Exception ex)
-            {
-                Log.Error($"启动客户端进程失败: {ex.Message}");
             }
         }
 
@@ -288,33 +253,6 @@ namespace Game
             {
                 // 避免在日志发送时引起递归错误
                 Debug.WriteLine($"发送日志消息失败: {ex.Message}");
-            }
-        }
-
-        public static void OnWorldLoaded()
-        {
-            if (IsIPClient)
-            {
-                // 子进程世界启动完成，通知父进程
-                var worldStartedCommand = new IpcMessage()
-                {
-                    Type = IpcCommandType.Execute,
-                    Content = "WorldStarted",
-                    SenderId = "ChildServer"
-                };
-
-                Log.Information("[子进程] 世界启动完成，发送WorldStarted消息到父进程");
-                Task.Run(async () =>
-                {
-                    try
-                    {
-                        await SendIPCMessage(worldStartedCommand);
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Error($"发送WorldStarted消息失败: {ex.Message}");
-                    }
-                });
             }
         }
     }
