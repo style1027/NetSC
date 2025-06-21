@@ -449,7 +449,7 @@ namespace Game.NetWork
         public void StartLocal()
         {
             Clients.Clear();
-            Self = new Client(new Guid(SettingsManager.OnlineAccessToken), ProjectNet.project);
+            Self = new Client(new Guid(), ProjectNet.project);
             AddClient(Self);
         }
         /// <summary>

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
@@ -140,16 +141,60 @@ namespace Game
             });
             var modInfos = new List<ModInfo>();
             m_worldsListWidget.SelectedItem = null;
-            if (DimensionManager.UseDimension)
+            if (DimensionManager.UseDimension && !IPCManager.IsIPClient)
             {
+                // 显示等待对话框
+                var busyDialog = new BusyDialog("正在启动世界服务器", "请等待子进程加载世界...");
+                DialogsManager.ShowDialog(this, busyDialog);
+
+                // 订阅世界启动完成事件
+                Action onWorldStarted = null;
+                onWorldStarted = () =>
+                {
+                    // 取消订阅事件
+                    IPCManager.WorldStartedReceived -= onWorldStarted;
+
+                    // 隐藏等待对话框
+                    DialogsManager.HideDialog(busyDialog);
+
+                    // 父进程收到启动完成信息
+                    Log.Information("[父进程] 收到子进程世界启动完成通知");
+
+                    // 进入服务器
+                    if (CommonLib.Resolve("127.0.0.1", out IPEndPoint endpoint))
+                    {
+                        ScreensManager.SwitchScreen("GameLoading", null, null, endpoint, null);
+                    }
+                };
+
+                IPCManager.WorldStartedReceived += onWorldStarted;
+
                 // 使子服务端进程启动世界
                 var startWorldCommand = new IpcMessage()
                 {
                     Type = IpcCommandType.Execute,
                     Content = "StartWorld",
-                    SenderId = "TestClient"
+                    SenderId = "ParentProcess"
                 };
-                IPCManager.SendIPCMessage(startWorldCommand);
+
+                Task.Run(async () =>
+                {
+                    try
+                    {
+                        await IPCManager.SendIPCMessage(startWorldCommand);
+                        Log.Information("[父进程] 已发送StartWorld命令到子进程");
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"发送StartWorld命令失败: {ex.Message}");
+                        // 如果发送失败，隐藏对话框并显示错误
+                        Dispatcher.Dispatch(() =>
+                        {
+                            DialogsManager.HideDialog(busyDialog);
+                            DialogsManager.ShowDialog(this, new MessageDialog("错误", "启动子进程失败", "确定", null, null));
+                        });
+                    }
+                });
 
                 return;
             }

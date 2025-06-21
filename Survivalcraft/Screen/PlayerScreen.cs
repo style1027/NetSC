@@ -139,7 +139,7 @@ namespace Game
 
 		public override void Update()
 		{
-            if (m_mode == Mode.Edit && GameManager.Project != null)
+            if ((m_mode == Mode.Edit || IPCManager.IsIPClient) && GameManager.Project != null)
             {
                 GameManager.UpdateProject();
             }

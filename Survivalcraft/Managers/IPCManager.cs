@@ -16,6 +16,11 @@ namespace Game
         private static IpcClient _client;
         private static IpcServer _server;
 
+        /// <summary>
+        /// 子进程世界启动完成事件
+        /// </summary>
+        public static event Action WorldStartedReceived;
+
         public static async Task InitializeAsync()
         {
             if (!DimensionManager.UseDimension)
@@ -147,6 +152,15 @@ namespace Game
                             Log.Information($"[服务器] 收到子进程消息: {message.Content}");
                             break;
 
+                        case IpcCommandType.Execute:
+                            Log.Information($"[服务器] 执行命令: {message.Content}");
+                            if (message.Content == "WorldStarted")
+                            {
+                                // 告诉主进程的UI界面子进程的世界已经加载完了
+                                Log.Information("[服务器] 子进程世界启动完成，通知UI界面");
+                                WorldStartedReceived?.Invoke();
+                            }
+                            break;
                         default:
                             Log.Information($"[服务器] 收到未知类型消息: {message.Type} - {message.Content}");
                             break;

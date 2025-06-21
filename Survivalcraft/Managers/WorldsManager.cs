@@ -124,7 +124,7 @@ namespace Game
             if (!Storage.DirectoryExists(backUpDir)) Storage.CreateDirectory(backUpDir);
             if (Storage.FileExists(mpkFile))
             {
-                string destinationPath = Storage.CombinePaths(backUpDir, string.Format("[{0}]Project.json", DateTime.Now.ToString("yyyyMMdd HH:mm:ss").Replace(":","-").Replace(" ", "-")));
+                string destinationPath = Storage.CombinePaths(backUpDir, string.Format("[{0}]Project.json", DateTime.Now.ToString("yyyyMMdd HH:mm:ss").Replace(":", "-").Replace(" ", "-")));
                 Storage.CopyFile(mpkFile, destinationPath);
             }
         }
@@ -672,13 +672,20 @@ namespace Game
 
         public static void StartWorldByIndex(int index)
         {
-            // 先进入PlayScreen
-            ScreensManager.SwitchScreen("Play");
-            PlayScreen playScreen =
-                ScreensManager.FindScreen<PlayScreen>();
-            // 更新worldlist
-            UpdateWorldsList();
-            playScreen.Play(WorldInfos[index]);
+            try
+            {
+                // 先进入PlayScreen
+                ScreensManager.SwitchScreen("Play");
+                PlayScreen playScreen =
+                    ScreensManager.FindScreen<PlayScreen>();
+                // 更新worldlist
+                UpdateWorldsList();
+                playScreen.Play(WorldInfos[index]);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+            }
         }
     }
 }
