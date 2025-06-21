@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Text;
 using System.Linq;
 using System.Xml;
+using System.IO;
+using TemplatesDatabase;
 
 namespace Game.NetWork.Packages
 {
@@ -124,9 +126,91 @@ namespace Game.NetWork.Packages
             }
             else
             {
+                nickname = FindPlayerNameByGUID(m_token);
                 AcceptAclient(m_token, netNode, ConnectionError);
             }
         }
+
+        private string FindPlayerNameByGUID(string m_token)
+        {
+            try
+            {
+                // 尝试将token解析为GUID
+                if (!Guid.TryParse(m_token, out Guid playerGuid))
+                {
+                    return "";
+                }
+
+                // 尝试从持久化数据中查找
+                var subsystemGameInfo = GameManager.Project.FindSubsystem<SubsystemGameInfo>();
+                if (subsystemGameInfo != null)
+                {
+                    var entityFileDir = Storage.CombinePaths(subsystemGameInfo.DirectoryName, "PlayerEntities/");
+                    var entityFilePath = Storage.CombinePaths(entityFileDir, $"{playerGuid}.json");
+
+                    // 优先查找JSON格式的文件
+                    if (Storage.FileExists(entityFilePath))
+                    {
+                        return LoadPlayerNameFromFile(entityFilePath, true);
+                    }
+
+                    // 如果JSON文件不存在，尝试查找DAT格式的文件
+                    entityFilePath = Storage.CombinePaths(entityFileDir, $"{playerGuid}.dat");
+                    if (Storage.FileExists(entityFilePath))
+                    {
+                        return LoadPlayerNameFromFile(entityFilePath, false);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning($"查找玩家名称时发生错误: {ex.Message}");
+            }
+
+            return "";
+        }
+
+        private string LoadPlayerNameFromFile(string filePath, bool isJson)
+        {
+            try
+            {
+                using (Stream stream = Storage.OpenFile(filePath, OpenFileMode.Read))
+                {
+                    var dict = new ValuesDictionary();
+
+                    if (isJson)
+                    {
+                        StreamReader reader = new StreamReader(stream);
+                        string jsonText = reader.ReadToEnd();
+                        reader.Dispose();
+                        dict.ApplyOverridesUseJson(jsonText, out byte[] data);
+                    }
+                    else
+                    {
+                        byte[] data = new byte[stream.Length];
+                        stream.Read(data, 0, data.Length);
+                        dict.ApplyOverridesUseMessagePack(data);
+                    }
+
+                    var playerDataDict = dict.GetValue<ValuesDictionary>("Data");
+                    if (playerDataDict != null)
+                    {
+                        string playerName = playerDataDict.GetValue<string>("Name", "");
+                        if (!string.IsNullOrEmpty(playerName))
+                        {
+                            return playerName;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning($"从文件 {filePath} 加载玩家名称时发生错误: {ex.Message}");
+            }
+
+            return "";
+        }
+        
         public void AcceptAclient(string token, NetNode netNode, StringBuilder ConnectionError, bool useExternalPassword = false, string saveKey = "")
         {
             Guid guid = Guid.Empty;
