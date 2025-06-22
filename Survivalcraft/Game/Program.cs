@@ -41,6 +41,12 @@ namespace Game
         public static Action<string, string> RamDataChangeException;//内存数值被修改事件
 
         public const string Scheme = "com.candy.survivalcraft";
+
+        /// <summary>
+        /// 命令行参数解析器
+        /// </summary>
+        public static CommandLineArgumentParser ArgumentParser { get; private set; }
+
         private class LiteNetLog : INetLogger
         {
             public void WriteNet(NetLogLevel level, string str, params object[] args)
@@ -67,21 +73,26 @@ namespace Game
         [STAThread]
 		public static void Main(string[] args=null)
 		{
+            // 初始化命令行参数解析器
+            ArgumentParser = new CommandLineArgumentParser(args ?? new string[0]);
+
+            // 处理URI参数（保持向后兼容）
             if (args != null)
             {
                 foreach (var c in args)
                 {
-					if (c.StartsWith(Scheme)) HandleUriHandler(new Uri(c));
-                    // Check for --NOGUI command line argument
-                    if (c.Equals("--NOGUI", StringComparison.OrdinalIgnoreCase))
-                    {
-                        GUIManager.IsNoGUIMode = true;
-                    }
-                    if (c.Equals("--IPCLIENT", StringComparison.OrdinalIgnoreCase))
-                    {
-                        IPCManager.IsIPClient = true;
-                    }
+                    if (c.StartsWith(Scheme)) HandleUriHandler(new Uri(c));
                 }
+            }
+
+            // 使用新的参数解析器设置模式
+            GUIManager.IsNoGUIMode = ArgumentParser.IsNoGUI;
+            IPCManager.IsIPClient = ArgumentParser.IsIPClient;
+
+            // 如果是调试模式，输出参数解析信息
+            if (ArgumentParser.IsDebugMode)
+            {
+                Console.WriteLine(ArgumentParser.GetDebugInfo());
             }
 			NetDebug.Logger = new LiteNetLog();
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
