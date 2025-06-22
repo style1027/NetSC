@@ -77,6 +77,17 @@ namespace Game
 
                 Log.Information("初始化多世界进程管理器...");
 
+                // 初始化作业对象管理器
+                bool jobObjectInitialized = JobObjectManager.Initialize();
+                if (jobObjectInitialized)
+                {
+                    Log.Information("作业对象管理器初始化成功 - 父进程退出时将自动销毁所有子进程");
+                }
+                else
+                {
+                    Log.Warning("作业对象管理器初始化失败 - 将依赖心跳机制进行进程管理");
+                }
+
                 _monitoringCancellationTokenSource = new CancellationTokenSource();
                 _monitoringTask = Task.Run(async () => await ProcessMonitoringLoop(_monitoringCancellationTokenSource.Token));
 
@@ -128,6 +139,9 @@ namespace Game
             // 清理资源
             _worldProcesses.Clear();
             _portAllocator.ReleaseAllPorts();
+
+            // 清理作业对象
+            JobObjectManager.Cleanup();
 
             _monitoringCancellationTokenSource?.Dispose();
             _monitoringCancellationTokenSource = null;
@@ -315,6 +329,17 @@ namespace Game
                 {
                     processInfo.Process = process;
                     processInfo.UpdateHeartbeat();
+
+                    // 将子进程添加到作业对象
+                    bool addedToJob = JobObjectManager.AddProcessToJob(process);
+                    if (addedToJob)
+                    {
+                        Log.Information($"子进程 {process.Id} 已添加到作业对象 - 父进程退出时将自动销毁");
+                    }
+                    else
+                    {
+                        Log.Warning($"子进程 {process.Id} 添加到作业对象失败 - 将依赖心跳机制");
+                    }
 
                     // 等待一段时间确保进程启动
                     await Task.Delay(2000);
