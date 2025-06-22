@@ -343,7 +343,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 优化的列表控件创建方法，避免闪烁
+        /// 优化的列表控件创建方法
         /// </summary>
         private void CreateListWidgetsOptimized(float size)
         {
@@ -362,45 +362,6 @@ namespace Game
             int newFirstVisibleIndex = MathUtils.Max(x, 0);
             int newLastVisibleIndex = MathUtils.Min(x2, m_items.Count - 1);
 
-            // 暂时禁用这个优化，因为它会阻止服务器信息的更新
-            // 对于服务器列表，我们需要确保状态、延迟等信息能够及时更新
-            // 如果可见范围没有变化，尝试只更新内容而不重建
-            /*
-            if (newFirstVisibleIndex == m_firstVisibleIndex &&
-                newLastVisibleIndex == m_lastVisibleIndex &&
-                Children.Count == (m_lastVisibleIndex - m_firstVisibleIndex + 1))
-            {
-                // 检查是否需要更新控件内容
-                bool needsContentUpdate = false;
-                for (int i = 0; i < Children.Count; i++)
-                {
-                    int itemIndex = m_firstVisibleIndex + i;
-                    if (itemIndex < m_items.Count)
-                    {
-                        var widget = Children[i];
-                        var item = m_items[itemIndex];
-
-                        // 如果Tag不匹配，说明数据已更改
-                        if (widget.Tag != item)
-                        {
-                            needsContentUpdate = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (!needsContentUpdate)
-                {
-                    return; // 无需任何更新
-                }
-
-                // 只更新内容，不重建列表
-                UpdateExistingWidgets();
-                return;
-            }
-            */
-
-            // 需要重建列表
             RebuildVisibleWidgets(newFirstVisibleIndex, newLastVisibleIndex);
         }
 
@@ -409,7 +370,7 @@ namespace Game
         /// </summary>
         private void RebuildVisibleWidgets(int newFirstVisibleIndex, int newLastVisibleIndex)
         {
-            // 尝试重用现有控件以减少闪烁
+            // 尝试重用现有控件
             var existingWidgets = new Dictionary<object, Widget>();
             foreach (Widget child in Children)
             {
@@ -457,28 +418,6 @@ namespace Game
                 }
             }
 #endif
-        }
-
-        /// <summary>
-        /// 更新现有控件的内容而不重建列表
-        /// </summary>
-        private void UpdateExistingWidgets()
-        {
-            for (int i = 0; i < Children.Count; i++)
-            {
-                int itemIndex = m_firstVisibleIndex + i;
-                if (itemIndex < m_items.Count)
-                {
-                    var widget = Children[i];
-                    var item = m_items[itemIndex];
-
-                    // 更新控件的Tag以反映新的数据
-                    widget.Tag = item;
-
-                    // 如果控件有更新方法，可以在这里调用
-                    // 这里可以根据具体的控件类型进行更新
-                }
-            }
         }
     }
 }
