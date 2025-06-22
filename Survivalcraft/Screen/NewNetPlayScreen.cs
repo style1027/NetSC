@@ -16,6 +16,7 @@ namespace Game
         private BevelledButtonWidget m_createRoomButton;
         private BevelledButtonWidget m_addRoomButton;
         private BevelledButtonWidget m_refreshButton;
+        private BusyBarWidget m_progressBar;
 
         // 服务器列表
         private List<SimpleServer> m_servers = new List<SimpleServer>();
@@ -37,6 +38,10 @@ namespace Game
         private volatile bool m_localDiscoveryCompleted = false;
         private DateTime m_batchUpdateStartTime;
 
+        // 定时更新控制
+        private DateTime m_lastAutoUpdateTime;
+        private const double AUTO_UPDATE_INTERVAL_SECONDS = 10.0; // 10秒自动更新一次
+
         public NewNetPlayScreen()
         {
             // 加载UI布局
@@ -48,6 +53,7 @@ namespace Game
             m_createRoomButton = Children.Find<BevelledButtonWidget>("CreateRoom");
             m_addRoomButton = Children.Find<BevelledButtonWidget>("AddRoom");
             m_refreshButton = Children.Find<BevelledButtonWidget>("Refresh");
+            m_progressBar = Children.Find<BusyBarWidget>("ServerCheckProgress");
 
             // 初始化服务器检查器
             m_serverChecker = new ServerChecker();
@@ -57,8 +63,9 @@ namespace Game
             m_serversListWidget.ItemWidgetFactory = CreateServerWidget;
             m_serversListWidget.ItemClicked = OnServerClicked;
 
-            // 初始化服务器列表
-            InitializeServersFromConfig();
+            // 初始化定时器
+            m_lastAutoUpdateTime = DateTime.Now;
+
         }
 
         private void InitializeServersFromConfig()
@@ -85,7 +92,7 @@ namespace Game
 
             Log.Information($"已加载 {m_servers.Count} 个服务器（收藏: {favoriteServers.Count}, 硬编码: {hardcodedServers.Count}）");
 
-            // 启动批量更新模式
+            // 启动指定的更新模式
             StartBatchUpdateMode();
 
             // 开始检查服务器
@@ -313,6 +320,9 @@ namespace Game
                 CheckBatchUpdateCompletion();
             }
 
+            // 检查是否需要定时自动更新
+            CheckAutoUpdate();
+
             // 更新创建房间按钮状态（动态显示收藏功能）
             UpdateCreateRoomButton();
         }
@@ -493,6 +503,8 @@ namespace Game
             bool allServersCompleted = (totalServers > 0) && (completedServers >= totalServers);
             bool localDiscoveryDone = m_localDiscoveryCompleted;
 
+
+
             // 超时检查（1秒）
             bool isTimeout = (DateTime.Now - m_batchUpdateStartTime).TotalSeconds > 1;
 
@@ -618,6 +630,7 @@ namespace Game
         {
             // 进入屏幕时刷新服务器列表
             InitializeServersFromConfig();
+            ShowProgressBar();
         }
 
         /// <summary>
@@ -684,5 +697,60 @@ namespace Game
             m_serverChecker?.Dispose();
             base.Leave();
         }
+
+        #region 进度条管理
+
+        /// <summary>
+        /// 显示进度条
+        /// </summary>
+        private void ShowProgressBar()
+        {
+            if (m_progressBar != null)
+            {
+                m_progressBar.IsVisible = true;
+            }
+        }
+
+        /// <summary>
+        /// 隐藏进度条
+        /// </summary>
+        private void HideProgressBar()
+        {
+            if (m_progressBar != null)
+            {
+                m_progressBar.IsVisible = false;
+            }
+        }
+
+        #endregion
+
+        #region 定时自动更新
+
+        /// <summary>
+        /// 检查是否需要定时自动更新
+        /// </summary>
+        private void CheckAutoUpdate()
+        {
+            // 如果正在批量更新中，不进行自动更新
+            if (m_batchUpdateMode)
+            {
+                return;
+            }
+
+            // 检查是否到了自动更新时间
+            double elapsedSeconds = (DateTime.Now - m_lastAutoUpdateTime).TotalSeconds;
+            if (elapsedSeconds >= AUTO_UPDATE_INTERVAL_SECONDS)
+            {
+                Log.Information($"定时自动更新服务器列表 (距离上次更新: {elapsedSeconds:F1}秒)");
+
+                // 重置定时器
+                m_lastAutoUpdateTime = DateTime.Now;
+
+                // 使用完全批量更新模式进行自动更新
+                InitializeServersFromConfig();
+            }
+        }
+
+        #endregion
     }
 }

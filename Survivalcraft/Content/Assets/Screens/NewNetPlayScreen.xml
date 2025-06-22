@@ -24,7 +24,12 @@
                     <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="50, 150, 35" BevelColor="50, 150, 35" />
                 </BevelledButtonWidget>
                 <BevelledButtonWidget Name="AddRoom" Style="{Styles/ButtonStyle_160x60}" Text="添加房间" VerticalAlignment="Center" />
-                <CanvasWidget Size="Infinity, 0" />
+
+                <!-- 进度条区域 - 替换原来的空白区域 -->
+                <CanvasWidget Size="Infinity, 60">
+                    <BusyBarWidget Name="ServerCheckProgress" HorizontalAlignment="Center" VerticalAlignment="Center" LitBarColor="16, 140, 0" UnlitBarColor="48, 48, 48, 128" />
+                </CanvasWidget>
+
                 <BevelledButtonWidget Name="Refresh" Style="{Styles/ButtonStyle_160x60}" Text="刷新" VerticalAlignment="Center" />
             </StackPanelWidget>
 
