@@ -272,11 +272,8 @@ namespace Game
             // 保存当前选中的服务器
             var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
 
-            m_serversListWidget.ClearItems();
-            foreach (var server in displayServers)
-            {
-                m_serversListWidget.AddItem(server);
-            }
+            // 使用智能更新方法，避免闪烁
+            UpdateServerListSmart(displayServers, currentItems);
 
             // 恢复选中状态
             if (selectedServer != null)
@@ -287,6 +284,52 @@ namespace Game
                     m_serversListWidget.SelectedItem = restoredServer;
                 }
             }
+        }
+
+        /// <summary>
+        /// 智能更新服务器列表，避免不必要的重建
+        /// </summary>
+        private void UpdateServerListSmart(List<SimpleServer> newServers, List<SimpleServer> currentServers)
+        {
+            Log.Verbose($"智能更新检查: 新列表 {newServers.Count} 项，当前列表 {currentServers.Count} 项");
+
+            // 如果列表完全相同，则不需要更新
+            if (AreServerListsEqual(newServers, currentServers))
+            {
+                Log.Verbose("列表内容相同，跳过更新");
+                return;
+            }
+
+            Log.Verbose("列表内容有变化，执行批量更新");
+            // 使用批量更新方法，减少重绘次数
+            m_serversListWidget.UpdateItemsBatch(newServers);
+        }
+
+        /// <summary>
+        /// 比较两个服务器列表是否相等
+        /// </summary>
+        private bool AreServerListsEqual(List<SimpleServer> list1, List<SimpleServer> list2)
+        {
+            if (list1.Count != list2.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < list1.Count; i++)
+            {
+                var server1 = list1[i];
+                var server2 = list2[i];
+
+                // 比较关键属性（不比较Ping，因为延迟会经常变化）
+                if (!server1.HasSameAddress(server2.Address) ||
+                    server1.State != server2.State ||
+                    server1.PlayerCount != server2.PlayerCount)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         public override void Update()
@@ -445,10 +488,17 @@ namespace Game
         /// </summary>
         private void OnServerStatusUpdated()
         {
+            Log.Verbose($"服务器状态更新事件触发，批量更新模式: {m_batchUpdateMode}");
+
             // 在批量更新模式下，不立即更新UI
             if (!m_batchUpdateMode)
             {
+                Log.Verbose("执行服务器列表更新");
                 UpdateServersList();
+            }
+            else
+            {
+                Log.Verbose("批量更新模式中，跳过UI更新");
             }
         }
 
@@ -462,9 +512,6 @@ namespace Game
             m_batchUpdateMode = true;
             m_localDiscoveryCompleted = false;
             m_batchUpdateStartTime = DateTime.Now;
-
-            // 清空当前列表，显示加载状态
-            m_serversListWidget.ClearItems();
 
             Log.Information($"启动批量更新模式，等待服务器检查完成（初始: {m_servers.Count} 个）");
         }
@@ -550,6 +597,8 @@ namespace Game
 
         private void OnRefreshClicked()
         {
+            // 清空当前列表，显示加载状态
+            m_serversListWidget.ClearItems();
             // 刷新功能 - 重新检查所有服务器并重新发现本地房间
             InitializeServersFromConfig();
         }

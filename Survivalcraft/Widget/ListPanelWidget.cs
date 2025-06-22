@@ -190,6 +190,34 @@ namespace Game
             SelectedIndex = null;
         }
 
+        /// <summary>
+        /// 批量更新列表项，减少重绘次数
+        /// </summary>
+        public void UpdateItemsBatch(IEnumerable<object> newItems)
+        {
+            // 保存当前选中项
+            var selectedItem = SelectedItem;
+
+            // 清空现有项目
+            m_items.Clear();
+            m_widgetsByIndex.Clear();
+
+            // 添加新项目
+            foreach (var item in newItems)
+            {
+                m_items.Add(item);
+            }
+
+            // 只设置一次脏标志
+            m_widgetsDirty = true;
+
+            // 尝试恢复选中项
+            if (selectedItem != null)
+            {
+                SelectedItem = selectedItem;
+            }
+        }
+
         public override float CalculateScrollAreaLength()
         {
             return Items.Count * ItemSize;
@@ -310,41 +338,115 @@ namespace Game
 
         public void CreateListWidgets(float size)
         {
-            Children.Clear();
+            // 优化版本：避免不必要的Children.Clear()
+            CreateListWidgetsOptimized(size);
+        }
+
+        /// <summary>
+        /// 优化的列表控件创建方法，避免闪烁
+        /// </summary>
+        private void CreateListWidgetsOptimized(float size)
+        {
             if (m_items.Count <= 0)
             {
+                if (Children.Count > 0)
+                {
+                    Children.Clear();
+                }
                 return;
             }
-#if NOGUI
-            // 遍历所有列表项，确保 m_widgetsByIndex 包含所有控件
-            for (int i = 0; i < m_items.Count; i++)
-            {
-                object obj = m_items[i];
 
-                // 如果控件尚未创建，则动态创建控件并添加到 m_widgetsByIndex
-                if (!m_widgetsByIndex.TryGetValue(i, out Widget widget))
-                {
-                    widget = ItemWidgetFactory(obj);
-                    widget.Tag = obj;
-                    m_widgetsByIndex.Add(i, widget);
-                }
-            }
-#endif
+            // 计算可见范围
             int x = (int)MathUtils.Floor(ScrollPosition / ItemSize);
             int x2 = (int)MathUtils.Floor((ScrollPosition + size) / ItemSize);
-            m_firstVisibleIndex = MathUtils.Max(x, 0);
-            m_lastVisibleIndex = MathUtils.Min(x2, m_items.Count - 1);
+            int newFirstVisibleIndex = MathUtils.Max(x, 0);
+            int newLastVisibleIndex = MathUtils.Min(x2, m_items.Count - 1);
+
+            // 暂时禁用这个优化，因为它会阻止服务器信息的更新
+            // 对于服务器列表，我们需要确保状态、延迟等信息能够及时更新
+            // 如果可见范围没有变化，尝试只更新内容而不重建
+            /*
+            if (newFirstVisibleIndex == m_firstVisibleIndex &&
+                newLastVisibleIndex == m_lastVisibleIndex &&
+                Children.Count == (m_lastVisibleIndex - m_firstVisibleIndex + 1))
+            {
+                // 检查是否需要更新控件内容
+                bool needsContentUpdate = false;
+                for (int i = 0; i < Children.Count; i++)
+                {
+                    int itemIndex = m_firstVisibleIndex + i;
+                    if (itemIndex < m_items.Count)
+                    {
+                        var widget = Children[i];
+                        var item = m_items[itemIndex];
+
+                        // 如果Tag不匹配，说明数据已更改
+                        if (widget.Tag != item)
+                        {
+                            needsContentUpdate = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!needsContentUpdate)
+                {
+                    return; // 无需任何更新
+                }
+
+                // 只更新内容，不重建列表
+                UpdateExistingWidgets();
+                return;
+            }
+            */
+
+            // 需要重建列表
+            RebuildVisibleWidgets(newFirstVisibleIndex, newLastVisibleIndex);
+        }
+
+        /// <summary>
+        /// 重建可见的控件
+        /// </summary>
+        private void RebuildVisibleWidgets(int newFirstVisibleIndex, int newLastVisibleIndex)
+        {
+            // 尝试重用现有控件以减少闪烁
+            var existingWidgets = new Dictionary<object, Widget>();
+            foreach (Widget child in Children)
+            {
+                if (child.Tag != null)
+                {
+                    existingWidgets[child.Tag] = child;
+                }
+            }
+
+            Children.Clear();
+
+            m_firstVisibleIndex = newFirstVisibleIndex;
+            m_lastVisibleIndex = newLastVisibleIndex;
+
+            // 重新添加需要显示的控件
             for (int i = m_firstVisibleIndex; i <= m_lastVisibleIndex; i++)
             {
                 object obj = m_items[i];
-                if (!m_widgetsByIndex.TryGetValue(i, out Widget value))
+                Widget value;
+
+                // 首先尝试从现有控件中找到
+                if (existingWidgets.TryGetValue(obj, out value))
                 {
+                    // 重用现有控件
+                    existingWidgets.Remove(obj);
+                }
+                else if (!m_widgetsByIndex.TryGetValue(i, out value))
+                {
+                    // 创建新控件
                     value = ItemWidgetFactory(obj);
                     value.Tag = obj;
                     m_widgetsByIndex.Add(i, value);
                 }
+
                 Children.Add(value);
             }
+
 #if NOGUI
             // 添加前 30 个控件到 Children（如果不在当前可见范围内）
             for (int i = 0; i < Math.Min(m_items.Count, 30); i++)
@@ -355,6 +457,28 @@ namespace Game
                 }
             }
 #endif
+        }
+
+        /// <summary>
+        /// 更新现有控件的内容而不重建列表
+        /// </summary>
+        private void UpdateExistingWidgets()
+        {
+            for (int i = 0; i < Children.Count; i++)
+            {
+                int itemIndex = m_firstVisibleIndex + i;
+                if (itemIndex < m_items.Count)
+                {
+                    var widget = Children[i];
+                    var item = m_items[itemIndex];
+
+                    // 更新控件的Tag以反映新的数据
+                    widget.Tag = item;
+
+                    // 如果控件有更新方法，可以在这里调用
+                    // 这里可以根据具体的控件类型进行更新
+                }
+            }
         }
     }
 }
