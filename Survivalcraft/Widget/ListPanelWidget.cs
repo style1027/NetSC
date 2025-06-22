@@ -190,33 +190,7 @@ namespace Game
             SelectedIndex = null;
         }
 
-        /// <summary>
-        /// 批量更新列表项，减少重绘次数
-        /// </summary>
-        public void UpdateItemsBatch(IEnumerable<object> newItems)
-        {
-            // 保存当前选中项
-            var selectedItem = SelectedItem;
 
-            // 清空现有项目
-            m_items.Clear();
-            m_widgetsByIndex.Clear();
-
-            // 添加新项目
-            foreach (var item in newItems)
-            {
-                m_items.Add(item);
-            }
-
-            // 只设置一次脏标志
-            m_widgetsDirty = true;
-
-            // 尝试恢复选中项
-            if (selectedItem != null)
-            {
-                SelectedItem = selectedItem;
-            }
-        }
 
         public override float CalculateScrollAreaLength()
         {
@@ -338,76 +312,41 @@ namespace Game
 
         public void CreateListWidgets(float size)
         {
-            // 优化版本：避免不必要的Children.Clear()
-            CreateListWidgetsOptimized(size);
-        }
-
-        /// <summary>
-        /// 优化的列表控件创建方法
-        /// </summary>
-        private void CreateListWidgetsOptimized(float size)
-        {
+            Children.Clear();
             if (m_items.Count <= 0)
             {
-                if (Children.Count > 0)
-                {
-                    Children.Clear();
-                }
                 return;
             }
-
-            // 计算可见范围
-            int x = (int)MathUtils.Floor(ScrollPosition / ItemSize);
-            int x2 = (int)MathUtils.Floor((ScrollPosition + size) / ItemSize);
-            int newFirstVisibleIndex = MathUtils.Max(x, 0);
-            int newLastVisibleIndex = MathUtils.Min(x2, m_items.Count - 1);
-
-            RebuildVisibleWidgets(newFirstVisibleIndex, newLastVisibleIndex);
-        }
-
-        /// <summary>
-        /// 重建可见的控件
-        /// </summary>
-        private void RebuildVisibleWidgets(int newFirstVisibleIndex, int newLastVisibleIndex)
-        {
-            // 尝试重用现有控件
-            var existingWidgets = new Dictionary<object, Widget>();
-            foreach (Widget child in Children)
+#if NOGUI
+            // 遍历所有列表项，确保 m_widgetsByIndex 包含所有控件
+            for (int i = 0; i < m_items.Count; i++)
             {
-                if (child.Tag != null)
+                object obj = m_items[i];
+
+                // 如果控件尚未创建，则动态创建控件并添加到 m_widgetsByIndex
+                if (!m_widgetsByIndex.TryGetValue(i, out Widget widget))
                 {
-                    existingWidgets[child.Tag] = child;
+                    widget = ItemWidgetFactory(obj);
+                    widget.Tag = obj;
+                    m_widgetsByIndex.Add(i, widget);
                 }
             }
-
-            Children.Clear();
-
-            m_firstVisibleIndex = newFirstVisibleIndex;
-            m_lastVisibleIndex = newLastVisibleIndex;
-
-            // 重新添加需要显示的控件
+#endif
+            int x = (int)MathUtils.Floor(ScrollPosition / ItemSize);
+            int x2 = (int)MathUtils.Floor((ScrollPosition + size) / ItemSize);
+            m_firstVisibleIndex = MathUtils.Max(x, 0);
+            m_lastVisibleIndex = MathUtils.Min(x2, m_items.Count - 1);
             for (int i = m_firstVisibleIndex; i <= m_lastVisibleIndex; i++)
             {
                 object obj = m_items[i];
-                Widget value;
-
-                // 首先尝试从现有控件中找到
-                if (existingWidgets.TryGetValue(obj, out value))
+                if (!m_widgetsByIndex.TryGetValue(i, out Widget value))
                 {
-                    // 重用现有控件
-                    existingWidgets.Remove(obj);
-                }
-                else if (!m_widgetsByIndex.TryGetValue(i, out value))
-                {
-                    // 创建新控件
                     value = ItemWidgetFactory(obj);
                     value.Tag = obj;
                     m_widgetsByIndex.Add(i, value);
                 }
-
                 Children.Add(value);
             }
-
 #if NOGUI
             // 添加前 30 个控件到 Children（如果不在当前可见范围内）
             for (int i = 0; i < Math.Min(m_items.Count, 30); i++)

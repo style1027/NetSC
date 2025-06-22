@@ -40,7 +40,7 @@ namespace Game
 
         // 定时更新控制
         private DateTime m_lastAutoUpdateTime;
-        private const double AUTO_UPDATE_INTERVAL_SECONDS = 10.0; // 10秒自动更新一次
+        private const double AUTO_UPDATE_INTERVAL_SECONDS = 5.0; // 5秒自动更新一次
 
         // 服务器列表管理器
         private ServerListManager m_serverListManager;
