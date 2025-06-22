@@ -80,6 +80,25 @@ namespace Game
                             Log.Information("[客户端] 收到关闭命令");
                             await ShutdownAsync();
                             return;
+
+                        case IpcCommandType.Message:
+                            // 处理父进程的反向心跳
+                            if (message.Content.StartsWith("ParentHeartbeat_World_"))
+                            {
+                                string worldIndexStr = message.Content.Replace("ParentHeartbeat_World_", "");
+                                if (int.TryParse(worldIndexStr, out int parentWorldIndex))
+                                {
+                                    UpdateParentHeartbeat();
+                                    Log.Information($"[子进程] 收到父进程心跳，世界索引: {parentWorldIndex}");
+                                }
+                            }
+                            else if (message.Content == "ParentHeartbeat_Broadcast")
+                            {
+                                // 处理父进程广播心跳
+                                UpdateParentHeartbeat();
+                                Log.Information($"[子进程] 收到父进程广播心跳");
+                            }
+                            break;
                     }
                 };
 
@@ -153,13 +172,22 @@ namespace Game
                             // 处理普通消息
                             if (message.Content.StartsWith("Heartbeat_World_"))
                             {
-                                // 处理心跳消息
+                                // 处理子进程心跳消息
                                 string worldIndexStr = message.Content.Replace("Heartbeat_World_", "");
                                 if (int.TryParse(worldIndexStr, out int worldIndex))
                                 {
                                     // 更新对应世界的心跳时间
                                     MultiWorldProcessManager.UpdateWorldHeartbeat(worldIndex);
                                     Log.Information($"[服务器] 收到世界 {worldIndex} 心跳");
+
+                                    // 发送反向心跳响应
+                                    var parentHeartbeatResponse = new IpcMessage
+                                    {
+                                        Type = IpcCommandType.Message,
+                                        Content = $"ParentHeartbeat_World_{worldIndex}",
+                                        SenderId = "ParentProcess"
+                                    };
+                                    await _server.SendMessageAsync(clientId, parentHeartbeatResponse);
                                 }
                             }
                             else
@@ -185,6 +213,9 @@ namespace Game
 
                 await _server.StartAsync();
                 Log.Information("IPC服务器启动成功");
+
+                // 启动父进程心跳发送器
+                StartParentHeartbeatSender();
 
                 // 然后启动子进程
                 if (DimensionManager.UseDimension)
@@ -233,6 +264,9 @@ namespace Game
 
                 if (_server != null)
                 {
+                    // 停止父进程心跳发送器
+                    StopParentHeartbeatSender();
+
                     await _server.StopAsync();
                     _server.Dispose();
                     _server = null;
@@ -315,7 +349,11 @@ namespace Game
         #region 心跳机制
 
         private static System.Threading.Timer _heartbeatTimer;
+        private static System.Threading.Timer _parentHeartbeatMonitor;
+        private static System.Threading.Timer _parentHeartbeatSender;
         private static int _currentWorldIndex;
+        private static DateTime _lastParentHeartbeat = DateTime.UtcNow;
+        private static readonly object _heartbeatLock = new object();
 
         /// <summary>
         /// 启动心跳发送器
@@ -331,7 +369,10 @@ namespace Game
             // 每10秒发送一次心跳
             _heartbeatTimer = new System.Threading.Timer(SendHeartbeat, null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10));
 
-            Log.Information($"[子进程] 启动心跳发送器，世界索引: {worldIndex}");
+            // 启动父进程心跳监控（每15秒检查一次，60秒超时）
+            _parentHeartbeatMonitor = new System.Threading.Timer(CheckParentHeartbeat, null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(15));
+
+            Log.Information($"[子进程] 启动心跳发送器和父进程监控，世界索引: {worldIndex}");
         }
 
         /// <summary>
@@ -362,13 +403,135 @@ namespace Game
         }
 
         /// <summary>
+        /// 更新父进程心跳时间
+        /// </summary>
+        private static void UpdateParentHeartbeat()
+        {
+            lock (_heartbeatLock)
+            {
+                _lastParentHeartbeat = DateTime.UtcNow;
+            }
+        }
+
+        /// <summary>
+        /// 检查父进程心跳
+        /// </summary>
+        /// <param name="state">定时器状态</param>
+        private static void CheckParentHeartbeat(object state)
+        {
+            try
+            {
+                lock (_heartbeatLock)
+                {
+                    var timeSinceLastHeartbeat = DateTime.UtcNow - _lastParentHeartbeat;
+
+                    // 如果超过60秒没有收到父进程心跳，认为父进程已经异常退出
+                    if (timeSinceLastHeartbeat.TotalSeconds > 60)
+                    {
+                        Log.Warning($"[子进程] 父进程心跳超时 ({timeSinceLastHeartbeat.TotalSeconds:F1}秒)，子进程即将退出");
+
+                        // 异步执行退出操作，避免在定时器回调中阻塞
+                        Task.Run(async () =>
+                        {
+                            try
+                            {
+                                Log.Information("[子进程] 检测到父进程异常，开始清理并退出");
+                                await ShutdownAsync();
+
+                                // 强制退出进程
+                                Environment.Exit(0);
+                            }
+                            catch (Exception ex)
+                            {
+                                Log.Error($"[子进程] 退出过程中发生异常: {ex.Message}");
+                                Environment.Exit(1);
+                            }
+                        });
+
+                        return;
+                    }
+
+                    Log.Information($"[子进程] 父进程心跳正常，距离上次: {timeSinceLastHeartbeat.TotalSeconds:F1}秒");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"[子进程] 检查父进程心跳时发生异常: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 启动父进程心跳发送器（服务器端）
+        /// </summary>
+        private static void StartParentHeartbeatSender()
+        {
+            if (IsIPClient)
+                return;
+
+            // 每20秒向所有连接的子进程发送心跳
+            _parentHeartbeatSender = new System.Threading.Timer(SendParentHeartbeat, null, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(20));
+
+            Log.Information("[父进程] 启动父进程心跳发送器");
+        }
+
+        /// <summary>
+        /// 发送父进程心跳到所有子进程
+        /// </summary>
+        /// <param name="state">定时器状态</param>
+        private static async void SendParentHeartbeat(object state)
+        {
+            try
+            {
+                if (_server != null)
+                {
+                    var clients = _server.GetClients();
+                    foreach (var clientId in clients.Keys)
+                    {
+                        var parentHeartbeatMessage = new IpcMessage
+                        {
+                            Type = IpcCommandType.Message,
+                            Content = "ParentHeartbeat_Broadcast",
+                            SenderId = "ParentProcess"
+                        };
+
+                        await _server.SendMessageAsync(clientId, parentHeartbeatMessage);
+                    }
+
+                    if (clients.Count > 0)
+                    {
+                        Log.Information($"[父进程] 发送心跳到 {clients.Count} 个子进程");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning($"[父进程] 发送心跳失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// 停止心跳发送器
         /// </summary>
         private static void StopHeartbeatSender()
         {
             _heartbeatTimer?.Dispose();
             _heartbeatTimer = null;
-            Log.Information("[子进程] 停止心跳发送器");
+
+            _parentHeartbeatMonitor?.Dispose();
+            _parentHeartbeatMonitor = null;
+
+            Log.Information("[子进程] 停止心跳发送器和父进程监控");
+        }
+
+        /// <summary>
+        /// 停止父进程心跳发送器
+        /// </summary>
+        private static void StopParentHeartbeatSender()
+        {
+            _parentHeartbeatSender?.Dispose();
+            _parentHeartbeatSender = null;
+
+            Log.Information("[父进程] 停止父进程心跳发送器");
         }
 
         #endregion
