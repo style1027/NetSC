@@ -239,14 +239,13 @@ namespace TerminalEntry
                         }
                     }
 
-                    // 处理有密码的情况
+                    // 处理密码逻辑
                     if (!string.IsNullOrEmpty(password))
                     {
+                        // 客户端提供了密码，进行验证
                         if (ValidatePassword(password))
                         {
                             Console.WriteLine("密码验证通过，处理命令...");
-
-                            // 执行命令
                             if (!string.IsNullOrEmpty(command))
                             {
                                 ProcessLine(command);
@@ -263,17 +262,29 @@ namespace TerminalEntry
                             writer.WriteLine("密码错误，请重新输入。");
                         }
                     }
-                    // 处理无密码但有命令的情况
-                    else if (!string.IsNullOrEmpty(command))
-                    {
-                        Console.WriteLine("无密码验证，处理命令...");
-                        ProcessLine(command);
-                        writer.WriteLine("命令已执行（无密码验证）。");
-                    }
                     else
                     {
-                        Console.WriteLine("未提供有效密码或命令！");
-                        writer.WriteLine("未提供有效密码或命令！");
+                        // 客户端未提供密码，检查 configPassword 是否为空
+                        if (string.IsNullOrEmpty(configPassword))
+                        {
+                            // configPassword 为空，允许执行命令
+                            Console.WriteLine("未设置密码，允许执行命令...");
+                            if (!string.IsNullOrEmpty(command))
+                            {
+                                ProcessLine(command);
+                                writer.WriteLine("命令已执行（未设置密码）。");
+                            }
+                            else
+                            {
+                                writer.WriteLine("未提供命令。");
+                            }
+                        }
+                        else
+                        {
+                            // configPassword 不为空，拒绝执行命令
+                            Console.WriteLine("已设置密码，拒绝无密码命令！");
+                            writer.WriteLine("服务器已设置密码，拒绝无密码命令。");
+                        }
                     }
                 }
             }
