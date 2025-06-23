@@ -12,6 +12,8 @@ using System.IO;
 using SimpleJson;
 using System.Threading.Tasks;
 using System.Xml;
+using System.Net.Sockets;
+using System.Net;
 
 
 namespace TerminalEntry
@@ -28,7 +30,8 @@ namespace TerminalEntry
         private static List<string> param = new List<string>();
         private static bool IsCheckLogin = false; //是否进行登录验证
 
-
+        //tcp传递命令
+        private static TcpListener commandListener;
         public static bool IsWindows()
         {
             string os = Environment.OSVersion.Platform.ToString();
@@ -45,6 +48,7 @@ namespace TerminalEntry
         {
             //生成启动脚本
             ScriptGenerator.GenerateScripts();
+
             if (IsWindows())
             {
                 SetConsoleCtrlHandler(cancelHandler, true);
@@ -54,13 +58,130 @@ namespace TerminalEntry
                 Console.CancelKeyPress += new ConsoleCancelEventHandler((a, b) => { ProcessExit(); });
             }
             CheckLogin();
+
+            int port = ReadConfigPort("config.xml");
+            StartCommandListener(port);
+            Console.WriteLine($"终端输入已开始。在端口 {port} 上监听远程命令。");
+
             ScreensManager.OnEnterScreen += OnEnterScreen;
             Window.Frame += Initialize;
             foreach (var c in args) { param.Add(c); }
             Game.Program.Main();
-           
 
+           
         }
+        private static int ReadConfigPort(string configFilePath)
+        {
+            if (!File.Exists(configFilePath))
+            {
+                // 如果文件不存在，创建一个默认的 config.xml 文件
+                CreateDefaultConfigFile(configFilePath);
+            }
+
+            try
+            {
+                XmlDocument xmlDoc = new XmlDocument();
+                xmlDoc.Load(configFilePath);
+                XmlNode commandPortNode = xmlDoc.SelectSingleNode("/Config/CommandPort");
+                if (commandPortNode != null)
+                {
+                    int port = int.Parse(commandPortNode.InnerText);
+                    if (port < 1 || port > 65535)
+                    {
+                        Console.WriteLine("配置文件中的端口号无效，使用默认端口 5612。");
+                        return 5612;
+                    }
+                    return port;
+                }
+                else
+                {
+                    Console.WriteLine("配置文件中未找到 CommandPort 节点，使用默认端口 5612。");
+                    return 5612;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"解析配置文件时出错：{ex.Message}，使用默认端口 5612。");
+                return 5612;
+            }
+        }
+        private static void CreateDefaultConfigFile(string configFilePath)
+        {
+            Console.WriteLine($"配置文件 {configFilePath} 未找到，正在创建默认配置文件...");
+
+            XmlDocument xmlDoc = new XmlDocument();
+            XmlDeclaration declaration = xmlDoc.CreateXmlDeclaration("1.0", "UTF-8", null);
+            xmlDoc.AppendChild(declaration);
+
+            // 创建根节点 <Config>
+            XmlElement configElement = xmlDoc.CreateElement("Config");
+            xmlDoc.AppendChild(configElement);
+
+            // 创建子节点 <CommandPort>
+            XmlElement commandPortElement = xmlDoc.CreateElement("CommandPort");
+            commandPortElement.InnerText = "5612"; // 默认端口号
+            configElement.AppendChild(commandPortElement);
+
+            // 保存到文件
+            xmlDoc.Save(configFilePath);
+            Console.WriteLine($"默认配置文件已创建，端口号设置为 5612。");
+        }
+        private static void StartCommandListener(int port)
+        {
+            commandListener = new TcpListener(IPAddress.Any, port);
+            commandListener.Start();
+
+            // 获取本地 IP 地址
+            string localIP = GetLocalIPAddress();
+            Console.WriteLine($"命令监听服务已启动，IP: {localIP}, 端口：{port}");
+
+            Task.Run(async () =>
+            {
+                while (true)
+                {
+                    TcpClient client = await commandListener.AcceptTcpClientAsync();
+                    HandleClient(client);
+                }
+            });
+        }
+
+        private static string GetLocalIPAddress()
+        {
+            try
+            {
+                var host = Dns.GetHostEntry(Dns.GetHostName());
+                foreach (var ip in host.AddressList)
+                {
+                    if (ip.AddressFamily == AddressFamily.InterNetwork)
+                    {
+                        return ip.ToString();
+                    }
+                }
+                throw new Exception("没有找到有效的 IPv4 地址");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"获取本地 IP 地址时出错：{ex.Message}");
+                return "127.0.0.1"; // 默认返回本地回环地址
+            }
+        }
+
+        private static void HandleClient(TcpClient client)
+        {
+            using (client)
+            using (NetworkStream stream = client.GetStream())
+            using (StreamReader reader = new StreamReader(stream))
+            {
+                string command = reader.ReadLine();
+                if (command != null)
+                {
+                    Console.WriteLine($"收到命令：{command}");
+                    ProcessLine(command); // 使用现有的命令处理逻辑
+                }
+            }
+        }
+
+
         private static void ProcessExit()
         {
             Console.WriteLine("stopping server...");
