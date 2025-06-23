@@ -174,6 +174,14 @@ namespace Game
                 return false;
             }
 
+            // 验证维度索引是否有效
+            var dimensionInfo = DimensionManager.DimensionInfos.FirstOrDefault(d => d.Index == dimensionIndex);
+            if (dimensionInfo == null)
+            {
+                Log.Error($"无效的维度索引: {dimensionIndex}，可用维度: {string.Join(", ", DimensionManager.DimensionInfos.Select(d => d.Index))}");
+                return false;
+            }
+
             try
             {
                 // 分配端口
@@ -196,7 +204,8 @@ namespace Game
                     Port = assignedPort,
                     PipeName = pipeName,
                     Status = DimensionProcessStatus.Starting,
-                    StartTime = DateTime.UtcNow
+                    StartTime = DateTime.UtcNow,
+                    DimensionInfo = dimensionInfo  // 关联维度信息
                 };
 
                 _worldProcesses.TryAdd(dimensionIndex, processInfo);
@@ -206,7 +215,7 @@ namespace Game
                 if (success)
                 {
                     processInfo.Status = DimensionProcessStatus.Running;
-                    Log.Information($"维度 {dimensionIndex} 进程启动成功，端口: {assignedPort}，进程ID: {processId}");
+                    Log.Information($"维度 {dimensionIndex} ({dimensionInfo.Name}) 进程启动成功，端口: {assignedPort}，进程ID: {processId}");
                     return true;
                 }
                 else
@@ -214,7 +223,7 @@ namespace Game
                     // 启动失败，清理资源
                     _worldProcesses.TryRemove(dimensionIndex, out _);
                     _portAllocator.ReleasePort(assignedPort);
-                    Log.Error($"维度 {dimensionIndex} 进程启动失败");
+                    Log.Error($"维度 {dimensionIndex} ({dimensionInfo.Name}) 进程启动失败");
                     return false;
                 }
             }
@@ -298,8 +307,14 @@ namespace Game
             {
                 string exePath = Process.GetCurrentProcess().MainModule.FileName;
 
-                // 构建命令行参数
-                string arguments = $"--IPCLIENT --NOGUI --WORLD={processInfo.WorldIndex} --PORT={processInfo.Port} --PROCESSID={processInfo.ProcessId}";
+                // 构建命令行参数，包含维度信息
+                string arguments = $"--IPCLIENT --NOGUI --DIMENSION={processInfo.WorldIndex} --PORT={processInfo.Port} --PROCESSID={processInfo.ProcessId}";
+
+                // 如果维度有特定的世界路径，添加到参数中
+                if (processInfo.DimensionInfo != null && !string.IsNullOrEmpty(processInfo.DimensionInfo.WorldPath))
+                {
+                    arguments += $" --DIMENSIONPATH=\"{processInfo.DimensionInfo.WorldPath}\"";
+                }
 
                 // 创建进程启动信息
                 var startInfo = new ProcessStartInfo
@@ -311,7 +326,8 @@ namespace Game
                     WindowStyle = ProcessWindowStyle.Minimized
                 };
 
-                Log.Information($"启动子进程: {exePath} {arguments}");
+                string dimensionName = processInfo.DimensionInfo?.Name ?? $"维度{processInfo.WorldIndex}";
+                Log.Information($"启动子进程 ({dimensionName}): {exePath} {arguments}");
 
                 // 启动进程
                 var process = new Process { StartInfo = startInfo };
@@ -320,7 +336,7 @@ namespace Game
                 process.EnableRaisingEvents = true;
                 process.Exited += (sender, e) =>
                 {
-                    Log.Warning($"维度 {processInfo.WorldIndex} 进程意外退出");
+                    Log.Warning($"维度 {processInfo.WorldIndex} ({dimensionName}) 进程意外退出");
                     processInfo.SetError("进程意外退出");
                 };
 
@@ -334,11 +350,11 @@ namespace Game
                     bool addedToJob = JobObjectManager.AddProcessToJob(process);
                     if (addedToJob)
                     {
-                        Log.Information($"子进程 {process.Id} 已添加到作业对象 - 父进程退出时将自动销毁");
+                        Log.Information($"子进程 {process.Id} ({dimensionName}) 已添加到作业对象 - 父进程退出时将自动销毁");
                     }
                     else
                     {
-                        Log.Warning($"子进程 {process.Id} 添加到作业对象失败 - 将依赖心跳机制");
+                        Log.Warning($"子进程 {process.Id} ({dimensionName}) 添加到作业对象失败 - 将依赖心跳机制");
                     }
 
                     // 等待一段时间确保进程启动
@@ -347,18 +363,18 @@ namespace Game
                     // 检查进程是否仍在运行
                     if (!process.HasExited)
                     {
-                        Log.Information($"子进程启动成功，PID: {process.Id}");
+                        Log.Information($"子进程启动成功，PID: {process.Id} ({dimensionName})");
                         return true;
                     }
                     else
                     {
-                        Log.Error($"子进程启动后立即退出，退出代码: {process.ExitCode}");
+                        Log.Error($"子进程启动后立即退出，退出代码: {process.ExitCode} ({dimensionName})");
                         return false;
                     }
                 }
                 else
                 {
-                    Log.Error("无法启动子进程");
+                    Log.Error($"无法启动子进程 ({dimensionName})");
                     return false;
                 }
             }
@@ -495,6 +511,82 @@ namespace Game
         {
             _worldProcesses.TryGetValue(dimensionIndex, out var processInfo);
             return processInfo;
+        }
+
+        /// <summary>
+        /// 更新维度心跳时间
+        /// </summary>
+        /// <param name="dimensionIndex">维度索引</param>
+        public static void UpdateDimensionHeartbeat(int dimensionIndex)
+        {
+            if (_worldProcesses.TryGetValue(dimensionIndex, out var processInfo))
+            {
+                processInfo.UpdateHeartbeat();
+
+                // 如果之前是错误状态，现在收到心跳，说明恢复正常
+                if (processInfo.Status == DimensionProcessStatus.Error)
+                {
+                    processInfo.Status = DimensionProcessStatus.Running;
+                    processInfo.ErrorMessage = null;
+                    Log.Information($"维度 {dimensionIndex} 进程恢复正常");
+                }
+            }
+        }
+
+        /// <summary>
+        /// 启动所有配置的维度
+        /// </summary>
+        /// <param name="maxConcurrency">最大并发启动数</param>
+        /// <returns>启动结果字典，Key为维度索引，Value为启动是否成功</returns>
+        public static async Task<Dictionary<int, bool>> StartAllConfiguredDimensionsAsync(int maxConcurrency = 3)
+        {
+            var results = new Dictionary<int, bool>();
+            var availableDimensions = DimensionManager.DimensionInfos;
+
+            if (availableDimensions.Count == 0)
+            {
+                Log.Warning("DimensionManager中没有配置任何维度");
+                return results;
+            }
+
+            Log.Information($"开始启动所有配置的维度，共 {availableDimensions.Count} 个");
+
+            // 使用信号量控制并发数
+            using (var semaphore = new SemaphoreSlim(maxConcurrency, maxConcurrency))
+            {
+                var tasks = availableDimensions.Select(async dimension =>
+                {
+                    await semaphore.WaitAsync();
+                    try
+                    {
+                        Log.Information($"启动维度 {dimension.Index} ({dimension.Name})");
+                        bool success = await StartDimensionProcessAsync(dimension.Index);
+                        results[dimension.Index] = success;
+
+                        if (success)
+                        {
+                            Log.Information($"维度 {dimension.Index} ({dimension.Name}) 启动成功");
+                        }
+                        else
+                        {
+                            Log.Error($"维度 {dimension.Index} ({dimension.Name}) 启动失败");
+                        }
+
+                        return success;
+                    }
+                    finally
+                    {
+                        semaphore.Release();
+                    }
+                });
+
+                await Task.WhenAll(tasks);
+            }
+
+            int successCount = results.Values.Count(success => success);
+            Log.Information($"维度启动完成: {successCount}/{availableDimensions.Count} 成功");
+
+            return results;
         }
 
         /// <summary>

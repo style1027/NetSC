@@ -75,6 +75,11 @@ namespace Game
         public Process Process { get; set; }
 
         /// <summary>
+        /// 关联的维度信息
+        /// </summary>
+        public DimensionInfo DimensionInfo { get; set; }
+
+        /// <summary>
         /// 进程启动时间
         /// </summary>
         public DateTime StartTime { get; set; }

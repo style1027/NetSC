@@ -177,7 +177,7 @@ namespace Game
                                 if (int.TryParse(dimensionIndexStr, out int dimensionIndex))
                                 {
                                     // 更新对应维度的心跳时间
-                                    DimensionProcessManager.UpdateWorldHeartbeat(dimensionIndex);
+                                    DimensionProcessManager.UpdateDimensionHeartbeat(dimensionIndex);
                                     Log.Information($"[服务器] 收到维度 {dimensionIndex} 心跳");
 
                                     // 发送反向心跳响应
@@ -221,23 +221,30 @@ namespace Game
                 if (DimensionManager.UseDimension)
                 {
                     // 使用新的多维度进程管理器
-                    if (ProcessManager.UseMultiWorldManager)
-                    {
-                        Log.Information("使用多维度进程管理器启动子进程");
-                        DimensionProcessManager.Initialize();
-                        await Task.Delay(500); // 等待初始化完成
+                    Log.Information("使用多维度进程管理器启动子进程");
+                    DimensionProcessManager.Initialize();
+                    await Task.Delay(500); // 等待初始化完成
 
-                        // 默认启动维度0（保持向后兼容）
-                        bool success = await DimensionProcessManager.StartDimensionProcessAsync(0);
-                        if (!success)
+                    // 根据DimensionManager配置启动维度
+                    var availableDimensions = DimensionManager.DimensionInfos;
+                    if (availableDimensions.Count > 0)
+                    {
+                        Log.Information($"发现 {availableDimensions.Count} 个配置的维度");
+
+                        foreach (var dimension in availableDimensions)
                         {
-                            Log.Error("多维度进程管理器启动失败，回退到传统方式");
-                            await ProcessManager.StartClientProcessAsync();
+                            Log.Information($"启动维度 {dimension.Index} ({dimension.Name})");
+
+                            bool success = await DimensionProcessManager.StartDimensionProcessAsync(dimension.Index);
+                            if (!success)
+                            {
+                                Log.Error($"启动维度 {dimension.Index} ({dimension.Name}) 失败");
+                            }
                         }
                     }
                     else
                     {
-                        await ProcessManager.StartClientProcessAsync();
+                        Log.Error("DimensionManager中没有配置任何维度信息");
                     }
                 }
                 else
@@ -256,11 +263,8 @@ namespace Game
             try
             {
                 // 首先关闭多维度进程管理器
-                if (ProcessManager.UseMultiWorldManager)
-                {
-                    Log.Information("关闭多维度进程管理器...");
-                    await ProcessManager.CleanupAsync();
-                }
+                Log.Information("关闭多维度进程管理器...");
+                await ProcessManager.CleanupAsync();
 
                 if (_server != null)
                 {

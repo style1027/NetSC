@@ -50,9 +50,9 @@ namespace Game
         public bool IsNoGUI => HasFlag("NOGUI");
 
         /// <summary>
-        /// 维度索引
+        /// 维度索引（兼容新旧参数名）
         /// </summary>
-        public int DimensionIndex => GetIntValue("DIMENSION", 0);
+        public int DimensionIndex => GetIntValue("DIMENSION") >= 0 ? GetIntValue("DIMENSION") : GetIntValue("WORLD", 0);
 
         /// <summary>
         /// 端口号
@@ -78,6 +78,41 @@ namespace Game
         /// 日志级别
         /// </summary>
         public string LogLevel => GetStringValue("LOGLEVEL", "INFO");
+
+        /// <summary>
+        /// 是否启用多维度模式
+        /// </summary>
+        public bool IsMultiDimensionMode => HasFlag("MULTIDIMENSION") || HasFlag("MULTIWORLD");
+
+        /// <summary>
+        /// 要启动的维度数量
+        /// </summary>
+        public int DimensionCount => GetIntValue("DIMENSIONCOUNT") > 0 ? GetIntValue("DIMENSIONCOUNT") : GetIntValue("WORLDCOUNT", 1);
+
+        /// <summary>
+        /// 起始维度索引
+        /// </summary>
+        public int StartDimensionIndex => GetIntValue("STARTDIMENSION") >= 0 ? GetIntValue("STARTDIMENSION") : GetIntValue("STARTWORLD", 0);
+
+        /// <summary>
+        /// 起始端口号
+        /// </summary>
+        public int StartPort => GetIntValue("STARTPORT", 25000);
+
+        /// <summary>
+        /// 最大并发启动数
+        /// </summary>
+        public int MaxConcurrency => GetIntValue("CONCURRENT", 3);
+
+        /// <summary>
+        /// 维度路径（子进程使用）
+        /// </summary>
+        public string DimensionPath => GetStringValue("DIMENSIONPATH", "");
+
+        /// <summary>
+        /// 世界索引（兼容旧参数名）
+        /// </summary>
+        public int WorldIndex => GetIntValue("WORLD", -1);
 
         #endregion
 
