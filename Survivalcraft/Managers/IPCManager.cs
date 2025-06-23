@@ -42,12 +42,12 @@ namespace Game
             try
             {
                 // 如果是IPC客户端模式，初始化IPC客户端
-                // 使用命令行参数中的世界索引来生成唯一的管道名称
-                int worldIndex = Program.ArgumentParser?.WorldIndex ?? 0;
-                string pipeName = IpcHelper.GeneratePipeName($"Client_{worldIndex}");
+                // 使用命令行参数中的维度索引来生成唯一的管道名称
+                int dimensionIndex = Program.ArgumentParser?.DimensionIndex ?? 0;
+                string pipeName = IpcHelper.GeneratePipeName($"Client_{dimensionIndex}");
                 _client = new IpcClient(pipeName);
 
-                Log.Information($"[子进程] 初始化IPC客户端，世界索引: {worldIndex}，管道名称: {pipeName}");
+                Log.Information($"[子进程] 初始化IPC客户端，维度索引: {dimensionIndex}，管道名称: {pipeName}");
 
                 // 设置客户端事件处理
                 _client.Connected += () =>
@@ -68,9 +68,9 @@ namespace Game
                     {
                         case IpcCommandType.Execute:
                             Log.Information($"[客户端] 执行命令: {message.Content}");
-                            if (message.Content == "StartWorld")
+                            if (message.Content == "StartDimension")
                             {
-                                WorldLauncher.StartWorldByIndex(0);
+                                DimensionLauncher.StartDimensionByIndex(0);
                             }
                             var execReply = message.CreateResponse("命令执行成功");
                             await _client.SendMessageAsync(execReply);
@@ -85,11 +85,11 @@ namespace Game
                             // 处理父进程的反向心跳
                             if (message.Content.StartsWith("ParentHeartbeat_World_"))
                             {
-                                string worldIndexStr = message.Content.Replace("ParentHeartbeat_World_", "");
-                                if (int.TryParse(worldIndexStr, out int parentWorldIndex))
+                                string dimensionIndexStr = message.Content.Replace("ParentHeartbeat_World_", "");
+                                if (int.TryParse(dimensionIndexStr, out int parentWorldIndex))
                                 {
                                     UpdateParentHeartbeat();
-                                    Log.Information($"[子进程] 收到父进程心跳，世界索引: {parentWorldIndex}");
+                                    Log.Information($"[子进程] 收到父进程心跳，维度索引: {parentWorldIndex}");
                                 }
                             }
                             else if (message.Content == "ParentHeartbeat_Broadcast")
@@ -119,7 +119,7 @@ namespace Game
                     await _client.SendMessageAsync(testMessage);
 
                     // 启动心跳发送
-                    StartHeartbeatSender(worldIndex);
+                    StartHeartbeatSender(dimensionIndex);
                 }
                 else
                 {
@@ -173,18 +173,18 @@ namespace Game
                             if (message.Content.StartsWith("Heartbeat_World_"))
                             {
                                 // 处理子进程心跳消息
-                                string worldIndexStr = message.Content.Replace("Heartbeat_World_", "");
-                                if (int.TryParse(worldIndexStr, out int worldIndex))
+                                string dimensionIndexStr = message.Content.Replace("Heartbeat_World_", "");
+                                if (int.TryParse(dimensionIndexStr, out int dimensionIndex))
                                 {
-                                    // 更新对应世界的心跳时间
-                                    MultiWorldProcessManager.UpdateWorldHeartbeat(worldIndex);
-                                    Log.Information($"[服务器] 收到世界 {worldIndex} 心跳");
+                                    // 更新对应维度的心跳时间
+                                    DimensionProcessManager.UpdateWorldHeartbeat(dimensionIndex);
+                                    Log.Information($"[服务器] 收到维度 {dimensionIndex} 心跳");
 
                                     // 发送反向心跳响应
                                     var parentHeartbeatResponse = new IpcMessage
                                     {
                                         Type = IpcCommandType.Message,
-                                        Content = $"ParentHeartbeat_World_{worldIndex}",
+                                        Content = $"ParentHeartbeat_World_{dimensionIndex}",
                                         SenderId = "ParentProcess"
                                     };
                                     await _server.SendMessageAsync(clientId, parentHeartbeatResponse);
@@ -198,11 +198,11 @@ namespace Game
 
                         case IpcCommandType.Execute:
                             Log.Information($"[服务器] 执行命令: {message.Content}");
-                            if (message.Content == "WorldStarted")
+                            if (message.Content == "DimensionStarted")
                             {
-                                // 告诉主进程的UI界面子进程的世界已经加载完了
-                                Log.Information("[服务器] 子进程世界启动完成，通知UI界面");
-                                PlayScreen.OnWorldStarted();
+                                // 告诉主进程的UI界面子进程的维度已经加载完了
+                                Log.Information("[服务器] 子进程维度启动完成，通知UI界面");
+                                PlayScreen.OnDimensionStarted();
                             }
                             break;
                         default:
@@ -220,18 +220,18 @@ namespace Game
                 // 然后启动子进程
                 if (DimensionManager.UseDimension)
                 {
-                    // 使用新的多世界进程管理器
+                    // 使用新的多维度进程管理器
                     if (ProcessManager.UseMultiWorldManager)
                     {
-                        Log.Information("使用多世界进程管理器启动子进程");
-                        MultiWorldProcessManager.Initialize();
+                        Log.Information("使用多维度进程管理器启动子进程");
+                        DimensionProcessManager.Initialize();
                         await Task.Delay(500); // 等待初始化完成
 
-                        // 默认启动世界0（保持向后兼容）
-                        bool success = await MultiWorldProcessManager.StartWorldProcessAsync(0);
+                        // 默认启动维度0（保持向后兼容）
+                        bool success = await DimensionProcessManager.StartDimensionProcessAsync(0);
                         if (!success)
                         {
-                            Log.Error("多世界进程管理器启动失败，回退到传统方式");
+                            Log.Error("多维度进程管理器启动失败，回退到传统方式");
                             await ProcessManager.StartClientProcessAsync();
                         }
                     }
@@ -255,10 +255,10 @@ namespace Game
         {
             try
             {
-                // 首先关闭多世界进程管理器
+                // 首先关闭多维度进程管理器
                 if (ProcessManager.UseMultiWorldManager)
                 {
-                    Log.Information("关闭多世界进程管理器...");
+                    Log.Information("关闭多维度进程管理器...");
                     await ProcessManager.CleanupAsync();
                 }
 
@@ -358,13 +358,13 @@ namespace Game
         /// <summary>
         /// 启动心跳发送器
         /// </summary>
-        /// <param name="worldIndex">世界索引</param>
-        private static void StartHeartbeatSender(int worldIndex)
+        /// <param name="dimensionIndex">维度索引</param>
+        private static void StartHeartbeatSender(int dimensionIndex)
         {
             if (!IsIPClient)
                 return;
 
-            _currentWorldIndex = worldIndex;
+            _currentWorldIndex = dimensionIndex;
 
             // 每10秒发送一次心跳
             _heartbeatTimer = new System.Threading.Timer(SendHeartbeat, null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10));
@@ -372,7 +372,7 @@ namespace Game
             // 启动父进程心跳监控（每15秒检查一次，60秒超时）
             _parentHeartbeatMonitor = new System.Threading.Timer(CheckParentHeartbeat, null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(15));
 
-            Log.Information($"[子进程] 启动心跳发送器和父进程监控，世界索引: {worldIndex}");
+            Log.Information($"[子进程] 启动心跳发送器和父进程监控，维度索引: {dimensionIndex}");
         }
 
         /// <summary>
@@ -393,7 +393,7 @@ namespace Game
                     };
 
                     await _client.SendMessageAsync(heartbeatMessage);
-                    Log.Information($"[子进程] 发送心跳，世界索引: {_currentWorldIndex}");
+                    Log.Information($"[子进程] 发送心跳，维度索引: {_currentWorldIndex}");
                 }
             }
             catch (Exception ex)

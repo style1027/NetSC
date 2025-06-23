@@ -4,9 +4,9 @@ using System.Diagnostics;
 namespace Game
 {
     /// <summary>
-    /// 世界进程状态枚举
+    /// 维度进程状态枚举
     /// </summary>
-    public enum WorldProcessStatus
+    public enum DimensionProcessStatus
     {
         /// <summary>
         /// 未启动
@@ -40,12 +40,12 @@ namespace Game
     }
 
     /// <summary>
-    /// 世界进程信息类
+    /// 维度进程信息类
     /// </summary>
-    public class WorldProcessInfo
+    public class DimensionProcessInfo
     {
         /// <summary>
-        /// 世界索引
+        /// 维度索引
         /// </summary>
         public int WorldIndex { get; set; }
 
@@ -67,7 +67,7 @@ namespace Game
         /// <summary>
         /// 进程状态
         /// </summary>
-        public WorldProcessStatus Status { get; set; } = WorldProcessStatus.NotStarted;
+        public DimensionProcessStatus Status { get; set; } = DimensionProcessStatus.NotStarted;
 
         /// <summary>
         /// 系统进程对象
@@ -107,14 +107,14 @@ namespace Game
         /// <summary>
         /// 进程是否正在运行
         /// </summary>
-        public bool IsRunning => Status == WorldProcessStatus.Running && 
+        public bool IsRunning => Status == DimensionProcessStatus.Running && 
                                  Process != null && 
                                  !Process.HasExited;
 
         /// <summary>
         /// 进程是否需要重启
         /// </summary>
-        public bool NeedsRestart => Status == WorldProcessStatus.Error && 
+        public bool NeedsRestart => Status == DimensionProcessStatus.Error && 
                                     RestartCount < MaxRestartCount;
 
         /// <summary>
@@ -124,7 +124,7 @@ namespace Game
         {
             get
             {
-                if (Status == WorldProcessStatus.Running)
+                if (Status == DimensionProcessStatus.Running)
                 {
                     return DateTime.UtcNow - StartTime;
                 }
@@ -151,7 +151,7 @@ namespace Game
         /// <returns>是否超时</returns>
         public bool IsHeartbeatTimeout(int timeoutSeconds = 30)
         {
-            if (Status != WorldProcessStatus.Running)
+            if (Status != DimensionProcessStatus.Running)
                 return false;
 
             return (DateTime.UtcNow - LastHeartbeat).TotalSeconds > timeoutSeconds;
@@ -163,7 +163,7 @@ namespace Game
         /// <param name="errorMessage">错误信息</param>
         public void SetError(string errorMessage)
         {
-            Status = WorldProcessStatus.Error;
+            Status = DimensionProcessStatus.Error;
             ErrorMessage = errorMessage;
             StopTime = DateTime.UtcNow;
         }

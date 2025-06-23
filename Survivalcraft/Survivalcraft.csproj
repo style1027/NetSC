@@ -455,7 +455,7 @@
     <Compile Include="Game\IntervalUtils.cs" />
     <Compile Include="Game\IpcLogSink.cs" />
     <Compile Include="Game\LeavesParticleSystem.cs" />
-    <Compile Include="Game\WorldLauncher.cs" />
+    <Compile Include="Game\DimensionLauncher.cs" />
     <Compile Include="Managers\DimensionManager.cs" />
     <Compile Include="Game\PathRenderer.cs" />
     <Compile Include="Game\Season.cs" />
@@ -487,8 +487,8 @@
     <Compile Include="Managers\ShaderCodeManager.cs" />
     <Compile Include="Managers\CommandLineArgumentParser.cs" />
     <Compile Include="Managers\JobObjectManager.cs" />
-    <Compile Include="Managers\MultiWorldProcessManager.cs" />
-    <Compile Include="Managers\WorldProcessInfo.cs" />
+    <Compile Include="Managers\DimensionProcessManager.cs" />
+    <Compile Include="Managers\DimensionProcessInfo.cs" />
     <Compile Include="Managers\PortAllocator.cs" />
     <Compile Include="ModsManager\FastDebugModEntity.cs" />
     <Compile Include="ModsManager\JsonModelReader.cs" />

@@ -152,15 +152,15 @@ namespace Game
                 var busyDialog = new BusyDialog("正在启动世界服务器", "请等待子进程加载世界...");
                 DialogsManager.ShowDialog(this, busyDialog);
 
-                // 存储当前实例和对话框引用，供OnWorldStarted方法使用
+                // 存储当前实例和对话框引用，供OnDimensionStarted方法使用
                 s_currentPlayScreen = this;
                 s_currentBusyDialog = busyDialog;
 
                 // 使子服务端进程启动世界
-                var startWorldCommand = new IpcMessage()
+                var startDimensionCommand = new IpcMessage()
                 {
                     Type = IpcCommandType.Execute,
-                    Content = "StartWorld",
+                    Content = "StartDimension",
                     SenderId = "ParentProcess"
                 };
 
@@ -168,12 +168,12 @@ namespace Game
                 {
                     try
                     {
-                        await IPCManager.SendIPCMessage(startWorldCommand);
-                        Log.Information("[父进程] 已发送StartWorld命令到子进程");
+                        await IPCManager.SendIPCMessage(startDimensionCommand);
+                        Log.Information("[父进程] 已发送StartDimension命令到子进程");
                     }
                     catch (Exception ex)
                     {
-                        Log.Error($"发送StartWorld命令失败: {ex.Message}");
+                        Log.Error($"发送StartDimension命令失败: {ex.Message}");
                         // 如果发送失败，隐藏对话框并显示错误
                         Dispatcher.Dispatch(() =>
                         {
@@ -202,7 +202,7 @@ namespace Game
             }
         }
 
-        private void OnWorldStartedInternal(BusyDialog busyDialog)
+        private void OnDimensionStartedInternal(BusyDialog busyDialog)
         {
             // 隐藏等待对话框
             DialogsManager.HideDialog(busyDialog);
@@ -217,12 +217,12 @@ namespace Game
             }
         }
 
-        public static void OnWorldStarted()
+        public static void OnDimensionStarted()
         {
             // 当所有子进程都启动完的时候，直接调用处理逻辑
             if (s_currentPlayScreen != null && s_currentBusyDialog != null)
             {
-                s_currentPlayScreen.OnWorldStartedInternal(s_currentBusyDialog);
+                s_currentPlayScreen.OnDimensionStartedInternal(s_currentBusyDialog);
 
                 // 清理静态引用
                 s_currentPlayScreen = null;
@@ -230,7 +230,7 @@ namespace Game
             }
             else
             {
-                Log.Warning("OnWorldStarted called but no current PlayScreen or BusyDialog reference");
+                Log.Warning("OnDimensionStarted called but no current PlayScreen or BusyDialog reference");
             }
         }
     }

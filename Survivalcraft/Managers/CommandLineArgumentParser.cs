@@ -50,9 +50,9 @@ namespace Game
         public bool IsNoGUI => HasFlag("NOGUI");
 
         /// <summary>
-        /// 世界索引
+        /// 维度索引
         /// </summary>
-        public int WorldIndex => GetIntValue("WORLD", 0);
+        public int DimensionIndex => GetIntValue("DIMENSION", 0);
 
         /// <summary>
         /// 端口号
@@ -268,7 +268,7 @@ namespace Game
                 "解析后的属性:",
                 $"  IsIPClient: {IsIPClient}",
                 $"  IsNoGUI: {IsNoGUI}",
-                $"  WorldIndex: {WorldIndex}",
+                $"  WorldIndex: {DimensionIndex}",
                 $"  Port: {Port}",
                 $"  ProcessId: {ProcessId}",
                 $"  PipeName: {PipeName}",
