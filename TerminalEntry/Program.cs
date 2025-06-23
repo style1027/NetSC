@@ -32,6 +32,8 @@ namespace TerminalEntry
 
         //tcp传递命令
         private static TcpListener commandListener;
+      
+        private static string configPassword = "1314"; // 默认密码
         public static bool IsWindows()
         {
             string os = Environment.OSVersion.Platform.ToString();
@@ -70,6 +72,10 @@ namespace TerminalEntry
 
            
         }
+        private static bool ValidatePassword(string clientPassword)
+        {
+            return clientPassword == configPassword;
+        }
         private static int ReadConfigPort(string configFilePath)
         {
             if (!File.Exists(configFilePath))
@@ -83,13 +89,23 @@ namespace TerminalEntry
                 XmlDocument xmlDoc = new XmlDocument();
                 xmlDoc.Load(configFilePath);
                 XmlNode commandPortNode = xmlDoc.SelectSingleNode("/Config/CommandPort");
+                XmlNode passwordNode = xmlDoc.SelectSingleNode("/Config/Password");
+
                 if (commandPortNode != null)
                 {
                     int port = int.Parse(commandPortNode.InnerText);
                     if (port < 1 || port > 65535)
                     {
                         Console.WriteLine("配置文件中的端口号无效，使用默认端口 5612。");
-                        return 5612;
+                        port = 5612;
+                    }
+                    if (passwordNode != null)
+                    {
+                        configPassword = passwordNode.InnerText;
+                    }
+                    else
+                    {
+                        Console.WriteLine("配置文件中未找到 Password 节点，使用默认密码 1314。");
                     }
                     return port;
                 }
@@ -101,7 +117,7 @@ namespace TerminalEntry
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"解析配置文件时出错：{ex.Message}，使用默认端口 5612。");
+                Console.WriteLine($"解析配置文件时出错：{ex.Message}，使用默认端口 5612 和默认密码 1314。");
                 return 5612;
             }
         }
@@ -122,9 +138,14 @@ namespace TerminalEntry
             commandPortElement.InnerText = "5612"; // 默认端口号
             configElement.AppendChild(commandPortElement);
 
+            // 创建子节点 <Password>
+            XmlElement passwordElement = xmlDoc.CreateElement("Password");
+            passwordElement.InnerText = "1314"; // 默认密码
+            configElement.AppendChild(passwordElement);
+
             // 保存到文件
             xmlDoc.Save(configFilePath);
-            Console.WriteLine($"默认配置文件已创建，端口号设置为 5612。");
+            Console.WriteLine($"默认配置文件已创建，端口号设置为 5612，密码设置为 1314。");
         }
         private static void StartCommandListener(int port)
         {
@@ -171,16 +192,92 @@ namespace TerminalEntry
             using (client)
             using (NetworkStream stream = client.GetStream())
             using (StreamReader reader = new StreamReader(stream))
+            using (StreamWriter writer = new StreamWriter(stream))
             {
-                string command = reader.ReadLine();
-                if (command != null)
+                writer.AutoFlush = true;
+                string message = reader.ReadLine();
+                if (message != null)
                 {
-                    Console.WriteLine($"收到命令：{command}");
-                    ProcessLine(command); // 使用现有的命令处理逻辑
+                    // 解析协议格式：password <密码> command <命令>
+                    string password = null;
+                    string command = null;
+
+                    // 查找 password 标记
+                    int passwordIndex = message.IndexOf("password ");
+                    if (passwordIndex >= 0)
+                    {
+                        // 跳过 "password " 标记
+                        int passwordStart = passwordIndex + 9;
+                        // 查找 command 标记
+                        int commandIndex = message.IndexOf(" command ", passwordStart);
+
+                        if (commandIndex > passwordStart)
+                        {
+                            // 提取密码部分
+                            password = message.Substring(passwordStart, commandIndex - passwordStart);
+                            // 提取命令部分（跳过 " command " 标记）
+                            command = message.Substring(commandIndex + 9);
+                        }
+                        else
+                        {
+                            // 没有找到 command 标记，尝试提取整个密码
+                            password = message.Substring(passwordStart);
+                        }
+                    }
+                    else
+                    {
+                        // 没有 password 标记，尝试查找 command 标记
+                        int commandIndex = message.IndexOf("command ");
+                        if (commandIndex >= 0)
+                        {
+                            command = message.Substring(commandIndex + 8);
+                        }
+                        else
+                        {
+                            // 没有任何标记，整个消息作为命令
+                            command = message;
+                        }
+                    }
+
+                    // 处理有密码的情况
+                    if (!string.IsNullOrEmpty(password))
+                    {
+                        if (ValidatePassword(password))
+                        {
+                            Console.WriteLine("密码验证通过，处理命令...");
+
+                            // 执行命令
+                            if (!string.IsNullOrEmpty(command))
+                            {
+                                ProcessLine(command);
+                                writer.WriteLine("密码正确。命令已执行。");
+                            }
+                            else
+                            {
+                                writer.WriteLine("密码正确，但未提供命令。");
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine("密码验证失败，拒绝命令！");
+                            writer.WriteLine("密码错误，请重新输入。");
+                        }
+                    }
+                    // 处理无密码但有命令的情况
+                    else if (!string.IsNullOrEmpty(command))
+                    {
+                        Console.WriteLine("无密码验证，处理命令...");
+                        ProcessLine(command);
+                        writer.WriteLine("命令已执行（无密码验证）。");
+                    }
+                    else
+                    {
+                        Console.WriteLine("未提供有效密码或命令！");
+                        writer.WriteLine("未提供有效密码或命令！");
+                    }
                 }
             }
         }
-
 
         private static void ProcessExit()
         {
