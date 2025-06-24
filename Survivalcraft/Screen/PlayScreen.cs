@@ -19,9 +19,7 @@ namespace Game
         public static int MaxWorlds = 300;
         public static string fName = "PlayScreen";
 
-        // 用于直接调用的静态引用
-        private static PlayScreen s_currentPlayScreen;
-        private static BusyDialog s_currentBusyDialog;
+
 
         public PlayScreen()
         {
@@ -148,41 +146,7 @@ namespace Game
             m_worldsListWidget.SelectedItem = null;
             if (DimensionManager.UseDimension && !IPCManager.IsIPClient)
             {
-                // 显示等待对话框
-                var busyDialog = new BusyDialog("正在启动世界服务器", "请等待子进程加载世界...");
-                DialogsManager.ShowDialog(this, busyDialog);
-
-                // 存储当前实例和对话框引用，供OnDimensionStarted方法使用
-                s_currentPlayScreen = this;
-                s_currentBusyDialog = busyDialog;
-
-                // 使子服务端进程启动世界
-                var startDimensionCommand = new IpcMessage()
-                {
-                    Type = IpcCommandType.Execute,
-                    Content = "StartDimension",
-                    SenderId = "ParentProcess"
-                };
-
-                Task.Run(async () =>
-                {
-                    try
-                    {
-                        await IPCManager.SendIPCMessage(startDimensionCommand);
-                        Log.Information("[父进程] 已发送StartDimension命令到子进程");
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Error($"发送StartDimension命令失败: {ex.Message}");
-                        // 如果发送失败，隐藏对话框并显示错误
-                        Dispatcher.Dispatch(() =>
-                        {
-                            DialogsManager.HideDialog(busyDialog);
-                            DialogsManager.ShowDialog(this, new MessageDialog("错误", "启动子进程失败", "确定", null, null));
-                        });
-                    }
-                });
-
+                LoadingDimension();
                 return;
             }
             if (SettingsManager.AllowLanConnection)
@@ -202,36 +166,12 @@ namespace Game
             }
         }
 
-        private void OnDimensionStartedInternal(BusyDialog busyDialog)
+        public void LoadingDimension()
         {
-            // 隐藏等待对话框
-            DialogsManager.HideDialog(busyDialog);
-
-            // 父进程收到启动完成信息
-            Log.Information("[父进程] 收到子进程世界启动完成通知");
-
-            // 进入服务器
-            if (CommonLib.Resolve("127.0.0.1", out IPEndPoint endpoint))
-            {
-                ScreensManager.SwitchScreen("GameLoading", null, null, endpoint, null);
-            }
+            // 使用新的DimensionLoadingManager
+            DimensionLoadingManager.StartDimensionLoading(this);
         }
 
-        public static void OnDimensionStarted()
-        {
-            // 当所有子进程都启动完的时候，直接调用处理逻辑
-            if (s_currentPlayScreen != null && s_currentBusyDialog != null)
-            {
-                s_currentPlayScreen.OnDimensionStartedInternal(s_currentBusyDialog);
 
-                // 清理静态引用
-                s_currentPlayScreen = null;
-                s_currentBusyDialog = null;
-            }
-            else
-            {
-                Log.Warning("OnDimensionStarted called but no current PlayScreen or BusyDialog reference");
-            }
-        }
     }
 }

@@ -202,7 +202,7 @@ namespace Game
                             {
                                 // 告诉主进程的UI界面子进程的维度已经加载完了
                                 Log.Information("[服务器] 子进程维度启动完成，通知UI界面");
-                                PlayScreen.OnDimensionStarted();
+                                DimensionLoadingManager.OnDimensionStarted();
                             }
                             break;
                         default:

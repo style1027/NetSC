@@ -139,7 +139,11 @@ namespace Game
 				{
 					m_worldSettings.ResetOptionsForNonCreativeMode();
 				}
-
+                if (DimensionManager.UseDimension && !IPCManager.IsIPClient)
+                {
+                    DimensionLoadingManager.StartDimensionLoading(this);
+                    return;
+                }
                 if (SettingsManager.AllowLanConnection)
 				{
                     if (CommonLib.StartServer())
