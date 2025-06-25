@@ -51,37 +51,6 @@
     <Compile Include="Engine.Audio\SoundBuffer.cs" />
     <Compile Include="Engine.Audio\SoundState.cs" />
     <Compile Include="Engine.Audio\StreamingSound.cs" />
-    <Compile Include="Engine.Content\BitmapFontContentReader.cs" />
-    <Compile Include="Engine.Content\BitmapFontContentWriter.cs" />
-    <Compile Include="Engine.Content\ColorContentReader.cs" />
-    <Compile Include="Engine.Content\ColorContentWriter.cs" />
-    <Compile Include="Engine.Content\ContentCache.cs" />
-    <Compile Include="Engine.Content\ContentInfo.cs" />
-    <Compile Include="Engine.Content\ContentReaderAttribute.cs" />
-    <Compile Include="Engine.Content\ContentStream.cs" />
-    <Compile Include="Engine.Content\ContentWriterAttribute.cs" />
-    <Compile Include="Engine.Content\IContentReader.cs" />
-    <Compile Include="Engine.Content\IContentWriter.cs" />
-    <Compile Include="Engine.Content\ImageContentReader.cs" />
-    <Compile Include="Engine.Content\ImageContentWriter.cs" />
-    <Compile Include="Engine.Content\ModelContentReader.cs" />
-    <Compile Include="Engine.Content\ModelContentWriter.cs" />
-    <Compile Include="Engine.Content\ModelDataContentReader.cs" />
-    <Compile Include="Engine.Content\ModelDataContentWriter.cs" />
-    <Compile Include="Engine.Content\OptionalAttribute.cs" />
-    <Compile Include="Engine.Content\PadStream.cs" />
-    <Compile Include="Engine.Content\ShaderContentReader.cs" />
-    <Compile Include="Engine.Content\ShaderContentWriter.cs" />
-    <Compile Include="Engine.Content\SoundBufferContentReader.cs" />
-    <Compile Include="Engine.Content\SoundBufferContentWriter.cs" />
-    <Compile Include="Engine.Content\StreamingSourceContentReader.cs" />
-    <Compile Include="Engine.Content\StreamingSourceContentWriter.cs" />
-    <Compile Include="Engine.Content\StringContentReader.cs" />
-    <Compile Include="Engine.Content\StringContentWriter.cs" />
-    <Compile Include="Engine.Content\TextureContentReader.cs" />
-    <Compile Include="Engine.Content\TextureContentWriter.cs" />
-    <Compile Include="Engine.Content\XElementContentReader.cs" />
-    <Compile Include="Engine.Content\XElementContentWriter.cs" />
     <Compile Include="Engine.Graphics\BaseBatch.cs" />
     <Compile Include="Engine.Graphics\BaseFlatBatch.cs" />
     <Compile Include="Engine.Graphics\BaseFontBatch.cs" />
@@ -423,22 +392,26 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <Compile Include="__DynamicallyInvokableAttribute.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Engine\Resources.Embedded.DebugFont.dat" />
-    <EmbeddedResource Include="Resources\Embedded\DebugFont.dat" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Engine\Resources.Embedded.Lit.psh" />
     <Content Include="Engine\Resources.Embedded.Lit.vsh" />
     <Content Include="Engine\Resources.Embedded.Unlit.psh" />
     <Content Include="Engine\Resources.Embedded.Unlit.vsh" />
+    <EmbeddedResource Include="Resources\Debugfont.lst" />
+    <EmbeddedResource Include="Resources\Debugfont.png" />
     <EmbeddedResource Include="Resources\icon.ico" />
     <EmbeddedResource Include="Resources\Embedded\Unlit.vsh" />
     <EmbeddedResource Include="Resources\Embedded\Unlit.psh" />
     <EmbeddedResource Include="Resources\Embedded\Lit.vsh" />
     <EmbeddedResource Include="Resources\Embedded\Lit.psh" />
+    <EmbeddedResource Include="Resources\Unlit.vsh" />
+    <EmbeddedResource Include="Resources\Unlit.psh" />
+    <EmbeddedResource Include="Resources\Lit.vsh" />
+    <EmbeddedResource Include="Resources\Lit.psh" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Properties\Resources.resx">
