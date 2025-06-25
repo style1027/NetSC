@@ -21,6 +21,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <LangVersion>7.2</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -29,6 +30,7 @@
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <LangVersion>7.2</LangVersion>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />
@@ -141,6 +143,7 @@
     <Compile Include="Engine.Input\GamePadTrigger.cs" />
     <Compile Include="Engine.Input\Key.cs" />
     <Compile Include="Engine.Input\Keyboard.cs" />
+    <Compile Include="Engine.Input\KeyboardInput.cs" />
     <Compile Include="Engine.Input\Mouse.cs" />
     <Compile Include="Engine.Input\MouseButton.cs" />
     <Compile Include="Engine.Input\MouseButtonEvent.cs" />
@@ -420,6 +423,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <Compile Include="__DynamicallyInvokableAttribute.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Engine\Resources.Embedded.DebugFont.dat" />

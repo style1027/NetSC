@@ -34,12 +34,16 @@ namespace Engine.Audio
 
 		internal static void Initialize()
 		{
+#if android
+			new AudioContext();
+#else
 			string environmentVariable = Environment.GetEnvironmentVariable("PATH", EnvironmentVariableTarget.Process);
 			string fullPath = Path.GetFullPath(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
 			string path = Environment.Is64BitProcess ? "x64" : "x86";
 			string str = Path.Combine(fullPath, "OpenAL", path);
 			Environment.SetEnvironmentVariable("PATH", str + ";" + environmentVariable, EnvironmentVariableTarget.Process);
 			new AudioContext();
+#endif
 		}
 
 		internal static void Dispose()

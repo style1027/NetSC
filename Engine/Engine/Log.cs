@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
-
+using System;
 namespace Engine
 {
 	public static class Log
@@ -14,13 +14,16 @@ namespace Engine
 			get;
 			set;
 		}
-
+		public static Action<string> MsgAdded;
+		public static void AddLogMsg(string msg) {
+			MsgAdded?.Invoke(msg);
+		}
 		static Log()
 		{
 			m_lock = new object();
 			m_logSinks = new List<ILogSink>();
 			AddLogSink(new ConsoleLogSink());
-			MinimumLogType = LogType.Information;
+			MinimumLogType = LogType.Debug;			
 		}
 
 		public static void Write(LogType type, string message)
