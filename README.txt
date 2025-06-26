@@ -14,5 +14,7 @@
 ! Engine迁移正式开始，从现在->第一轮改动b969b897
 于2025.6.25-13:15完成，目前还是使用.pak处理资源，
 因为新的content包系统在SurvivalCraft中，不属于Engine，以后再迁移
-让我想想第二部分怎么迁移
+对了，因为要适配旧的content管理系统，
+Engine中的Graphics.Model和Media.BitmapFont中的一些字段改为了public
+先开始第二部分迁移，从b969b897->现在
 进度请看提交记录

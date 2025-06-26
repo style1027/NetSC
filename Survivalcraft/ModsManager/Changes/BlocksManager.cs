@@ -330,7 +330,7 @@ namespace Game
 				Color color2 = new Color((byte)((float)(int)blockMeshVertex.Color.R * v.X), (byte)((float)(int)blockMeshVertex.Color.G * v.Y), (byte)((float)(int)blockMeshVertex.Color.B * v.Z), (byte)((float)(int)blockMeshVertex.Color.A * v.W));
 				triangleVertices.Array[count4++] = new VertexPositionColorTexture(blockMeshVertex.Position, color2, blockMeshVertex.TextureCoordinates);
 			}
-			DynamicArray<ushort> triangleIndices = texturedBatch3D.TriangleIndices;
+			DynamicArray<int> triangleIndices = texturedBatch3D.TriangleIndices;
 			int count5 = triangleIndices.Count;
 			triangleIndices.Count += count2;
 			for (int j = 0; j < count2; j++)

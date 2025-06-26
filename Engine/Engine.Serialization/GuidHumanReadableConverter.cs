@@ -12,7 +12,14 @@ namespace Engine.Serialization
 
 		public object ConvertFromString(Type type, string data)
 		{
-			return new Guid(data);
+			try
+			{
+				return new Guid(data);
+			}
+			catch
+			{
+				return Guid.Empty;
+			}
 		}
 	}
 }

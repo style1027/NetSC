@@ -1,7 +1,13 @@
+#if android
+using Android.Media;
+#endif
 using Engine.Media;
 using OpenTK.Audio.OpenAL;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -16,8 +22,15 @@ namespace Engine.Audio
 		private bool m_noMoreData;
 
 		private float m_bufferDuration;
-
-		public StreamingSource StreamingSource
+        public enum Command
+        {
+            Play,
+            Pause,
+            Stop,
+            Exit
+        }
+        public BlockingCollection<Command> m_queue = new BlockingCollection<Command>(100);
+        public StreamingSource StreamingSource
 		{
 			get;
 			private set;
@@ -62,11 +75,15 @@ namespace Engine.Audio
 				throw new InvalidOperationException("Unsupported frequency.");
 			}
 		}
-
-		public StreamingSound(StreamingSource streamingSource, float volume = 1f, float pitch = 1f, float pan = 0f, bool isLooped = false, bool disposeOnStop = false, float bufferDuration = 0.3f)
+        public int CalculateBufferSize(float duration)
+        {
+            return 2 * base.ChannelsCount * (int)((float)base.SamplingFrequency * duration);
+        }
+        public StreamingSound(StreamingSource streamingSource, float volume = 1f, float pitch = 1f, float pan = 0f, bool isLooped = false, bool disposeOnStop = false, float bufferDuration = 0.3f)
 		{
 			VerifyStreamingSource(streamingSource);
-			StreamingSource = streamingSource;
+
+            StreamingSource = streamingSource;
 			base.ChannelsCount = streamingSource.ChannelsCount;
 			base.SamplingFrequency = streamingSource.SamplingFrequency;
 			base.Volume = volume;
@@ -75,13 +92,31 @@ namespace Engine.Audio
 			base.IsLooped = isLooped;
 			base.DisposeOnStop = disposeOnStop;
 			m_bufferDuration = MathUtils.Clamp(bufferDuration, 0.01f, 10f);
-			m_task = Task.Run(delegate
+#if android
+            if (Mixer.UseAudioCrack)
+            {
+                ChannelOut channelConfig = (streamingSource.ChannelsCount == 1) ? ChannelOut.FrontLeft : ChannelOut.Stereo;
+                int minBufferSize = AudioTrack.GetMinBufferSize(streamingSource.SamplingFrequency, channelConfig, Android.Media.Encoding.Pcm16bit);
+                int bufferSizeInBytes = MathUtils.Max(CalculateBufferSize(m_bufferDuration), minBufferSize);
+                m_audioTrack = new AudioTrack(Android.Media.Stream.Music, streamingSource.SamplingFrequency, channelConfig, Android.Media.Encoding.Pcm16bit, bufferSizeInBytes, AudioTrackMode.Stream);
+                if (m_audioTrack.State == AudioTrackState.Uninitialized)
+                {
+                    m_audioTrack.Release();
+                    m_audioTrack = null;
+                    Log.Warning("Failed to create StreamingSound AudioTrack.");
+                }
+            }
+#endif
+            m_task = Task.Run(delegate
 			{
 				try
 				{
-					StreamingThreadFunction();
-				}
-				catch (Exception message)
+#if android
+					if (Mixer.UseAudioCrack) AudioCrackStreamingThreadFunction();
+#endif
+                    if (!Mixer.UseAudioCrack) if (Mixer.IsAudioInitilized) StreamingThreadFunction();
+                }
+                catch (Exception message)
 				{
 					Log.Error(message);
 				}
@@ -90,29 +125,72 @@ namespace Engine.Audio
 
 		internal override void InternalPlay()
 		{
-			AL.SourcePlay(m_source);
-			Mixer.CheckALError();
-		}
+#if android
+            if (Mixer.UseAudioCrack)
+            {
+                if (m_audioTrack == null)
+                {
+                    Stop();
+                }
+                else
+                {
+                    m_queue.Add(Command.Play);
+                }
+            }
+#endif
+            if (!Mixer.UseAudioCrack)
+            {
+                if (Mixer.IsAudioInitilized)
+                {
+                    AL.SourcePlay(m_source);
+                    Mixer.CheckALError();
+                }
+            }
+        }
 
-		internal override void InternalPause()
+        internal override void InternalPause()
 		{
-			AL.SourcePause(m_source);
-			Mixer.CheckALError();
+#if android
+            if (Mixer.UseAudioCrack) m_queue.Add(Command.Pause);
+#endif
+            if (!Mixer.UseAudioCrack)
+            {
+                if (Mixer.IsAudioInitilized)
+                {
+                    AL.SourcePause(m_source);
+                    Mixer.CheckALError();
+                }
+            }
 		}
 
 		internal override void InternalStop()
 		{
-			AL.SourceStop(m_source);
-			Mixer.CheckALError();
-			StreamingSource.Position = 0L;
-			m_noMoreData = false;
+#if android
+            if (Mixer.UseAudioCrack) m_queue.Add(Command.Stop);
+#endif
+            if (!Mixer.UseAudioCrack)
+            {
+                if (Mixer.IsAudioInitilized)
+                {
+                    AL.SourceStop(m_source);
+                    Mixer.CheckALError();
+                    StreamingSource.Position = 0L;
+                    m_noMoreData = false;
+                }
+            }
 		}
 
 		internal override void InternalDispose()
 		{
 			if (m_stopTaskEvent != null && m_task != null)
 			{
-				m_stopTaskEvent.Set();
+#if android
+                if (Mixer.UseAudioCrack)
+                {
+                    m_queue.Add(Command.Exit);
+                }
+#endif
+                m_stopTaskEvent.Set();
 				m_task.Wait();
 				m_task = null;
 				m_stopTaskEvent.Dispose();
@@ -123,10 +201,74 @@ namespace Engine.Audio
 				StreamingSource.Dispose();
 				StreamingSource = null;
 			}
+#if android
+			if (Mixer.UseAudioCrack) m_queue.Dispose();
+#endif
 			base.InternalDispose();
 		}
 
-		private void StreamingThreadFunction()
+        private void AudioCrackStreamingThreadFunction()
+        {
+#if android
+			long num = 0L;
+            int num2 = 0;
+            byte[] array = new byte[256];
+            bool flag = false;
+            while (true)
+            {
+                if (m_queue.TryTake(out Command item, (!flag) ? 100 : 0))
+                {
+                    switch (item)
+                    {
+                        case Command.Exit:
+                            return;
+                        case Command.Play:
+                            m_audioTrack.Play();
+                            flag = true;
+                            break;
+                        case Command.Pause:
+                            m_audioTrack.Pause();
+                            flag = false;
+                            break;
+                        case Command.Stop:
+                            m_audioTrack.Pause();
+                            m_audioTrack.Flush();
+                            StreamingSource.Position = 0L;
+                            num2 = 0;
+                            num = 0L;
+                            flag = false;
+                            break;
+                    }
+                }
+                else
+                {
+                    if (!flag)
+                    {
+                        continue;
+                    }
+                    if (num2 == 0)
+                    {
+                        num2 = ReadStreamingSource(array, array.Length);
+                        if (num2 == 0 && m_audioTrack.PlaybackHeadPosition >= num / 2 / base.ChannelsCount - 1)
+                        {
+                            flag = false;
+                            Dispatcher.Dispatch(base.Stop);
+                        }
+                    }
+                    if (num2 > 0)
+                    {
+                        int num3 = m_audioTrack.Write(array, array.Length - num2, num2);
+                        if (num3 > 0)
+                        {
+                            num2 -= num3;
+                            num += num3;
+                        }
+                    }
+                }
+            }
+#endif
+		}
+        private void StreamingThreadFunction()
 		{
 			int[] array = new int[3];
 			List<int> list = new List<int>();

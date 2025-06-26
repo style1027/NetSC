@@ -1,10 +1,12 @@
 using Engine.Audio;
 using Engine.Graphics;
 using Engine.Input;
+using Microsoft.Win32;
 using OpenTK;
 using OpenTK.Graphics;
 using OpenTK.Graphics.ES20;
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Reflection;
 
@@ -192,12 +194,37 @@ namespace Engine
 		static Window()
 		{
 			m_dpiScale = 1f;
-			Toolkit.Init();
-		}
+			try
+			{
+                Toolkit.Init();
+            }
+			catch
+			{
 
-		public static void Run(int width = 0, int height = 0, WindowMode windowMode = WindowMode.Fixed, string title = "")
+			}
+			
+		}
+        static void RegisterUriScheme(string scheme, string applicationPath)
+        {
+            using (RegistryKey key = Registry.ClassesRoot.CreateSubKey(scheme))
+            {
+                key.SetValue(null, "URL:Custom Protocol");
+                key.SetValue("URL Protocol", "");
+                using (RegistryKey commandKey = key.CreateSubKey(@"shell\open\command"))
+                {
+                    commandKey.SetValue(null, $"\"{applicationPath}\" \"%1\"");
+                }
+            }
+        }
+
+        public static void Run(int width = 0, int height = 0, WindowMode windowMode = WindowMode.Fixed, string title = "")
 		{
-			if (m_gameWindow != null)
+#if !NOGUI
+			//ÔÝÊ±×¢ÊÍ
+			//var info = Process.GetCurrentProcess();
+            //RegisterUriScheme("com.candy.survivalcraft", info.MainModule.FileName);
+#endif
+            if (m_gameWindow != null)
 			{
 				throw new InvalidOperationException("Window is already opened.");
 			}
@@ -213,10 +240,7 @@ namespace Engine
 					ex = new Exception($"Unknown exception. Additional information: {args.ExceptionObject}");
 				}
 				UnhandledExceptionInfo unhandledExceptionInfo = new UnhandledExceptionInfo(ex);
-				if (Window.UnhandledException != null)
-				{
-					Window.UnhandledException(unhandledExceptionInfo);
-				}
+				UnhandledException?.Invoke(unhandledExceptionInfo);
 				if (!unhandledExceptionInfo.IsHandled)
 				{
 					Log.Error("Application terminating due to unhandled exception {0}", unhandledExceptionInfo.Exception);
@@ -401,7 +425,9 @@ namespace Engine
 		{
 			Time.BeforeFrame();
 			Dispatcher.BeforeFrame();
+#if !NOGUI
 			Display.BeforeFrame();
+#endif
 			Keyboard.BeforeFrame();
 			Mouse.BeforeFrame();
 			Touch.BeforeFrame();
@@ -413,7 +439,9 @@ namespace Engine
 		{
 			Time.AfterFrame();
 			Dispatcher.AfterFrame();
+#if !NOGUI
 			Display.AfterFrame();
+#endif
 			Keyboard.AfterFrame();
 			Mouse.AfterFrame();
 			Touch.AfterFrame();

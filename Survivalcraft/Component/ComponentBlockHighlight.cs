@@ -229,7 +229,12 @@ namespace Game
 				m_shader.GetParameter("u_samplerState").SetValue(SamplerState.PointWrap);
 				m_shader.GetParameter("u_fogColor").SetValue(new Vector3(m_subsystemSky.ViewFogColor));
 				m_shader.GetParameter("u_fogStartInvLength").SetValue(new Vector2(x, 1f / (y - x)));
-				Display.DrawUserIndexed(PrimitiveType.TriangleList, m_shader, TerrainVertex.VertexDeclaration, vertices.Array, 0, vertices.Count, indices.Array, 0, indices.Count);
+                int[] intArray = new int[indices.Array.Length];
+                for (var i = 0; i < intArray.Length; i++)
+                {
+                    intArray[i] = indices.Array[i];
+                }
+                Display.DrawUserIndexed(PrimitiveType.TriangleList, m_shader, TerrainVertex.VertexDeclaration, vertices.Array, 0, vertices.Count, intArray, 0, indices.Count);
 			}
 		}
 

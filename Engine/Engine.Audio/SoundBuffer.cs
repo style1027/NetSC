@@ -8,8 +8,10 @@ namespace Engine.Audio
 {
 	public sealed class SoundBuffer : IDisposable
 	{
-		internal int m_buffer;
-
+        internal int m_buffer;
+#if android
+		public byte[] m_data;
+#endif
 		public int ChannelsCount
 		{
 			get;
@@ -64,22 +66,37 @@ namespace Engine.Audio
 
 		private void CreateBuffer<T>(T[] data, int startIndex, int itemsCount, int channelsCount, int samplingFrequency)
 		{
-			m_buffer = AL.GenBuffer();
-			Mixer.CheckALError();
-			GCHandle gCHandle = GCHandle.Alloc(data, GCHandleType.Pinned);
-			try
-			{
-				int num = Utilities.SizeOf<T>();
-				AL.BufferData(m_buffer, (channelsCount == 1) ? ALFormat.Mono16 : ALFormat.Stereo16, gCHandle.AddrOfPinnedObject() + startIndex * num, itemsCount * num, samplingFrequency);
-				Mixer.CheckALError();
-			}
-			finally
-			{
-				gCHandle.Free();
-			}
-		}
+#if android
+            if (Mixer.UseAudioCrack)
+            {
+                    int num = Utilities.SizeOf<T>();
+					m_data = new byte[itemsCount * num];
+                    Buffer.BlockCopy(data, 0, m_data, 0, m_data.Length);
+            }
+#endif
+            if (!Mixer.UseAudioCrack)
+            {
+                if (Mixer.IsAudioInitilized)
+                {
+                    m_buffer = AL.GenBuffer();
+                    Mixer.CheckALError();
+                    GCHandle gCHandle = GCHandle.Alloc(data, GCHandleType.Pinned);
+                    try
+                    {
+                        int num = Utilities.SizeOf<T>();
+                        AL.BufferData(m_buffer, (channelsCount == 1) ? ALFormat.Mono16 : ALFormat.Stereo16, gCHandle.AddrOfPinnedObject() + startIndex * num, itemsCount * num, samplingFrequency);
+                        Mixer.CheckALError();
+                    }
+                    finally
+                    {
+                        gCHandle.Free();
+                    }
+                }
+            }
 
-		public void Dispose()
+        }
+
+        public void Dispose()
 		{
 			if (UseCount != 0)
 			{

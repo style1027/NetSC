@@ -407,7 +407,12 @@ namespace Game
 				m_shader.GetParameter("u_samplerState").SetValue(SamplerState.PointClamp);
 				m_shader.GetParameter("u_fogColor").SetValue(new Vector3(m_subsystemSky.ViewFogColor));
 				m_shader.GetParameter("u_fogStartInvLength").SetValue(new Vector2(m_subsystemSky.ViewFogRange.X, 1f / (m_subsystemSky.ViewFogRange.Y - m_subsystemSky.ViewFogRange.X)));
-				Display.DrawUserIndexed(PrimitiveType.TriangleList, m_shader, TerrainVertex.VertexDeclaration, m_vertices.Array, 0, m_vertices.Count, m_indices.Array, 0, m_indices.Count);
+                int[] intArray = new int[m_indices.Array.Length];
+                for (var i = 0; i < intArray.Length; i++)
+                {
+                    intArray[i] = m_indices.Array[i];
+                }
+                Display.DrawUserIndexed(PrimitiveType.TriangleList, m_shader, TerrainVertex.VertexDeclaration, m_vertices.Array, 0, m_vertices.Count, intArray, 0, m_indices.Count);
 			}
 			if (DebugDrawMovingBlocks)
 			{

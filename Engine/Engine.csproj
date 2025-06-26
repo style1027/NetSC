@@ -18,7 +18,7 @@
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DefineConstants>DEBUG</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <LangVersion>7.2</LangVersion>
@@ -32,10 +32,28 @@
     <WarningLevel>4</WarningLevel>
     <LangVersion>7.2</LangVersion>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'AndroidDebug|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\AndroidDebug\</OutputPath>
+    <DefineConstants>DEBUG</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <LangVersion>7.2</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'HotContentDebug|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\HotContentDebug\</OutputPath>
+    <DefineConstants>DEBUG</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <LangVersion>7.2</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />
     <Reference Include="OpenTK">
-      <HintPath>..\Libraries\OpenTK.dll</HintPath>
+      <HintPath>..\DllLibrary\OpenTK.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -397,17 +415,15 @@
     <None Include="Engine\Resources.Embedded.DebugFont.dat" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\Survivalcraft\icon.ico">
+      <Link>Resources\icon.ico</Link>
+    </EmbeddedResource>
     <Content Include="Engine\Resources.Embedded.Lit.psh" />
     <Content Include="Engine\Resources.Embedded.Lit.vsh" />
     <Content Include="Engine\Resources.Embedded.Unlit.psh" />
     <Content Include="Engine\Resources.Embedded.Unlit.vsh" />
     <EmbeddedResource Include="Resources\Debugfont.lst" />
     <EmbeddedResource Include="Resources\Debugfont.png" />
-    <EmbeddedResource Include="Resources\icon.ico" />
-    <EmbeddedResource Include="Resources\Embedded\Unlit.vsh" />
-    <EmbeddedResource Include="Resources\Embedded\Unlit.psh" />
-    <EmbeddedResource Include="Resources\Embedded\Lit.vsh" />
-    <EmbeddedResource Include="Resources\Embedded\Lit.psh" />
     <EmbeddedResource Include="Resources\Unlit.vsh" />
     <EmbeddedResource Include="Resources\Unlit.psh" />
     <EmbeddedResource Include="Resources\Lit.vsh" />
