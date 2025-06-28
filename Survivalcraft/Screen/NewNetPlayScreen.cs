@@ -40,7 +40,11 @@ namespace Game
 
         // 定时更新控制
         private DateTime m_lastAutoUpdateTime;
-        private const double AUTO_UPDATE_INTERVAL_SECONDS = 5.0; // 5秒自动更新一次
+        private const double AUTO_UPDATE_INTERVAL_SECONDS = 10.0; // 10秒自动更新一次
+
+        // 手动刷新限制控制
+        private DateTime m_lastManualRefreshTime;
+        private const double MANUAL_REFRESH_INTERVAL_SECONDS = 1.0; // 1秒手动刷新限制
 
         // 服务器列表管理器
         private ServerListManager m_serverListManager;
@@ -71,6 +75,7 @@ namespace Game
 
             // 初始化定时器
             m_lastAutoUpdateTime = DateTime.Now;
+            m_lastManualRefreshTime = DateTime.MinValue; // 初始化为最小值，允许第一次立即刷新
 
         }
 
@@ -534,6 +539,19 @@ namespace Game
 
         private void OnRefreshClicked()
         {
+            // 检查是否在1秒限制内
+            double elapsedSeconds = (DateTime.Now - m_lastManualRefreshTime).TotalSeconds;
+            if (elapsedSeconds < MANUAL_REFRESH_INTERVAL_SECONDS)
+            {
+                Log.Information($"手动刷新被限制，距离上次刷新仅 {elapsedSeconds:F1}秒，需要等待 {MANUAL_REFRESH_INTERVAL_SECONDS - elapsedSeconds:F1}秒");
+                return;
+            }
+
+            // 更新上次手动刷新时间
+            m_lastManualRefreshTime = DateTime.Now;
+
+            Log.Information("执行手动刷新服务器列表");
+
             // 清空当前列表，显示加载状态
             m_serverListManager.ClearServerList();
             // 刷新功能 - 重新检查所有服务器并重新发现本地房间
