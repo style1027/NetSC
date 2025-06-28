@@ -8,15 +8,23 @@ namespace Engine.Graphics
 {
 	public sealed class RenderTarget2D : Texture2D
 	{
-		internal int m_frameBuffer;
+        private DepthFormat m_depthFormat;
+
+        internal int m_frameBuffer;
 
 		internal int m_depthBuffer;
 
 		public DepthFormat DepthFormat
 		{
-			get;
-			private set;
-		}
+            get
+            {
+                return m_depthFormat;
+            }
+            set
+            {
+                m_depthFormat = value;
+            }
+        }
 
 		public RenderTarget2D(int width, int height, int mipLevelsCount, ColorFormat colorFormat, DepthFormat depthFormat)
 			: base(width, height, mipLevelsCount, colorFormat)
@@ -45,9 +53,9 @@ namespace Engine.Graphics
 			GCHandle gCHandle = GCHandle.Alloc(target, GCHandleType.Pinned);
 			try
 			{
-				GLWrapper.BindFramebuffer(m_frameBuffer);
-				GL.ReadPixels(sourceRectangle.Left, sourceRectangle.Top, sourceRectangle.Width, sourceRectangle.Height, All.Rgba, All.UnsignedByte, gCHandle.AddrOfPinnedObject());
-			}
+                GLWrapper.BindFramebuffer(m_frameBuffer);
+                GL.ReadPixels(sourceRectangle.Left, sourceRectangle.Top, sourceRectangle.Width, sourceRectangle.Height, All.Rgba, All.UnsignedByte, gCHandle.AddrOfPinnedObject());
+            }
 			finally
 			{
 				gCHandle.Free();
@@ -65,7 +73,7 @@ namespace Engine.Graphics
 			DeleteRenderTarget();
 		}
 
-		internal override void HandleDeviceReset()
+        internal override void HandleDeviceReset()
 		{
 			AllocateRenderTarget();
 		}
@@ -120,7 +128,60 @@ namespace Engine.Graphics
 			Image.Save(image, stream, format, saveAlpha);
 		}
 
-		public override int GetGpuMemoryUsage()
+        public static RenderTarget2D Load(Color color, int width, int height)
+        {
+            RenderTarget2D renderTarget2D = new RenderTarget2D(width, height, 1, ColorFormat.Rgba8888, DepthFormat.None);
+            Color[] array = new Color[width * height];
+            for (int i = 0; i < array.Length; i++)
+            {
+                array[i] = color;
+            }
+            renderTarget2D.SetData(0, array);
+            return renderTarget2D;
+        }
+
+        public new static RenderTarget2D Load(Image image, int mipLevelsCount = 1)
+        {
+            RenderTarget2D renderTarget2D = new RenderTarget2D(image.Width, image.Height, mipLevelsCount, ColorFormat.Rgba8888, DepthFormat.None);
+            if (mipLevelsCount > 1)
+            {
+                throw new InvalidOperationException("In this version, mipLevelsCount is not supported to be greater than 1");
+            }
+            else
+            {
+                renderTarget2D.SetData(0, image.Pixels);
+            }
+            return renderTarget2D;
+        }
+
+        public new static RenderTarget2D Load(Stream stream, bool premultiplyAlpha = false, int mipLevelsCount = 1)
+        {
+            Image image = Image.Load(stream);
+            if (premultiplyAlpha)
+            {
+                Image.PremultiplyAlpha(image);
+            }
+            return Load(image, mipLevelsCount);
+        }
+
+        public new static RenderTarget2D Load(string fileName, bool premultiplyAlpha = false, int mipLevelsCount = 1)
+        {
+            Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read);
+            return Load(stream, premultiplyAlpha, mipLevelsCount);
+        }
+
+		/*
+        public static Image Save(RenderTarget2D renderTarget)
+        {
+            if (renderTarget.ColorFormat != ColorFormat.Rgba8888)
+            {
+                throw new InvalidOperationException("Unsupported color format.");
+            }
+            return renderTarget.GetData(new Rectangle(0, 0, renderTarget.Width, renderTarget.Height));
+        }
+		*/
+
+        public override int GetGpuMemoryUsage()
 		{
 			return base.GetGpuMemoryUsage() + DepthFormat.GetSize() * base.Width * base.Height;
 		}
@@ -130,7 +191,15 @@ namespace Engine.Graphics
 			DepthFormat = depthFormat;
 		}
 
-		private void VerifyParametersGetData<T>(T[] target, int targetStartIndex, Rectangle sourceRectangle) where T : struct
+        public static void Save(RenderTarget2D renderTarget, string fileName, ImageFileFormat format, bool saveAlpha)
+        {
+            using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Create))
+            {
+                Save(renderTarget, stream, format, saveAlpha);
+            }
+        }
+
+        private void VerifyParametersGetData<T>(T[] target, int targetStartIndex, Rectangle sourceRectangle) where T : struct
 		{
 			VerifyNotDisposed();
 			int size = base.ColorFormat.GetSize();
@@ -160,5 +229,34 @@ namespace Engine.Graphics
 				throw new InvalidOperationException("Not enough space in target array.");
 			}
 		}
-	}
+
+		/*
+        public void VerifyParametersGetData(nint target, Rectangle sourceRectangle)
+        {
+            VerifyNotDisposed();
+            if (target == IntPtr.Zero)
+            {
+                throw new ArgumentNullException("target");
+            }
+            if (sourceRectangle.Left < 0 || sourceRectangle.Width <= 0 || sourceRectangle.Top < 0 || sourceRectangle.Height <= 0 || sourceRectangle.Left + sourceRectangle.Width > base.Width || sourceRectangle.Top + sourceRectangle.Height > base.Height)
+            {
+                throw new ArgumentOutOfRangeException("sourceRectangle");
+            }
+        }
+		*/
+
+        public static void VerifyParametersSwap(RenderTarget2D renderTarget1, RenderTarget2D renderTarget2)
+        {
+            if (renderTarget1 == null)
+            {
+                throw new ArgumentNullException("renderTarget1");
+            }
+            if (renderTarget1 == null)
+            {
+                throw new ArgumentNullException("renderTarget2");
+            }
+            renderTarget1.VerifyNotDisposed();
+            renderTarget2.VerifyNotDisposed();
+        }
+    }
 }

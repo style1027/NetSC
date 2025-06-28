@@ -50,6 +50,7 @@ namespace Engine.Content
 
 		public static void WriteBitmapFont(Stream stream, Image image, char firstCode, char fallbackCode, Vector2 spacing, float scale, Vector2 offset, bool generateMipmaps, bool premultiplyAlpha)
 		{
+			/*
 			EngineBinaryWriter engineBinaryWriter = new EngineBinaryWriter(stream);
 			BitmapFont bitmapFont = BitmapFont.InternalLoad(image, firstCode, fallbackCode, spacing, scale, offset, 1, premultiplyAlpha, createTexture: false);
 			engineBinaryWriter.Write(bitmapFont.m_glyphsByCode.Count((BitmapFont.Glyph g) => g != null));
@@ -70,6 +71,7 @@ namespace Engine.Content
 			engineBinaryWriter.Write(bitmapFont.Scale);
 			engineBinaryWriter.Write(bitmapFont.FallbackGlyph.Code);
 			TextureContentWriter.WriteTexture(stream, bitmapFont.m_image, generateMipmaps, premultiplyAlpha: false, keepSourceImageInTag: false);
+			*/
 		}
 	}
 }

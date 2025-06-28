@@ -22,6 +22,7 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <LangVersion>7.2</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -31,6 +32,7 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <LangVersion>7.2</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'AndroidDebug|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
@@ -40,6 +42,7 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <LangVersion>7.2</LangVersion>
     <ErrorReport>prompt</ErrorReport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'HotContentDebug|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
@@ -49,6 +52,7 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <LangVersion>7.2</LangVersion>
     <ErrorReport>prompt</ErrorReport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />
@@ -159,6 +163,7 @@
     <Compile Include="Engine.Media\Wav.cs" />
     <Compile Include="Engine.Serialization\Archive.cs" />
     <Compile Include="Engine.Serialization\ArraySerializer.cs" />
+    <Compile Include="Engine.Serialization\AutoConstructMode.cs" />
     <Compile Include="Engine.Serialization\BinaryInputArchive.cs" />
     <Compile Include="Engine.Serialization\BinaryOutputArchive.cs" />
     <Compile Include="Engine.Serialization\BooleanHumanReadableConverter.cs" />
@@ -183,6 +188,8 @@
     <Compile Include="Engine.Serialization\DynamicArraySerializer.cs" />
     <Compile Include="Engine.Serialization\EngineBinaryReader.cs" />
     <Compile Include="Engine.Serialization\EngineBinaryWriter.cs" />
+    <Compile Include="Engine.Serialization\Enum32Serializer.cs" />
+    <Compile Include="Engine.Serialization\Enum64Serializer.cs" />
     <Compile Include="Engine.Serialization\EnumHumanReadableConverter.cs" />
     <Compile Include="Engine.Serialization\GuidHumanReadableConverter.cs" />
     <Compile Include="Engine.Serialization\GuidSerializer.cs" />
@@ -216,6 +223,7 @@
     <Compile Include="Engine.Serialization\RectangleHumanReadableConverter.cs" />
     <Compile Include="Engine.Serialization\RectangleSerializer.cs" />
     <Compile Include="Engine.Serialization\SByteSerializer.cs" />
+    <Compile Include="Engine.Serialization\SerializationOptionsAttribute.cs" />
     <Compile Include="Engine.Serialization\SingleHumanReadableConverter.cs" />
     <Compile Include="Engine.Serialization\SingleSerializer.cs" />
     <Compile Include="Engine.Serialization\SortedDictionarySerializer.cs" />
@@ -266,6 +274,7 @@
     <Compile Include="Engine\Ray2.cs" />
     <Compile Include="Engine\Ray3.cs" />
     <Compile Include="Engine\ReadOnlyList.cs" />
+    <Compile Include="Engine\ReadOnlyListExtensions.cs" />
     <Compile Include="Engine\Rectangle.cs" />
     <Compile Include="Engine\Storage.cs" />
     <Compile Include="Engine\StreamLogSink.cs" />

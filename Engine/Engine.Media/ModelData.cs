@@ -54,7 +54,26 @@ namespace Engine.Media
 			return Load(peekStream, format);
 		}
 
-		public static ModelData Load(string fileName)
+        public static void Save(ModelData modelData, Stream stream, ModelFileFormat format)
+        {
+            if (format == ModelFileFormat.Collada)
+            {
+				// 没同步完
+                // Collada.Save(modelData, stream);
+                return;
+            }
+            throw new InvalidOperationException("Unsupported model file format.");
+        }
+
+        public static void Save(ModelData modelData, string fileName, ModelFileFormat format)
+        {
+			using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Create))
+			{
+				Save(modelData, stream, format);
+			}
+        }
+
+        public static ModelData Load(string fileName)
 		{
 			using (Stream stream = Storage.OpenFile(fileName, OpenFileMode.Read))
 			{
