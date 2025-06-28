@@ -60,7 +60,6 @@ namespace Game
             m_createRoomButton = Children.Find<BevelledButtonWidget>("CreateRoom");
             m_addRoomButton = Children.Find<BevelledButtonWidget>("AddRoom");
             m_refreshButton = Children.Find<BevelledButtonWidget>("Refresh");
-            m_progressBar = Children.Find<BusyBarWidget>("ServerCheckProgress");
 
             // 初始化服务器检查器
             m_serverChecker = new ServerChecker();
@@ -634,7 +633,6 @@ namespace Game
         {
             // 进入屏幕时刷新服务器列表
             InitializeServersFromConfig();
-            ShowProgressBar();
         }
 
         /// <summary>
@@ -701,32 +699,6 @@ namespace Game
             m_serverChecker?.Dispose();
             base.Leave();
         }
-
-        #region 进度条管理
-
-        /// <summary>
-        /// 显示进度条
-        /// </summary>
-        private void ShowProgressBar()
-        {
-            if (m_progressBar != null)
-            {
-                m_progressBar.IsVisible = true;
-            }
-        }
-
-        /// <summary>
-        /// 隐藏进度条
-        /// </summary>
-        private void HideProgressBar()
-        {
-            if (m_progressBar != null)
-            {
-                m_progressBar.IsVisible = false;
-            }
-        }
-
-        #endregion
 
         #region 定时自动更新
 
