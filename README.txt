@@ -4,6 +4,7 @@
 为了简单着想，只保证Windows平台的代码可运行，不针对Android或服务端进行适配
 也不保证所有功能都可以使用，比如说不影响游戏运行的bug（如果有），只探索框架
 我们先从Engine开始
+Engine:
 联机版的Engine经过了两轮大改动
 第一轮是提交b969b897，这次将联机版框架升级到了插件版1.42版本，连带着Engine一起改了
 第一轮主要是Content类的处理，Content类从Engine中迁移到SurvivalCraft中，由插件版托管
@@ -17,5 +18,6 @@
 从2.3末尾到2.4Multiplayer分支末尾主要是同步原版2.4的Engine代码
 修改了图形相关绘制方法，可能是为了浓雾做准备(猜的)，相关着色器文件应该在content包里
 Collada.cs变更为双向转换，支持模型导入导出(没看到有什么用)
-! Engine迁移正式结束
+EntitySystem:
+只有一些小改动，主要是一些internal变量变为public
 具体信息请看提交记录

@@ -9,7 +9,7 @@ using TemplatesDatabase;
 
 namespace GameEntitySystem
 {
-	public sealed class Entity : IDisposable
+	public class Entity : IDisposable
 	{
 		public struct FilteredComponentsEnumerable<T> : IEnumerable<T>, IEnumerable where T : class
 		{
@@ -87,7 +87,9 @@ namespace GameEntitySystem
 
 		private List<Component> m_components = new List<Component>();
 
-		internal bool m_isAddedToProject;
+		public bool m_isAddedToProject;
+
+		public ushort EntityId { get; set; }
 
 		public Project Project => m_project;
 
@@ -101,7 +103,7 @@ namespace GameEntitySystem
 
 		public event EventHandler EntityRemoved;
 
-		internal Entity(Project project, ValuesDictionary valuesDictionary)
+		public Entity(Project project, ValuesDictionary valuesDictionary)
 		{
 			if (valuesDictionary.DatabaseObject.Type != project.GameDatabase.EntityTemplateType)
 			{
@@ -187,11 +189,17 @@ namespace GameEntitySystem
 		{
 			foreach (Component component in m_components)
 			{
-				component.Dispose();
+				try
+				{
+					component.Dispose();
+				}
+				catch (Exception e) { 
+				
+				}
 			}
 		}
 
-		internal List<Entity> InternalGetOwnedEntities()
+		public List<Entity> InternalGetOwnedEntities()
 		{
 			List<Entity> list = null;
 			foreach (Component component in m_components)
@@ -203,7 +211,7 @@ namespace GameEntitySystem
 			return list;
 		}
 
-		internal void InternalLoadEntity(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
+		public void publicLoadEntity(ValuesDictionary valuesDictionary, IdToEntityMap idToEntityMap)
 		{
 			foreach (Component component in m_components)
 			{
@@ -218,7 +226,7 @@ namespace GameEntitySystem
 			}
 		}
 
-		internal void InternalSaveEntity(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
+		public void InternalSaveEntity(ValuesDictionary valuesDictionary, EntityToIdMap entityToIdMap)
 		{
 			foreach (Component component in Components)
 			{
@@ -231,20 +239,14 @@ namespace GameEntitySystem
 			}
 		}
 
-		internal void FireEntityAddedEvent()
+		public void FireEntityAddedEvent()
 		{
-			if (this.EntityAdded != null)
-			{
-				this.EntityAdded(this, EventArgs.Empty);
-			}
+			EntityAdded?.Invoke(this, EventArgs.Empty);
 		}
 
-		internal void FireEntityRemovedEvent()
+		public void FireEntityRemovedEvent()
 		{
-			if (this.EntityRemoved != null)
-			{
-				this.EntityRemoved(this, EventArgs.Empty);
-			}
+			EntityRemoved?.Invoke(this, EventArgs.Empty);
 		}
 	}
 }

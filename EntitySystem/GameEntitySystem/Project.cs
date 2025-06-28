@@ -10,13 +10,13 @@ namespace GameEntitySystem
 {
 	public class Project : IDisposable
 	{
-		private GameDatabase m_gameDatabase;
+		public GameDatabase m_gameDatabase;
 
-		private DatabaseObject m_projectTemplate;
+		public DatabaseObject m_projectTemplate;
 
-		private List<Subsystem> m_subsystems = new List<Subsystem>();
+		public List<Subsystem> m_subsystems = new List<Subsystem>();
 
-		private Dictionary<Entity, bool> m_entities = new Dictionary<Entity, bool>();
+		public Dictionary<Entity, bool> m_entities = new Dictionary<Entity, bool>();
 
 		public GameDatabase GameDatabase => m_gameDatabase;
 
@@ -26,9 +26,15 @@ namespace GameEntitySystem
 
 		public Dictionary<Entity, bool>.KeyCollection Entities => m_entities.Keys;
 
-		public event EventHandler<EntityAddRemoveEventArgs> EntityAdded;
+        public event EventHandler<EntityAddRemoveEventArgs> BeforeEntityAdded;
+
+        public event EventHandler<EntityAddRemoveEventArgs> EntityAdded;
 
 		public event EventHandler<EntityAddRemoveEventArgs> EntityRemoved;
+
+        public static event Action<Project> OnProjectLoad;
+
+        public Project() { }
 
 		public Project(GameDatabase gameDatabase, ProjectData projectData)
 		{
@@ -71,7 +77,11 @@ namespace GameEntitySystem
 				{
 					LoadSubsystem(value3, dictionary, loadedSubsystems, 0);
 				}
-				if (projectData.EntityDataList != null)
+                if (OnProjectLoad != null)
+                {
+                    OnProjectLoad.Invoke(this);
+                }
+                if (projectData.EntityDataList != null)
 				{
 					List<Entity> entities = LoadEntities(projectData.EntityDataList);
 					AddEntities(entities);
@@ -119,7 +129,10 @@ namespace GameEntitySystem
 		{
 			return FindSubsystem(typeof(T), null, throwOnError) as T;
 		}
-
+		public virtual bool FindEntityById(ushort Id, Action<Entity> action = null)
+		{
+			return false;
+		}
 		public T FindSubsystem<T>(string name, bool throwOnError) where T : class
 		{
 			return FindSubsystem(typeof(T), name, throwOnError) as T;
@@ -133,10 +146,10 @@ namespace GameEntitySystem
 				{
 					yield return subsystem;
 				}
+
 			}
 		}
-
-		public IEnumerable<T> FindSubsystems<T>() where T : class
+		public virtual IEnumerable<T> FindSubsystems<T>() where T : class
 		{
 			foreach (Subsystem subsystem in m_subsystems)
 			{
@@ -147,14 +160,16 @@ namespace GameEntitySystem
 				}
 			}
 		}
-
-		public Entity CreateEntity(ValuesDictionary valuesDictionary)
+		public virtual void GenerateEntityId(Entity entity)
+		{
+		}
+		public virtual Entity CreateEntity(ValuesDictionary valuesDictionary)
 		{
 			try
 			{
 				Entity entity = new Entity(this, valuesDictionary);
 				IdToEntityMap idToEntityMap = new IdToEntityMap(new Dictionary<int, Entity>());
-				entity.InternalLoadEntity(valuesDictionary, idToEntityMap);
+				entity.publicLoadEntity(valuesDictionary, idToEntityMap);
 				return entity;
 			}
 			catch (Exception innerException)
@@ -163,7 +178,7 @@ namespace GameEntitySystem
 			}
 		}
 
-		public void AddEntity(Entity entity)
+		public virtual void AddEntity(Entity entity)
 		{
 			if (entity.Project != this)
 			{
@@ -177,7 +192,7 @@ namespace GameEntitySystem
 			}
 		}
 
-		public void RemoveEntity(Entity entity, bool disposeEntity)
+		public virtual void RemoveEntity(Entity entity, bool disposeEntity)
 		{
 			if (entity.Project != this)
 			{
@@ -211,7 +226,7 @@ namespace GameEntitySystem
 			}
 		}
 
-		public List<Entity> LoadEntities(EntityDataList entityDataList)
+		public virtual List<Entity> LoadEntities(EntityDataList entityDataList)
 		{
 			List<Entity> list = new List<Entity>(entityDataList.EntitiesData.Count);
 			Dictionary<int, Entity> dictionary = new Dictionary<int, Entity>();
@@ -235,13 +250,13 @@ namespace GameEntitySystem
 			int num = 0;
 			foreach (EntityData entitiesDatum2 in entityDataList.EntitiesData)
 			{
-				list[num].InternalLoadEntity(entitiesDatum2.ValuesDictionary, idToEntityMap);
+				list[num].publicLoadEntity(entitiesDatum2.ValuesDictionary, idToEntityMap);
 				num++;
 			}
 			return list;
 		}
 
-		public EntityDataList SaveEntities(IEnumerable<Entity> entities)
+		public virtual EntityDataList SaveEntities(IEnumerable<Entity> entities)
 		{
 			Dictionary<Entity, bool> dictionary = DetermineNotOwnedEntities(entities);
 			int num = 1;
@@ -249,7 +264,7 @@ namespace GameEntitySystem
 			EntityToIdMap entityToIdMap = new EntityToIdMap(dictionary2);
 			foreach (Entity key in dictionary.Keys)
 			{
-				dictionary2.Add(key, num);
+				dictionary2.Add(key, key.EntityId);
 				num++;
 			}
 			EntityDataList entityDataList = new EntityDataList();
@@ -266,7 +281,7 @@ namespace GameEntitySystem
 			return entityDataList;
 		}
 
-		public ProjectData Save()
+		public virtual ProjectData Save()
 		{
 			ProjectData projectData = new ProjectData();
 			projectData.ValuesDictionary = new ValuesDictionary();
@@ -284,7 +299,7 @@ namespace GameEntitySystem
 			return projectData;
 		}
 
-		public void Dispose()
+		public virtual void Dispose()
 		{
 			if (m_entities != null)
 			{
@@ -300,11 +315,13 @@ namespace GameEntitySystem
 					subsystem.Dispose();
 				}
 			}
-		}
+            OnProjectLoad = null;
+        }
 
-		private void FireEntityAddedEvents(Entity entity)
+		public virtual void FireEntityAddedEvents(Entity entity)
 		{
-			foreach (Component component in entity.Components)
+            BeforeEntityAdded?.Invoke(this, new EntityAddRemoveEventArgs(entity));
+            foreach (Component component in entity.Components)
 			{
 				component.OnEntityAdded();
 			}
@@ -312,14 +329,11 @@ namespace GameEntitySystem
 			{
 				subsystem.OnEntityAdded(entity);
 			}
-			if (this.EntityAdded != null)
-			{
-				this.EntityAdded(this, new EntityAddRemoveEventArgs(entity));
-			}
+			EntityAdded?.Invoke(this, new EntityAddRemoveEventArgs(entity));
 			entity.FireEntityAddedEvent();
 		}
 
-		private void FireEntityRemovedEvents(Entity entity)
+		public virtual void FireEntityRemovedEvents(Entity entity)
 		{
 			foreach (Component component in entity.Components)
 			{
@@ -329,14 +343,11 @@ namespace GameEntitySystem
 			{
 				subsystem.OnEntityRemoved(entity);
 			}
-			if (this.EntityRemoved != null)
-			{
-				this.EntityRemoved(this, new EntityAddRemoveEventArgs(entity));
-			}
+			EntityRemoved?.Invoke(this, new EntityAddRemoveEventArgs(entity));
 			entity.FireEntityRemovedEvent();
 		}
 
-		private static Dictionary<Entity, bool> DetermineNotOwnedEntities(IEnumerable<Entity> entities)
+		public static Dictionary<Entity, bool> DetermineNotOwnedEntities(IEnumerable<Entity> entities)
 		{
 			Dictionary<Entity, bool> dictionary = new Dictionary<Entity, bool>();
 			List<Entity> list = new List<Entity>();
@@ -361,9 +372,10 @@ namespace GameEntitySystem
 			return dictionary;
 		}
 
-		private void LoadSubsystem(Subsystem subsystem, Dictionary<string, Subsystem> subsystemsByName, Dictionary<Subsystem, bool> loadedSubsystems, int depth)
+		public virtual void LoadSubsystem(Subsystem subsystem, Dictionary<string, Subsystem> subsystemsByName, Dictionary<Subsystem, bool> loadedSubsystems, int depth)
 		{
-			if (depth > 100)
+            double realTime1 = Time.RealTime;
+            if (depth > 100)
 			{
 				throw new InvalidOperationException($"Too deep dependencies recursion while loading subsystem \"{subsystem.ValuesDictionary.DatabaseObject.Name}\".");
 			}
@@ -391,6 +403,8 @@ namespace GameEntitySystem
 			}
 			subsystem.Load(subsystem.ValuesDictionary);
 			loadedSubsystems.Add(subsystem, value: true);
+
+			Console.WriteLine($"Load Subsystem Name : {subsystem.GetType().Name} time: {MathUtils.Round((Time.RealTime - realTime1) * 1000.0)}ms");
 		}
 	}
 }

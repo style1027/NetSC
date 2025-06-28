@@ -355,7 +355,12 @@ namespace TemplatesDatabase
 			}
 			return true;
 		}
-
+		/// <summary>
+		/// 获取子节点(不包括子节点继承的节点)
+		/// </summary>
+		/// <param name="type"></param>
+		/// <param name="directChildrenOnly"></param>
+		/// <returns></returns>
 		public IEnumerable<DatabaseObject> GetExplicitNestingChildren(DatabaseObjectType type, bool directChildrenOnly)
 		{
 			foreach (DatabaseObject databaseObject in InternalNestingChildren)
@@ -431,7 +436,12 @@ namespace TemplatesDatabase
 			}
 			return false;
 		}
-
+		/// <summary>
+		/// 获取子节点包括子节点继承的节点
+		/// </summary>
+		/// <param name="type"></param>
+		/// <param name="directChildrenOnly"></param>
+		/// <returns></returns>
 		public IEnumerable<DatabaseObject> GetEffectiveNestingChildren(DatabaseObjectType type, bool directChildrenOnly)
 		{
 			if (directChildrenOnly)
