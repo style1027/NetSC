@@ -16,6 +16,8 @@ namespace Engine.Graphics
 
         public LinkedList<T3> m_fontBatches = new LinkedList<T3>();
 
+        public IEnumerable<T2> TexturedBatches => m_texturedBatches;
+
         internal BasePrimitivesRenderer()
         {
         }

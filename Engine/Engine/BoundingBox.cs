@@ -21,7 +21,22 @@ namespace Engine
 			Max = max;
 		}
 
-		public BoundingBox(IEnumerable<Vector3> points)
+        public IEnumerable<Vector3> Corners
+        {
+            get
+            {
+                yield return new Vector3(Min.X, Min.Y, Min.Z);
+                yield return new Vector3(Max.X, Min.Y, Min.Z);
+                yield return new Vector3(Min.X, Max.Y, Min.Z);
+                yield return new Vector3(Max.X, Max.Y, Min.Z);
+                yield return new Vector3(Min.X, Min.Y, Max.Z);
+                yield return new Vector3(Max.X, Min.Y, Max.Z);
+                yield return new Vector3(Min.X, Max.Y, Max.Z);
+                yield return new Vector3(Max.X, Max.Y, Max.Z);
+            }
+        }
+
+        public BoundingBox(IEnumerable<Vector3> points)
 		{
 			if (points == null)
 			{

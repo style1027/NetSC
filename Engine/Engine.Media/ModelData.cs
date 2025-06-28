@@ -58,8 +58,7 @@ namespace Engine.Media
         {
             if (format == ModelFileFormat.Collada)
             {
-				// 没同步完
-                // Collada.Save(modelData, stream);
+                Collada.Save(modelData, stream);
                 return;
             }
             throw new InvalidOperationException("Unsupported model file format.");

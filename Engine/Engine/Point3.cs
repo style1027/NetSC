@@ -69,7 +69,17 @@ namespace Engine
 			return false;
 		}
 
-		public override string ToString()
+        public static int Dot(Point3 p1, Point3 p2)
+        {
+            return p1.X * p2.X + p1.Y * p2.Y + p1.Z * p2.Z;
+        }
+
+        public static Point3 Cross(Point3 p1, Point3 p2)
+        {
+            return new Point3(p1.Y * p2.Z - p1.Z * p2.Y, p1.Z * p2.X - p1.X * p2.Z, p1.X * p2.Y - p1.Y * p2.X);
+        }
+
+        public override string ToString()
 		{
 			return $"{X},{Y},{Z}";
 		}
@@ -94,7 +104,17 @@ namespace Engine
 			return new Point3(MathUtils.Max(p1.X, p2.X), MathUtils.Max(p1.Y, p2.Y), MathUtils.Max(p1.Z, p2.Z));
 		}
 
-		public static bool operator ==(Point3 p1, Point3 p2)
+        public static int MinElement(Point3 p)
+        {
+            return MathUtils.Min(p.X, p.Y, p.Z);
+        }
+
+        public static int MaxElement(Point3 p)
+        {
+            return MathUtils.Max(p.X, p.Y, p.Z);
+        }
+
+        public static bool operator ==(Point3 p1, Point3 p2)
 		{
 			return p1.Equals(p2);
 		}

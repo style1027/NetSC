@@ -320,7 +320,7 @@ namespace Engine
 			return result;
 		}
 
-		public static Matrix CreatePerspective(float width, float height, float nearPlane, float farPlane)
+        public static Matrix CreatePerspective(float width, float height, float nearPlane, float farPlane)
 		{
 			Matrix result = default(Matrix);
 			result.M11 = 2f * nearPlane / width;
@@ -379,7 +379,14 @@ namespace Engine
 			return identity;
 		}
 
-		public static Matrix CreateRotationY(float radians)
+        public static Matrix CreateRotationX(float radians, Vector3 center)
+        {
+            float num = MathUtils.Cos(radians);
+            float num2 = MathUtils.Sin(radians);
+            return new Matrix(1f, 0f, 0f, 0f, 0f, num, num2, 0f, 0f, 0f - num2, num, 0f, 0f, num2 * center.Z - num * center.Y + center.Y, (0f - num) * center.Z - num2 * center.Y + center.Z, 1f);
+        }
+
+        public static Matrix CreateRotationY(float radians)
 		{
 			Matrix identity = Identity;
 			float num = MathUtils.Cos(radians);
@@ -391,7 +398,14 @@ namespace Engine
 			return identity;
 		}
 
-		public static Matrix CreateRotationZ(float radians)
+        public static Matrix CreateRotationY(float radians, Vector3 center)
+        {
+            float num = MathUtils.Cos(radians);
+            float num2 = MathUtils.Sin(radians);
+            return new Matrix(num, 0f, 0f - num2, 0f, 0f, 1f, 0f, 0f, num2, 0f, num, 0f, (0f - num2) * center.Z - num * center.X + center.X, 0f, (0f - num) * center.Z + num2 * center.X + center.Z, 1f);
+        }
+
+        public static Matrix CreateRotationZ(float radians)
 		{
 			Matrix identity = Identity;
 			float num = MathUtils.Cos(radians);
@@ -403,7 +417,14 @@ namespace Engine
 			return identity;
 		}
 
-		public static Matrix CreateScale(float scale)
+        public static Matrix CreateRotationZ(float radians, Vector3 center)
+        {
+            float num = MathUtils.Cos(radians);
+            float num2 = MathUtils.Sin(radians);
+            return new Matrix(num, num2, 0f, 0f, 0f - num2, num, 0f, 0f, 0f, 0f, 1f, 0f, num2 * center.Y - num * center.X + center.X, (0f - num) * center.Y - num2 * center.X + center.Y, 0f, 1f);
+        }
+
+        public static Matrix CreateScale(float scale)
 		{
 			return new Matrix(scale, 0f, 0f, 0f, 0f, scale, 0f, 0f, 0f, 0f, scale, 0f, 0f, 0f, 0f, 1f);
 		}

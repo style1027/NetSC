@@ -17,10 +17,5 @@
 从2.3末尾到2.4Multiplayer分支末尾主要是同步原版2.4的Engine代码
 修改了图形相关绘制方法，可能是为了浓雾做准备(猜的)，相关着色器文件应该在content包里
 Collada.cs变更为双向转换，支持模型导入导出(没看到有什么用)
-! Engine迁移正式开始，从现在->第一轮改动b969b897
-于2025.6.25-13:15完成，目前还是使用.pak处理资源，
-因为新的content包系统在SurvivalCraft中，不属于Engine，以后再迁移
-对了，因为要适配旧的content管理系统，
-Engine中的Graphics.Model和Media.BitmapFont中的一些字段改为了public
-先开始第二部分迁移，从b969b897->现在
-进度请看提交记录
+! Engine迁移正式结束
+具体信息请看提交记录

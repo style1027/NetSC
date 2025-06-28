@@ -1,55 +1,67 @@
 using System;
+using System.Collections.Generic;
 
 namespace Engine
 {
-	public struct BoundingCircle : IEquatable<BoundingCircle>
-	{
-		public Vector2 Center;
+    public struct BoundingCircle : IEquatable<BoundingCircle>
+    {
+        public Vector2 Center;
 
-		public float Radius;
+        public float Radius;
 
-		public BoundingCircle(Vector2 center, float radius)
-		{
-			Center = center;
-			Radius = radius;
-		}
+        public BoundingCircle(float x, float y, float radius)
+        {
+            Center = new Vector2(x, y);
+            Radius = radius;
+        }
 
-		public override bool Equals(object obj)
-		{
-			if (!(obj is BoundingCircle))
-			{
-				return false;
-			}
-			return Equals((BoundingCircle)obj);
-		}
+        public BoundingCircle(Vector2 center, float radius)
+        {
+            Center = center;
+            Radius = radius;
+        }
 
-		public override int GetHashCode()
-		{
-			return Center.GetHashCode() + Radius.GetHashCode();
-		}
+        public override bool Equals(object obj)
+        {
+            if (!(obj is BoundingCircle))
+            {
+                return false;
+            }
+            return Equals((BoundingCircle)obj);
+        }
 
-		public bool Equals(BoundingCircle other)
-		{
-			if (Center == other.Center)
-			{
-				return Radius == other.Radius;
-			}
-			return false;
-		}
+        public override int GetHashCode()
+        {
+            return Center.GetHashCode() + Radius.GetHashCode();
+        }
 
-		public override string ToString()
-		{
-			return $"{Center},{Radius}";
-		}
+        public bool Equals(BoundingCircle other)
+        {
+            if (Center == other.Center)
+            {
+                return Radius == other.Radius;
+            }
+            return false;
+        }
 
-		public static bool operator ==(BoundingCircle c1, BoundingCircle c2)
-		{
-			return c1.Equals(c2);
-		}
+        public override string ToString()
+        {
+            return $"{Center},{Radius}";
+        }
 
-		public static bool operator !=(BoundingCircle c1, BoundingCircle c2)
-		{
-			return !c1.Equals(c2);
-		}
-	}
+        public bool Contains(Vector2 p)
+        {
+            return Vector2.DistanceSquared(Center, p) <= Radius * Radius;
+        }
+
+        public static bool operator ==(BoundingCircle c1, BoundingCircle c2)
+        {
+            return c1.Equals(c2);
+        }
+
+        public static bool operator !=(BoundingCircle c1, BoundingCircle c2)
+        {
+            return !c1.Equals(c2);
+        }
+    }
 }

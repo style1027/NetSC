@@ -8,7 +8,11 @@ namespace Engine
 
 		private Plane[] m_planes = new Plane[6];
 
-		public Plane Near => m_planes[0];
+        private Vector3[] m_corners = new Vector3[8];
+
+        private bool m_cornersValid;
+
+        public Plane Near => m_planes[0];
 
 		public Plane Far => m_planes[1];
 
@@ -59,10 +63,35 @@ namespace Engine
 					m_planes[i].Normal /= num;
 					m_planes[i].D /= num;
 				}
-			}
+                m_cornersValid = false;
+            }
 		}
 
-		public BoundingFrustum(Matrix viewProjection)
+        public ReadOnlyList<Vector3> Corners
+        {
+            get
+            {
+                if (!m_cornersValid)
+                {
+                    m_cornersValid = true;
+                    Ray3 ray = ComputeIntersectionLine(m_planes[0], m_planes[2]);
+                    m_corners[0] = ComputeIntersection(m_planes[4], ray);
+                    m_corners[3] = ComputeIntersection(m_planes[5], ray);
+                    ray = ComputeIntersectionLine(m_planes[3], m_planes[0]);
+                    m_corners[1] = ComputeIntersection(m_planes[4], ray);
+                    m_corners[2] = ComputeIntersection(m_planes[5], ray);
+                    ray = ComputeIntersectionLine(m_planes[2], m_planes[1]);
+                    m_corners[4] = ComputeIntersection(m_planes[4], ray);
+                    m_corners[7] = ComputeIntersection(m_planes[5], ray);
+                    ray = ComputeIntersectionLine(m_planes[1], m_planes[3]);
+                    m_corners[5] = ComputeIntersection(m_planes[4], ray);
+                    m_corners[6] = ComputeIntersection(m_planes[5], ray);
+                }
+                return new ReadOnlyList<Vector3>(m_corners);
+            }
+        }
+
+        public BoundingFrustum(Matrix viewProjection)
 		{
 			Matrix = viewProjection;
 		}
