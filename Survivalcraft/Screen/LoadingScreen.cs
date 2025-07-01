@@ -227,6 +227,7 @@ namespace Game
                 MotdManager.Initialize();
                 VersionsManager.Initialize();
                 WorldsManager.Initialize();
+                CloudServerConfig.SelectAvailableApiUrl();
             });
             AddLoadAction(delegate
             {

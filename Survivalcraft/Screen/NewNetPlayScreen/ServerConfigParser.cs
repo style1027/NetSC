@@ -10,47 +10,17 @@ namespace Game
     /// </summary>
     public static class ServerConfigParser
     {
-        // 硬编码的服务器配置（JSON格式数据）
-        private static readonly string[] HardcodedServerConfigs = new string[]
-        {
-            "{\"name\":\"[34] 原版无序2服\",\"address\":\"mc7.rhymc.com:43164\"}",
-            "{\"name\":\"[34] 原版生存1服\",\"address\":\"202.189.7.167\"}",
-            "{\"name\":\"[34] 假红包起床战争服务器\",\"address\":\"202.189.7.167:29000\"}",
-            "{\"name\":\"[34] 原版无序1服\",\"address\":\"110.41.78.61:28907\"}",
-            "{\"name\":\"[34] 变迁生存1服\",\"address\":\"103.40.14.239:28897\"}",
-            "{\"name\":\"[simple][有序]高性能变迁服\",\"address\":\"1733646126:34188\"}"
-        };
+        // 硬编码服务器配置已移除，现在完全从云端获取服务器列表
 
         /// <summary>
-        /// 获取硬编码服务器列表
+        /// 获取硬编码服务器列表（已废弃，现在从云端获取）
         /// </summary>
+        [Obsolete("硬编码服务器列表已废弃，现在完全从云端获取服务器列表")]
         public static List<SimpleServer> GetHardcodedServers()
         {
-            var servers = new List<SimpleServer>();
-
-            foreach (string configJson in HardcodedServerConfigs)
-            {
-                try
-                {
-                    var config = ParseServerConfig(configJson);
-                    if (config != null)
-                    {
-                        var server = SimpleServer.Create(config.Item1, config.Item2, false);
-                        servers.Add(server);
-                        Log.Information($"成功解析硬编码服务器: {server.Name} ({server.Address})");
-                    }
-                    else
-                    {
-                        Log.Error($"解析硬编码配置失败: {configJson}");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log.Error($"解析硬编码服务器配置失败: {ex.Message}, 配置: {configJson}");
-                }
-            }
-
-            return servers;
+            // 返回空列表，不再使用硬编码服务器
+            Log.Information("硬编码服务器列表已废弃，现在完全从云端获取服务器列表");
+            return new List<SimpleServer>();
         }
 
         /// <summary>
@@ -110,25 +80,12 @@ namespace Game
         }
 
         /// <summary>
-        /// 检查服务器地址是否在硬编码列表中
+        /// 检查服务器地址是否在硬编码列表中（已废弃）
         /// </summary>
+        [Obsolete("硬编码服务器列表已废弃，现在完全从云端获取服务器列表")]
         public static bool IsServerInHardcodedList(string address)
         {
-            foreach (string configJson in HardcodedServerConfigs)
-            {
-                try
-                {
-                    var config = ParseServerConfig(configJson);
-                    if (config != null && config.Item2.Equals(address, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return true;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log.Warning($"检查硬编码服务器配置失败: {ex.Message}");
-                }
-            }
+            // 硬编码列表已废弃，始终返回 false
             return false;
         }
 

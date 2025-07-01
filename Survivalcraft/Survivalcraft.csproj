@@ -562,6 +562,8 @@
     <Compile Include="Screen\NewNetPlayScreen\ServerConfigParser.cs" />
     <Compile Include="Screen\NewNetPlayScreen\ServerDisplayHelper.cs" />
     <Compile Include="Screen\NewNetPlayScreen\ServerListManager.cs" />
+    <Compile Include="Screen\NewNetPlayScreen\CloudServerListLoader.cs" />
+    <Compile Include="Screen\NewNetPlayScreen\CloudServerConfig.cs" />
     <Compile Include="Screen\RoomSettingsScreen.cs" />
     <Compile Include="Screen\CreateRoomWorldSelectScreen.cs" />
     <Compile Include="Screen\ModsManageContentScreen.cs" />

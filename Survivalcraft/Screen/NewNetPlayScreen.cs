@@ -78,41 +78,92 @@ namespace Game
 
         }
 
-        private void InitializeServersFromConfig()
+        private void ReFreshServers()
         {
             m_servers.Clear();
 
             // 停止所有正在运行的检查任务
             m_serverChecker.StopAllCheckTasks();
 
-            // 首先加载收藏服务器
+            // 首先加载收藏服务器（仅本地持久化）
             var favoriteServers = FavoriteServerManager.LoadFavoriteServers();
             m_servers.AddRange(favoriteServers);
 
-            // 从硬编码配置创建服务器列表
-            var hardcodedServers = ServerConfigParser.GetHardcodedServers();
-            foreach (var server in hardcodedServers)
-            {
-                // 检查是否已存在相同地址的服务器（避免重复）
-                if (!m_servers.Any(s => s.HasSameAddress(server.Address)))
-                {
-                    m_servers.Add(server);
-                }
-            }
+            LoadCloudServerList();
 
-            Log.Information($"已加载 {m_servers.Count} 个服务器（收藏: {favoriteServers.Count}, 硬编码: {hardcodedServers.Count}）");
+            Log.Information($"已加载 {favoriteServers.Count} 个收藏服务器");
 
             // 启动指定的更新模式
             StartBatchUpdateMode();
 
-            // 开始检查服务器
-            if (m_servers.Count > 0)
+            // 开始检查收藏服务器
+            if (favoriteServers.Count > 0)
             {
-                m_serverChecker.StartServerChecking(m_servers);
+                m_serverChecker.StartServerChecking(favoriteServers);
             }
 
             // 启动本地房间发现
             StartLocalDiscovery();
+        }
+
+        /// <summary>
+        /// 加载云端服务器列表（主要服务器来源）
+        /// </summary>
+        private void LoadCloudServerList()
+        {
+            Log.Information("开始从云端加载服务器列表...");
+
+            CloudServerListLoader.LoadCloudServerList(
+                onSuccess: (cloudServers) =>
+                {
+                    try
+                    {
+                        int addedCount = 0;
+                        foreach (var cloudServer in cloudServers)
+                        {
+                            // 检查是否已存在相同地址的服务器（避免与收藏服务器重复）
+                            if (!m_servers.Any(s => s.HasSameAddress(cloudServer.Address)))
+                            {
+                                m_servers.Add(cloudServer);
+                                addedCount++;
+                            }
+                            else
+                            {
+                                // 如果服务器已存在（通常是收藏服务器），更新其名称但保持收藏状态
+                                var existingServer = m_servers.FirstOrDefault(s => s.HasSameAddress(cloudServer.Address));
+                                if (existingServer != null)
+                                {
+                                    // 更新服务器名称，但保持收藏和本地发现状态
+                                    existingServer.Name = cloudServer.Name;
+                                }
+                            }
+                        }
+
+                        Log.Information($"云端服务器列表加载完成，新增 {addedCount} 个服务器，总计 {m_servers.Count} 个服务器");
+
+                        // 开始检查所有服务器（包括新加载的云端服务器）
+                        if (m_servers.Count > 0)
+                        {
+                            m_serverChecker.StartServerChecking(m_servers);
+                        }
+
+                        // 更新服务器列表显示
+                        UpdateServersList();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"处理云端服务器列表失败: {ex.Message}");
+                    }
+                },
+                onError: (errorMessage) =>
+                {
+                    Log.Warning($"加载云端服务器列表失败: {errorMessage}");
+                    Log.Information("将仅显示收藏服务器和本地发现的服务器");
+
+                    // 即使云端加载失败，也要更新显示（显示收藏服务器）
+                    UpdateServersList();
+                }
+            );
         }
 
         private Widget CreateServerWidget(object item)
@@ -554,7 +605,7 @@ namespace Game
             // 清空当前列表，显示加载状态
             m_serverListManager.ClearServerList();
             // 刷新功能 - 重新检查所有服务器并重新发现本地房间
-            InitializeServersFromConfig();
+            ReFreshServers();
         }
 
         private void OnExitClicked()
@@ -631,8 +682,8 @@ namespace Game
 
         public override void Enter(object[] parameters)
         {
-            // 进入屏幕时刷新服务器列表
-            InitializeServersFromConfig();
+            // 刷新服务器列表
+            ReFreshServers();
         }
 
         /// <summary>
@@ -723,7 +774,7 @@ namespace Game
                 m_lastAutoUpdateTime = DateTime.Now;
 
                 // 使用完全批量更新模式进行自动更新
-                InitializeServersFromConfig();
+                ReFreshServers();
             }
         }
 
