@@ -314,11 +314,7 @@ namespace SC
             }
             catch
             {
-                // 通过反射调用DialogsManager.Confirm，避免直接引用Game层
-                ShowConfirmDialogViaReflection("扫描安装应用失败", () =>
-                {
-                    System.Environment.Exit(0);
-                });
+                InvokeRamDataChangeExceptionViaReflection("gameguardian", "应用扫描失败");
             }
         }
 
@@ -337,11 +333,7 @@ namespace SC
             }
             catch
             {
-                // 通过反射调用DialogsManager.Confirm，避免直接引用Game层
-                ShowConfirmDialogViaReflection("手机不支持内存检测，请更换设备", () =>
-                {
-                    System.Environment.Exit(0);
-                });
+                InvokeRamDataChangeExceptionViaReflection("gameguardian", "手机不支持内存检测");
             }
         }
 
@@ -389,89 +381,8 @@ namespace SC
             }
         }
 
-        private void ShowConfirmDialogViaReflection(string message, Action onConfirm)
-        {
-            try
-            {
-                // 获取当前加载的程序集中的DialogsManager类型
-                var assemblies = AppDomain.CurrentDomain.GetAssemblies();
-                foreach (var assembly in assemblies)
-                {
-                    Type dialogsManagerType = assembly.GetType("Game.DialogsManager");
-                    if (dialogsManagerType != null)
-                    {
-                        // 获取Confirm方法
-                        MethodInfo confirmMethod = dialogsManagerType.GetMethod("Confirm",
-                            BindingFlags.Static | BindingFlags.Public,
-                            null,
-                            new[] { typeof(string), typeof(Action<>).MakeGenericType(assembly.GetType("Game.MessageDialogButton")) },
-                            null);
-
-                        if (confirmMethod != null)
-                        {
-                            // 创建回调委托
-                            Type messageDialogButtonType = assembly.GetType("Game.MessageDialogButton");
-                            if (messageDialogButtonType != null)
-                            {
-                                // 创建委托类型
-                                Type actionType = typeof(Action<>).MakeGenericType(messageDialogButtonType);
-
-                                // 创建委托实例
-                                var callback = Delegate.CreateDelegate(actionType, this,
-                                    typeof(MainActivity).GetMethod("OnDialogButtonClicked", BindingFlags.NonPublic | BindingFlags.Instance));
-
-                                // 存储确认回调以便后续调用
-                                m_pendingConfirmAction = onConfirm;
-
-                                // 调用Confirm方法
-                                confirmMethod.Invoke(null, new object[] { message, callback });
-                                Android.Util.Log.Info("SC.Android", $"DialogsManager.Confirm调用成功: {message}");
-                            }
-                            else
-                            {
-                                Android.Util.Log.Warn("SC.Android", "未找到MessageDialogButton类型");
-                            }
-                            break;
-                        }
-                        else
-                        {
-                            Android.Util.Log.Warn("SC.Android", "未找到Confirm方法");
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Android.Util.Log.Error("SC.Android", $"调用DialogsManager.Confirm时发生错误: {ex.Message}");
-                // 如果反射调用失败，直接执行确认操作
-                onConfirm?.Invoke();
-            }
-        }
-
         // 存储待执行的确认操作
         private Action m_pendingConfirmAction;
-
-        private void OnDialogButtonClicked(object button)
-        {
-            try
-            {
-                // 通过反射检查按钮类型
-                if (button != null)
-                {
-                    string buttonName = button.ToString();
-                    // 如果是确认按钮（Button1通常表示"是"或"确定"）
-                    if (buttonName.Contains("Button1"))
-                    {
-                        m_pendingConfirmAction?.Invoke();
-                    }
-                }
-                m_pendingConfirmAction = null;
-            }
-            catch (Exception ex)
-            {
-                Android.Util.Log.Error("SC.Android", $"处理对话框按钮点击时发生错误: {ex.Message}");
-            }
-        }
 
         private void RunShell(string cmd, Action<string> hanlde)
         {

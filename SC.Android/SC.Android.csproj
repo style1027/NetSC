@@ -147,6 +147,9 @@
       <HintPath>..\packages\Microsoft.NET.StringTools.17.11.4\lib\netstandard2.0\Microsoft.NET.StringTools.dll</HintPath>
     </Reference>
     <Reference Include="Mono.Android" />
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\netstandard2.0\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.1\lib\netstandard2.0\System.Buffers.dll</HintPath>
@@ -255,7 +258,7 @@
   <Import Project="$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets" />
   <ProjectExtensions>
     <VisualStudio>
-      <UserProperties TriggeredFromHotReload="False" XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" />
+      <UserProperties XamarinHotReloadDebuggerTimeoutExceptionSC22AndroidHideInfoBar="True" TriggeredFromHotReload="False" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Xamarin.Android.Support.Annotations.28.0.0.3\build\monoandroid90\Xamarin.Android.Support.Annotations.targets" Condition="Exists('..\packages\Xamarin.Android.Support.Annotations.28.0.0.3\build\monoandroid90\Xamarin.Android.Support.Annotations.targets')" />
@@ -279,61 +282,43 @@
   <Import Project="..\packages\Xamarin.Android.Support.VersionedParcelable.28.0.0.3\build\monoandroid90\Xamarin.Android.Support.VersionedParcelable.targets" Condition="Exists('..\packages\Xamarin.Android.Support.VersionedParcelable.28.0.0.3\build\monoandroid90\Xamarin.Android.Support.VersionedParcelable.targets')" />
   <Import Project="..\packages\Xamarin.Android.Support.Compat.28.0.0.3\build\monoandroid90\Xamarin.Android.Support.Compat.targets" Condition="Exists('..\packages\Xamarin.Android.Support.Compat.28.0.0.3\build\monoandroid90\Xamarin.Android.Support.Compat.targets')" />
   <Import Project="..\packages\MessagePackAnalyzer.3.1.3\build\MessagePackAnalyzer.targets" Condition="Exists('..\packages\MessagePackAnalyzer.3.1.3\build\MessagePackAnalyzer.targets')" />
-
   <!-- 自定义目标：在编译SC.Android之前自动编译ASurvivalcraft -->
   <Target Name="BuildASurvivalcraftBeforeBuild" BeforeTargets="Build">
     <Message Text="正在编译ASurvivalcraft项目..." Importance="high" />
-    <MSBuild Projects="..\ASurvivalcraft\ASurvivalcraft.csproj"
-             Properties="Configuration=$(Configuration);Platform=$(Platform)"
-             Targets="Build" />
+    <MSBuild Projects="..\ASurvivalcraft\ASurvivalcraft.csproj" Properties="Configuration=$(Configuration);Platform=$(Platform)" Targets="Build" />
     <Message Text="ASurvivalcraft编译完成" Importance="high" />
   </Target>
-
   <!-- 自定义目标：在清理SC.Android时也清理ASurvivalcraft -->
   <Target Name="CleanASurvivalcraftBeforeClean" BeforeTargets="Clean">
     <Message Text="正在清理ASurvivalcraft项目..." Importance="high" />
-    <MSBuild Projects="..\ASurvivalcraft\ASurvivalcraft.csproj"
-             Properties="Configuration=$(Configuration);Platform=$(Platform)"
-             Targets="Clean" />
+    <MSBuild Projects="..\ASurvivalcraft\ASurvivalcraft.csproj" Properties="Configuration=$(Configuration);Platform=$(Platform)" Targets="Clean" />
     <Message Text="ASurvivalcraft清理完成" Importance="high" />
   </Target>
-
   <!-- 自定义目标：在重新编译SC.Android时也重新编译ASurvivalcraft -->
   <Target Name="RebuildASurvivalcraftBeforeRebuild" BeforeTargets="Rebuild">
     <Message Text="正在重新编译ASurvivalcraft项目..." Importance="high" />
-    <MSBuild Projects="..\ASurvivalcraft\ASurvivalcraft.csproj"
-             Properties="Configuration=$(Configuration);Platform=$(Platform)"
-             Targets="Rebuild" />
+    <MSBuild Projects="..\ASurvivalcraft\ASurvivalcraft.csproj" Properties="Configuration=$(Configuration);Platform=$(Platform)" Targets="Rebuild" />
     <Message Text="ASurvivalcraft重新编译完成" Importance="high" />
   </Target>
-
   <!-- 复制ASurvivalcraft的输出文件到SC.Android的输出目录 -->
   <Target Name="CopyASurvivalcraftOutput" AfterTargets="BuildASurvivalcraftBeforeBuild">
     <ItemGroup>
       <ASurvivalcraftFiles Include="..\ASurvivalcraft\bin\$(Configuration)\Survivalcraft.dll" />
       <ASurvivalcraftFiles Include="..\ASurvivalcraft\bin\$(Configuration)\Survivalcraft.pdb" Condition="Exists('..\ASurvivalcraft\bin\$(Configuration)\Survivalcraft.pdb')" />
     </ItemGroup>
-    <Copy SourceFiles="@(ASurvivalcraftFiles)"
-          DestinationFolder="$(OutputPath)"
-          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ASurvivalcraftFiles)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
     <Message Text="已复制ASurvivalcraft输出文件到SC.Android输出目录" Importance="high" />
   </Target>
-
   <!-- 创建HotUpdate目录并复制热更新文件 -->
   <Target Name="CopyHotUpdateFiles" AfterTargets="CopyASurvivalcraftOutput">
     <!-- 确保HotUpdate目录存在 -->
     <MakeDir Directories="Assets\HotUpdate" />
-
     <!-- 只复制ASurvivalcraft的DLL和PDB文件到HotUpdate目录 -->
     <ItemGroup>
       <HotUpdateFiles Include="..\ASurvivalcraft\bin\$(Configuration)\Survivalcraft.dll" />
       <HotUpdateFiles Include="..\ASurvivalcraft\bin\$(Configuration)\Survivalcraft.pdb" Condition="Exists('..\ASurvivalcraft\bin\$(Configuration)\Survivalcraft.pdb')" />
     </ItemGroup>
-
-    <Copy SourceFiles="@(HotUpdateFiles)"
-          DestinationFolder="Assets\HotUpdate"
-          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(HotUpdateFiles)" DestinationFolder="Assets\HotUpdate" SkipUnchangedFiles="true" />
     <Message Text="已复制ASurvivalcraft热更新文件到Assets\HotUpdate目录" Importance="high" />
   </Target>
-
 </Project>
