@@ -1,5 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <!-- 导入DLL保护配置 -->
+  <Import Project="DllProtection.props" />
+
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
@@ -195,6 +199,8 @@
     <Compile Include="Resources\Resource.designer.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RestartActivity.cs" />
+    <Compile Include="DllProtection\ProtectedDllFormat.cs" />
+    <Compile Include="DllProtection\DllFormatConverter.cs" />
   </ItemGroup>
   <ItemGroup>
     <AndroidAsset Include="Assets\DebugFont.dat" />
@@ -309,16 +315,61 @@
     <Copy SourceFiles="@(ASurvivalcraftFiles)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
     <Message Text="已复制ASurvivalcraft输出文件到SC.Android输出目录" Importance="high" />
   </Target>
-  <!-- 创建HotUpdate目录并复制热更新文件 -->
-  <Target Name="CopyHotUpdateFiles" AfterTargets="CopyASurvivalcraftOutput">
+  <!-- 编译DLL保护工具 -->
+  <Target Name="BuildDllProtectionTool" AfterTargets="CopyASurvivalcraftOutput" Condition="'$(EnableDllProtection)' == 'true'">
+    <Message Text="正在编译DLL保护工具..." Importance="high" />
+    <MSBuild Projects="$(DllProtectionToolProject)" Properties="Configuration=Release;Platform=AnyCPU" Targets="Build" />
+    <Message Text="DLL保护工具编译完成" Importance="high" />
+  </Target>
+
+  <!-- 创建HotUpdate目录并处理热更新文件 -->
+  <Target Name="ProcessHotUpdateFiles" AfterTargets="BuildDllProtectionTool">
     <!-- 确保HotUpdate目录存在 -->
     <MakeDir Directories="Assets\HotUpdate" />
-    <!-- 只复制ASurvivalcraft的DLL和PDB文件到HotUpdate目录 -->
-    <ItemGroup>
-      <HotUpdateFiles Include="..\ASurvivalcraft\bin\$(Configuration)\Survivalcraft.dll" />
-      <HotUpdateFiles Include="..\ASurvivalcraft\bin\$(Configuration)\Survivalcraft.pdb" Condition="Exists('..\ASurvivalcraft\bin\$(Configuration)\Survivalcraft.pdb')" />
-    </ItemGroup>
-    <Copy SourceFiles="@(HotUpdateFiles)" DestinationFolder="Assets\HotUpdate" SkipUnchangedFiles="true" />
-    <Message Text="已复制ASurvivalcraft热更新文件到Assets\HotUpdate目录" Importance="high" />
+
+    <!-- 定义源文件和目标文件 -->
+    <PropertyGroup>
+      <SourceDll>..\ASurvivalcraft\bin\$(Configuration)\Survivalcraft.dll</SourceDll>
+      <SourcePdb>..\ASurvivalcraft\bin\$(Configuration)\Survivalcraft.pdb</SourcePdb>
+      <TargetDll>Assets\HotUpdate\Survivalcraft.dll</TargetDll>
+      <TargetPdb>Assets\HotUpdate\Survivalcraft.pdb</TargetPdb>
+    </PropertyGroup>
+
+    <!-- 显示当前配置 -->
+    <Message Text="配置模式: $(Configuration)" Importance="high" />
+    <Message Text="DLL保护状态: $(EnableDllProtection)" Importance="high" />
+    <Message Condition="'$(DllProtectionVerbose)' == 'true'" Text="源DLL: $(SourceDll)" Importance="normal" />
+    <Message Condition="'$(DllProtectionVerbose)' == 'true'" Text="目标DLL: $(TargetDll)" Importance="normal" />
+
+    <!-- 如果启用保护，使用工具转换 -->
+    <Exec Condition="'$(EnableDllProtection)' == 'true' AND Exists('$(SourceDll)')"
+          Command="&quot;$(DllProtectionToolExe)&quot; protect &quot;$(SourceDll)&quot; &quot;$(TargetDll)&quot;"
+          ContinueOnError="false" />
+    <Exec Condition="'$(EnableDllProtection)' == 'true' AND Exists('$(SourcePdb)')"
+          Command="&quot;$(DllProtectionToolExe)&quot; protect &quot;$(SourcePdb)&quot; &quot;$(TargetPdb)&quot;"
+          ContinueOnError="true" />
+    <Message Condition="'$(EnableDllProtection)' == 'true'"
+             Text="✓ 已将DLL转换为受保护格式并复制到HotUpdate目录" Importance="high" />
+
+    <!-- 如果不启用保护，直接复制 -->
+    <Copy Condition="'$(EnableDllProtection)' != 'true' AND Exists('$(SourceDll)')"
+          SourceFiles="$(SourceDll)" DestinationFiles="$(TargetDll)" SkipUnchangedFiles="true" />
+    <Copy Condition="'$(EnableDllProtection)' != 'true' AND Exists('$(SourcePdb)')"
+          SourceFiles="$(SourcePdb)" DestinationFiles="$(TargetPdb)" SkipUnchangedFiles="true" />
+    <Message Condition="'$(EnableDllProtection)' != 'true'"
+             Text="✓ 已直接复制DLL文件到HotUpdate目录（未启用保护）" Importance="high" />
+
+    <!-- 验证文件是否存在 -->
+    <Message Condition="Exists('$(TargetDll)')" Text="✓ HotUpdate DLL文件已就绪: $(TargetDll)" Importance="high" />
+    <Warning Condition="!Exists('$(TargetDll)')" Text="⚠ HotUpdate DLL文件不存在: $(TargetDll)" />
+
+    <!-- Release模式下验证DLL是否为受保护格式 -->
+    <Exec Condition="'$(Configuration)' == 'Release' AND Exists('$(TargetDll)')"
+          Command="&quot;$(DllProtectionToolExe)&quot; analyze &quot;$(TargetDll)&quot;"
+          ContinueOnError="true" />
+
+    <!-- Release模式下的安全检查 -->
+    <Message Condition="'$(Configuration)' == 'Release'"
+             Text="🔒 Release模式安全提醒：只接受受保护格式的DLL文件" Importance="high" />
   </Target>
 </Project>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  
+  <!-- DLL保护配置 -->
+  <PropertyGroup Label="DLL Protection Settings">
+
+    <!-- 是否启用DLL保护 -->
+    <!-- true: 启用保护，将DLL转换为受保护格式 -->
+    <!-- false: 禁用保护，直接复制原始DLL -->
+    <EnableDllProtection Condition="'$(EnableDllProtection)' == ''">true</EnableDllProtection>
+
+    <!-- Debug模式下默认禁用保护，便于调试 -->
+    <EnableDllProtection Condition="'$(Configuration)' == 'Debug'">false</EnableDllProtection>
+
+    <!-- Release模式下强制启用保护，不允许覆盖 -->
+    <!-- 这确保了发布版本的安全性 -->
+    <EnableDllProtection Condition="'$(Configuration)' == 'Release'">true</EnableDllProtection>
+
+    <!-- 可以通过命令行覆盖Debug模式的设置 -->
+    <!-- 例如: msbuild /p:Configuration=Debug /p:EnableDllProtection=true -->
+    <!-- 但Release模式下的设置不可覆盖 -->
+
+  </PropertyGroup>
+  
+  <!-- 保护工具路径配置 -->
+  <PropertyGroup Label="Tool Paths">
+    <DllProtectionToolProject>..\Tools\DllProtectionTool\DllProtectionTool.csproj</DllProtectionToolProject>
+    <DllProtectionToolExe>..\Tools\DllProtectionTool\bin\Release\DllProtectionTool.exe</DllProtectionToolExe>
+  </PropertyGroup>
+  
+  <!-- 日志配置 -->
+  <PropertyGroup Label="Logging">
+    <DllProtectionVerbose Condition="'$(DllProtectionVerbose)' == ''">true</DllProtectionVerbose>
+  </PropertyGroup>
+  
+</Project>

@@ -18,6 +18,7 @@ using Android.Provider;
 using Environment = Android.OS.Environment;
 using Permission = Android.Content.PM.Permission;
 using System.Reflection;
+using SC.Android.DllProtection;
 
 
 namespace SC
@@ -158,7 +159,42 @@ namespace SC
                     using (var memoryStream = new MemoryStream())
                     {
                         stream.CopyTo(memoryStream);
-                        byte[] dllBytes = memoryStream.ToArray();
+                        memoryStream.Position = 0;
+
+                        // 检查是否为受保护的DLL格式
+                        byte[] dllBytes;
+                        if (ProtectedDllFormat.IsProtectedDll(memoryStream))
+                        {
+                            global::Android.Util.Log.Info("SC.Android", "检测到受保护的DLL格式，正在解析...");
+
+                            // 读取头部信息
+                            var header = ProtectedDllFormat.ReadHeader(memoryStream);
+                            if (header != null)
+                            {
+                                global::Android.Util.Log.Info("SC.Android", $"DLL格式信息:\n{ProtectedDllFormat.GetFormatInfo(header)}");
+                            }
+
+                            // 提取原始数据
+                            dllBytes = ProtectedDllFormat.ExtractOriginalData(memoryStream);
+                            if (dllBytes == null)
+                            {
+                                global::Android.Util.Log.Error("SC.Android", "从受保护格式中提取DLL数据失败");
+                                return null;
+                            }
+                            global::Android.Util.Log.Info("SC.Android", $"成功提取DLL数据，大小: {dllBytes.Length} 字节");
+                        }
+                        else
+                        {
+#if DEBUG
+                            // Debug模式下允许加载未加密的DLL，便于开发调试
+                            global::Android.Util.Log.Info("SC.Android", "检测到普通DLL格式（Debug模式）");
+                            dllBytes = memoryStream.ToArray();
+#else
+                            // Release模式下拒绝加载未加密的DLL，防止绕过保护
+                            global::Android.Util.Log.Error("SC.Android", "安全错误：Release模式下不允许加载未加密的DLL文件");
+                            return null;
+#endif
+                        }
 
                         // 尝试加载PDB文件以支持调试
                         byte[] pdbBytes = null;
@@ -169,14 +205,33 @@ namespace SC
                                 using (var pdbMemoryStream = new MemoryStream())
                                 {
                                     pdbStream.CopyTo(pdbMemoryStream);
-                                    pdbBytes = pdbMemoryStream.ToArray();
+                                    pdbMemoryStream.Position = 0;
+
+                                    // 检查PDB是否也是受保护格式
+                                    if (ProtectedDllFormat.IsProtectedDll(pdbMemoryStream))
+                                    {
+                                        pdbBytes = ProtectedDllFormat.ExtractOriginalData(pdbMemoryStream);
+                                        global::Android.Util.Log.Info("SC.Android", "成功提取受保护的PDB数据");
+                                    }
+                                    else
+                                    {
+#if DEBUG
+                                        // Debug模式下允许加载未加密的PDB
+                                        pdbBytes = pdbMemoryStream.ToArray();
+                                        global::Android.Util.Log.Info("SC.Android", "加载普通PDB文件（Debug模式）");
+#else
+                                        // Release模式下忽略未加密的PDB文件
+                                        pdbBytes = null;
+                                        global::Android.Util.Log.Warn("SC.Android", "Release模式下忽略未加密的PDB文件");
+#endif
+                                    }
                                 }
                             }
                         }
                         catch
                         {
                             // PDB文件不存在或加载失败，继续执行
-                            Android.Util.Log.Warn("SC.Android", "HotUpdate目录中未找到Survivalcraft.pdb文件");
+                            global::Android.Util.Log.Warn("SC.Android", "HotUpdate目录中未找到Survivalcraft.pdb文件");
                         }
 
                         // 加载程序集
@@ -184,14 +239,14 @@ namespace SC
                             ? Assembly.Load(dllBytes, pdbBytes)
                             : Assembly.Load(dllBytes);
 
-                        Android.Util.Log.Info("SC.Android", "成功从HotUpdate目录加载Survivalcraft.dll");
+                        global::Android.Util.Log.Info("SC.Android", "成功从HotUpdate目录加载Survivalcraft.dll");
                         return assembly;
                     }
                 }
             }
             catch (Exception ex)
             {
-                Android.Util.Log.Warn("SC.Android", $"从HotUpdate目录加载程序集失败: {ex.Message}");
+                global::Android.Util.Log.Warn("SC.Android", $"从HotUpdate目录加载程序集失败: {ex.Message}");
                 return null;
             }
         }
@@ -218,21 +273,21 @@ namespace SC
                     {
                         // 设置AndroidID值
                         androidIdField.SetValue(null, androidId);
-                        Android.Util.Log.Info("SC.Android", $"AndroidID设置成功: {androidId}");
+                        global::Android.Util.Log.Info("SC.Android", $"AndroidID设置成功: {androidId}");
                     }
                     else
                     {
-                        Android.Util.Log.Warn("SC.Android", "未找到AndroidID字段");
+                        global::Android.Util.Log.Warn("SC.Android", "未找到AndroidID字段");
                     }
                 }
                 else
                 {
-                    Android.Util.Log.Warn("SC.Android", "未找到GetMachineID类型");
+                    global::Android.Util.Log.Warn("SC.Android", "未找到GetMachineID类型");
                 }
             }
             catch (Exception ex)
             {
-                Android.Util.Log.Error("SC.Android", $"设置AndroidID时发生错误: {ex.Message}");
+                global::Android.Util.Log.Error("SC.Android", $"设置AndroidID时发生错误: {ex.Message}");
             }
         }
 
@@ -253,21 +308,21 @@ namespace SC
                         // 创建委托并注册事件
                         Action restartDelegate = new Action(RestartApp);
                         restartEvent.AddEventHandler(null, restartDelegate);
-                        Android.Util.Log.Info("SC.Android", "重启App事件注册成功");
+                        global::Android.Util.Log.Info("SC.Android", "重启App事件注册成功");
                     }
                     else
                     {
-                        Android.Util.Log.Warn("SC.Android", "未找到OnRestartAppRequested事件");
+                        global::Android.Util.Log.Warn("SC.Android", "未找到OnRestartAppRequested事件");
                     }
                 }
                 else
                 {
-                    Android.Util.Log.Warn("SC.Android", "未找到GameRestarter类型");
+                    global::Android.Util.Log.Warn("SC.Android", "未找到GameRestarter类型");
                 }
             }
             catch (Exception ex)
             {
-                Android.Util.Log.Error("SC.Android", $"注册重启App事件时发生错误: {ex.Message}");
+                global::Android.Util.Log.Error("SC.Android", $"注册重启App事件时发生错误: {ex.Message}");
             }
         }
 
@@ -360,24 +415,24 @@ namespace SC
                             {
                                 // 调用事件
                                 ramDataChangeException.Invoke(name, property);
-                                Android.Util.Log.Info("SC.Android", $"RamDataChangeException事件调用成功: {name}, {property}");
+                                global::Android.Util.Log.Info("SC.Android", $"RamDataChangeException事件调用成功: {name}, {property}");
                             }
                             else
                             {
-                                Android.Util.Log.Warn("SC.Android", "RamDataChangeException事件为空");
+                                global::Android.Util.Log.Warn("SC.Android", "RamDataChangeException事件为空");
                             }
                             break;
                         }
                         else
                         {
-                            Android.Util.Log.Warn("SC.Android", "未找到RamDataChangeException字段");
+                            global::Android.Util.Log.Warn("SC.Android", "未找到RamDataChangeException字段");
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
-                Android.Util.Log.Error("SC.Android", $"调用RamDataChangeException事件时发生错误: {ex.Message}");
+                global::Android.Util.Log.Error("SC.Android", $"调用RamDataChangeException事件时发生错误: {ex.Message}");
             }
         }
 
@@ -414,7 +469,7 @@ namespace SC
             */
             try
             {
-                var builder = new Android.App.AlertDialog.Builder(this);
+                var builder = new global::Android.App.AlertDialog.Builder(this);
                 var t = new TextView(this);
                 builder.SetTitle("权限申请");
                 builder.SetView(t);
