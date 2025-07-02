@@ -38,6 +38,9 @@ namespace Game
         private volatile bool m_localDiscoveryCompleted = false;
         private DateTime m_batchUpdateStartTime;
 
+        // 云端服务器列表是否已加载
+        private bool m_cloudServersLoaded = false;
+
         // 定时更新控制
         private DateTime m_lastAutoUpdateTime;
         private const double AUTO_UPDATE_INTERVAL_SECONDS = 10.0; // 10秒自动更新一次
@@ -78,9 +81,13 @@ namespace Game
 
         }
 
-        private void ReFreshServers()
+        /// <summary>
+        /// 初始化服务器列表（仅在进入屏幕时调用）
+        /// </summary>
+        private void InitializeServerList()
         {
             m_servers.Clear();
+            m_cloudServersLoaded = false;
 
             // 停止所有正在运行的检查任务
             m_serverChecker.StopAllCheckTasks();
@@ -89,6 +96,7 @@ namespace Game
             var favoriteServers = FavoriteServerManager.LoadFavoriteServers();
             m_servers.AddRange(favoriteServers);
 
+            // 加载云端服务器列表（仅在初始化时）
             LoadCloudServerList();
 
             Log.Information($"已加载 {favoriteServers.Count} 个收藏服务器");
@@ -107,10 +115,40 @@ namespace Game
         }
 
         /// <summary>
-        /// 加载云端服务器列表（主要服务器来源）
+        /// 刷新服务器状态（不重新加载云端列表）
+        /// </summary>
+        private void RefreshServerStatus()
+        {
+            // 停止所有正在运行的检查任务
+            m_serverChecker.StopAllCheckTasks();
+
+            Log.Information($"刷新 {m_servers.Count} 个服务器的状态");
+
+            // 启动批量更新模式
+            StartBatchUpdateMode();
+
+            // 重新检查所有现有服务器
+            if (m_servers.Count > 0)
+            {
+                m_serverChecker.StartServerChecking(m_servers);
+            }
+
+            // 重新启动本地房间发现
+            StartLocalDiscovery();
+        }
+
+        /// <summary>
+        /// 加载云端服务器列表（仅在初始化时调用）
         /// </summary>
         private void LoadCloudServerList()
         {
+            // 如果已经加载过，跳过
+            if (m_cloudServersLoaded)
+            {
+                Log.Information("云端服务器列表已加载，跳过重复加载");
+                return;
+            }
+
             Log.Information("开始从云端加载服务器列表...");
 
             CloudServerListLoader.LoadCloudServerList(
@@ -138,6 +176,9 @@ namespace Game
                                 }
                             }
                         }
+
+                        // 标记云端服务器已加载
+                        m_cloudServersLoaded = true;
 
                         Log.Information($"云端服务器列表加载完成，新增 {addedCount} 个服务器，总计 {m_servers.Count} 个服务器");
 
@@ -600,12 +641,12 @@ namespace Game
             // 更新上次手动刷新时间
             m_lastManualRefreshTime = DateTime.Now;
 
-            Log.Information("执行手动刷新服务器列表");
+            Log.Information("执行手动刷新服务器状态");
 
             // 清空当前列表，显示加载状态
             m_serverListManager.ClearServerList();
-            // 刷新功能 - 重新检查所有服务器并重新发现本地房间
-            ReFreshServers();
+            // 刷新功能 - 只刷新服务器状态，不重新加载云端列表
+            RefreshServerStatus();
         }
 
         private void OnExitClicked()
@@ -682,8 +723,8 @@ namespace Game
 
         public override void Enter(object[] parameters)
         {
-            // 刷新服务器列表
-            ReFreshServers();
+            // 初始化服务器列表（包括加载云端列表）
+            InitializeServerList();
         }
 
         /// <summary>
@@ -768,13 +809,13 @@ namespace Game
             double elapsedSeconds = (DateTime.Now - m_lastAutoUpdateTime).TotalSeconds;
             if (elapsedSeconds >= AUTO_UPDATE_INTERVAL_SECONDS)
             {
-                Log.Information($"定时自动更新服务器列表 (距离上次更新: {elapsedSeconds:F1}秒)");
+                Log.Information($"定时自动刷新服务器状态 (距离上次更新: {elapsedSeconds:F1}秒)");
 
                 // 重置定时器
                 m_lastAutoUpdateTime = DateTime.Now;
 
-                // 使用完全批量更新模式进行自动更新
-                ReFreshServers();
+                // 只刷新服务器状态，不重新加载云端列表
+                RefreshServerStatus();
             }
         }
 
