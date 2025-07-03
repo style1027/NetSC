@@ -141,13 +141,31 @@ namespace Game
                 // 将服务器标记为非收藏
                 server.IsFavorite = false;
 
-                // 检查是否为用户添加的服务器（不在硬编码列表中）
-                bool isUserAdded = !ServerConfigParser.IsServerInHardcodedList(server.Address);
-                if (isUserAdded)
+                // 检查服务器类型来决定是否完全移除
+                bool shouldRemoveCompletely = false;
+
+                if (server.IsCloudServer)
                 {
-                    // 如果是用户添加的服务器，完全移除
+                    // 云端服务器：只取消收藏，不删除（保留在列表中）
+                    Log.Information($"云端服务器取消收藏，保留在列表中: {server.Name}");
+                    shouldRemoveCompletely = false;
+                }
+                else if (server.IsLocalDiscovered)
+                {
+                    // 本地发现的服务器：只取消收藏，不删除
+                    Log.Information($"本地发现服务器取消收藏，保留在列表中: {server.Name}");
+                    shouldRemoveCompletely = false;
+                }
+                else
+                {
+                    // 用户手动添加的服务器：完全移除
+                    Log.Information($"用户添加的服务器取消收藏，完全移除: {server.Name}");
+                    shouldRemoveCompletely = true;
+                }
+
+                if (shouldRemoveCompletely)
+                {
                     servers.Remove(server);
-                    Log.Information($"完全移除用户添加的服务器: {server.Name}");
                 }
 
                 // 保存更新后的收藏列表
@@ -195,20 +213,28 @@ namespace Game
             try
             {
                 var favoriteServers = servers.Where(s => s.IsFavorite).ToList();
-                
+                var serversToRemove = new List<SimpleServer>();
+
                 foreach (var server in favoriteServers)
                 {
                     server.IsFavorite = false;
-                    
-                    // 如果是用户添加的服务器，完全移除
-                    if (!ServerConfigParser.IsServerInHardcodedList(server.Address))
+
+                    // 根据服务器类型决定是否完全移除
+                    if (!server.IsCloudServer && !server.IsLocalDiscovered)
                     {
-                        servers.Remove(server);
+                        // 只有用户手动添加的服务器才完全移除
+                        serversToRemove.Add(server);
                     }
                 }
 
+                // 移除用户添加的服务器
+                foreach (var server in serversToRemove)
+                {
+                    servers.Remove(server);
+                }
+
                 SaveFavoriteServers(servers);
-                Log.Information("已清除所有收藏服务器");
+                Log.Information($"已清除所有收藏服务器，移除 {serversToRemove.Count} 个用户添加的服务器");
             }
             catch (Exception ex)
             {

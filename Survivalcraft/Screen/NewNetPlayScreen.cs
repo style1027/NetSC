@@ -41,16 +41,15 @@ namespace Game
         // 云端服务器列表是否已加载
         private bool m_cloudServersLoaded = false;
 
-        // 定时更新控制
-        private DateTime m_lastAutoUpdateTime;
-        private const double AUTO_UPDATE_INTERVAL_SECONDS = 10.0; // 10秒自动更新一次
-
         // 手动刷新限制控制
         private DateTime m_lastManualRefreshTime;
         private const double MANUAL_REFRESH_INTERVAL_SECONDS = 1.0; // 1秒手动刷新限制
 
         // 服务器列表管理器
         private ServerListManager m_serverListManager;
+
+        // 云端服务器管理器
+        private CloudServerManager m_cloudServerManager;
 
         public NewNetPlayScreen()
         {
@@ -75,8 +74,10 @@ namespace Game
             // 初始化服务器列表管理器
             m_serverListManager = new ServerListManager(m_serversListWidget);
 
+            // 初始化云端服务器管理器
+            m_cloudServerManager = new CloudServerManager();
+
             // 初始化定时器
-            m_lastAutoUpdateTime = DateTime.Now;
             m_lastManualRefreshTime = DateTime.MinValue; // 初始化为最小值，允许第一次立即刷新
 
         }
@@ -151,50 +152,22 @@ namespace Game
 
             Log.Information("开始从云端加载服务器列表...");
 
-            CloudServerListLoader.LoadCloudServerList(
-                onSuccess: (cloudServers) =>
+            m_cloudServerManager.InitializeCloudServers(m_servers,
+                onSuccess: () =>
                 {
-                    try
+                    // 标记云端服务器已加载
+                    m_cloudServersLoaded = true;
+
+                    Log.Information($"云端服务器列表加载完成，总计 {m_servers.Count} 个服务器");
+
+                    // 开始检查所有服务器（包括新加载的云端服务器）
+                    if (m_servers.Count > 0)
                     {
-                        int addedCount = 0;
-                        foreach (var cloudServer in cloudServers)
-                        {
-                            // 检查是否已存在相同地址的服务器（避免与收藏服务器重复）
-                            if (!m_servers.Any(s => s.HasSameAddress(cloudServer.Address)))
-                            {
-                                m_servers.Add(cloudServer);
-                                addedCount++;
-                            }
-                            else
-                            {
-                                // 如果服务器已存在（通常是收藏服务器），更新其名称但保持收藏状态
-                                var existingServer = m_servers.FirstOrDefault(s => s.HasSameAddress(cloudServer.Address));
-                                if (existingServer != null)
-                                {
-                                    // 更新服务器名称，但保持收藏和本地发现状态
-                                    existingServer.Name = cloudServer.Name;
-                                }
-                            }
-                        }
-
-                        // 标记云端服务器已加载
-                        m_cloudServersLoaded = true;
-
-                        Log.Information($"云端服务器列表加载完成，新增 {addedCount} 个服务器，总计 {m_servers.Count} 个服务器");
-
-                        // 开始检查所有服务器（包括新加载的云端服务器）
-                        if (m_servers.Count > 0)
-                        {
-                            m_serverChecker.StartServerChecking(m_servers);
-                        }
-
-                        // 更新服务器列表显示
-                        UpdateServersList();
+                        m_serverChecker.StartServerChecking(m_servers);
                     }
-                    catch (Exception ex)
-                    {
-                        Log.Error($"处理云端服务器列表失败: {ex.Message}");
-                    }
+
+                    // 更新服务器列表显示
+                    UpdateServersList();
                 },
                 onError: (errorMessage) =>
                 {
@@ -395,9 +368,6 @@ namespace Game
             {
                 CheckBatchUpdateCompletion();
             }
-
-            // 检查是否需要定时自动更新
-            CheckAutoUpdate();
 
             // 更新创建房间按钮状态（动态显示收藏功能）
             UpdateCreateRoomButton();
@@ -789,36 +759,9 @@ namespace Game
         {
             // 离开屏幕时的清理工作
             m_serverChecker?.Dispose();
+            m_cloudServerManager?.Dispose();
+            m_servers.Clear();
             base.Leave();
         }
-
-        #region 定时自动更新
-
-        /// <summary>
-        /// 检查是否需要定时自动更新
-        /// </summary>
-        private void CheckAutoUpdate()
-        {
-            // 如果正在批量更新中，不进行自动更新
-            if (m_batchUpdateMode)
-            {
-                return;
-            }
-
-            // 检查是否到了自动更新时间
-            double elapsedSeconds = (DateTime.Now - m_lastAutoUpdateTime).TotalSeconds;
-            if (elapsedSeconds >= AUTO_UPDATE_INTERVAL_SECONDS)
-            {
-                Log.Information($"定时自动刷新服务器状态 (距离上次更新: {elapsedSeconds:F1}秒)");
-
-                // 重置定时器
-                m_lastAutoUpdateTime = DateTime.Now;
-
-                // 只刷新服务器状态，不重新加载云端列表
-                RefreshServerStatus();
-            }
-        }
-
-        #endregion
     }
 }

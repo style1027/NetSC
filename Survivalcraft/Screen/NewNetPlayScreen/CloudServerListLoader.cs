@@ -110,8 +110,9 @@ namespace Game
             {
                 try
                 {
-                    // 只创建基本的服务器信息：名称和地址
+                    // 创建云端服务器，标记为云端来源
                     var server = SimpleServer.Create(cloudServer.Name, cloudServer.Address, false);
+                    server.IsCloudServer = true; // 标记为云端服务器
 
                     servers.Add(server);
                     Log.Verbose($"转换云端服务器: {server.Name} ({server.Address})");
