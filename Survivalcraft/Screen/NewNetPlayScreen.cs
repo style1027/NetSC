@@ -14,9 +14,9 @@ namespace Game
         // UI组件
         private ListPanelWidget m_serversListWidget;
         private BevelledButtonWidget m_createRoomButton;
+        private BevelledButtonWidget m_favoriteToggleButton;
         private BevelledButtonWidget m_addRoomButton;
         private BevelledButtonWidget m_refreshButton;
-        private BusyBarWidget m_progressBar;
 
         // 服务器列表
         private List<SimpleServer> m_servers = new List<SimpleServer>();
@@ -60,6 +60,7 @@ namespace Game
             // 获取UI组件引用
             m_serversListWidget = Children.Find<ListPanelWidget>("ServersList");
             m_createRoomButton = Children.Find<BevelledButtonWidget>("CreateRoom");
+            m_favoriteToggleButton = Children.Find<BevelledButtonWidget>("FavoriteToggle");
             m_addRoomButton = Children.Find<BevelledButtonWidget>("AddRoom");
             m_refreshButton = Children.Find<BevelledButtonWidget>("Refresh");
 
@@ -348,6 +349,11 @@ namespace Game
                 OnCreateRoomClicked();
             }
 
+            if (m_favoriteToggleButton.IsClicked)
+            {
+                OnFavoriteToggleClicked();
+            }
+
             if (m_addRoomButton.IsClicked)
             {
                 OnAddRoomClicked();
@@ -369,23 +375,25 @@ namespace Game
                 CheckBatchUpdateCompletion();
             }
 
-            // 更新创建房间按钮状态（动态显示收藏功能）
-            UpdateCreateRoomButton();
+            // 更新收藏按钮状态
+            UpdateFavoriteToggleButton();
         }
 
-        private void UpdateCreateRoomButton()
+        private void UpdateFavoriteToggleButton()
         {
             var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
 
             if (selectedServer != null)
             {
-                // 有选中的服务器，改变按钮文字为收藏功能
+                // 有选中的服务器，显示收藏按钮
+                m_favoriteToggleButton.IsVisible = true;
+
                 if (selectedServer.IsFavorite)
                 {
                     // 已收藏，显示取消收藏
-                    m_createRoomButton.Text = "取消收藏";
+                    m_favoriteToggleButton.Text = "取消收藏";
                     // 设置为红色调，表示移除操作
-                    var rectangle = m_createRoomButton.Children.Find<BevelledRectangleWidget>("BevelledButton.Rectangle", false);
+                    var rectangle = m_favoriteToggleButton.Children.Find<BevelledRectangleWidget>("BevelledButton.Rectangle", false);
                     if (rectangle != null)
                     {
                         rectangle.CenterColor = new Color(250, 50, 35);
@@ -395,38 +403,40 @@ namespace Game
                 else
                 {
                     // 未收藏，显示收藏
-                    m_createRoomButton.Text = "收藏";
+                    m_favoriteToggleButton.Text = "收藏";
                     // 设置为金色调，表示收藏操作
-                    var rectangle = m_createRoomButton.Children.Find<BevelledRectangleWidget>("BevelledButton.Rectangle", false);
+                    var rectangle = m_favoriteToggleButton.Children.Find<BevelledRectangleWidget>("BevelledButton.Rectangle", false);
                     if (rectangle != null)
                     {
                         rectangle.CenterColor = new Color(255, 215, 0);
                         rectangle.BevelColor = new Color(255, 215, 0);
                     }
                 }
+
+                // 启用收藏按钮
+                m_favoriteToggleButton.IsEnabled = true;
             }
             else
             {
-                // 没有选中的服务器，显示原来的创建房间功能
-                m_createRoomButton.Text = "创建房间";
-                // 恢复原来的绿色
-                var rectangle = m_createRoomButton.Children.Find<BevelledRectangleWidget>("BevelledButton.Rectangle", false);
-                if (rectangle != null)
-                {
-                    rectangle.CenterColor = new Color(50, 150, 35);
-                    rectangle.BevelColor = new Color(50, 150, 35);
-                }
+                // 没有选中的服务器，隐藏收藏按钮
+                m_favoriteToggleButton.IsVisible = false;
             }
         }
 
         private void OnCreateRoomClicked()
+        {
+            // 创建房间功能 - 跳转到创建房间界面
+            ScreensManager.SwitchScreen("CreateRoomWorldSelect");
+        }
+
+        private void OnFavoriteToggleClicked()
         {
             UpdateServersList();
             var selectedServer = m_serversListWidget.SelectedItem as SimpleServer;
 
             if (selectedServer != null)
             {
-                // 有选中的服务器，执行收藏/取消收藏操作
+                // 执行收藏/取消收藏操作
                 if (selectedServer.IsFavorite)
                 {
                     // 取消收藏
@@ -437,11 +447,6 @@ namespace Game
                     // 添加到收藏
                     AddToFavoritesDirect(selectedServer);
                 }
-            }
-            else
-            {
-                // 没有选中服务器，执行原来的创建房间功能
-                ScreensManager.SwitchScreen("CreateRoomWorldSelect");
             }
         }
 

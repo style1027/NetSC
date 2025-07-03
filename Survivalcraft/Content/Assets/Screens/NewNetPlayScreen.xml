@@ -20,15 +20,18 @@
             </StackPanelWidget>
 
             <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center" Margin="4, 10">
-                <BevelledButtonWidget Name="CreateRoom" Style="{Styles/ButtonStyle_310x60}" Text="创建房间" VerticalAlignment="Center" >
+                <BevelledButtonWidget Name="CreateRoom" Style="{Styles/ButtonStyle_210x60}" Text="创建房间" VerticalAlignment="Center" >
                     <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="50, 150, 35" BevelColor="50, 150, 35" />
                 </BevelledButtonWidget>
-                <BevelledButtonWidget Name="AddRoom" Style="{Styles/ButtonStyle_160x60}" Text="添加房间" VerticalAlignment="Center" />
+                <BevelledButtonWidget Name="AddRoom" Style="{Styles/ButtonStyle_210x60}" Text="添加房间" VerticalAlignment="Center" />
 
                 <!-- 空白区域 -->
                 <CanvasWidget Size="Infinity, 0">
                 </CanvasWidget>
 
+                <BevelledButtonWidget Name="FavoriteToggle" Style="{Styles/ButtonStyle_160x60}" Text="收藏" VerticalAlignment="Center" >
+                    <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="255, 215, 0" BevelColor="255, 215, 0" />
+                </BevelledButtonWidget>
                 <BevelledButtonWidget Name="Refresh" Style="{Styles/ButtonStyle_160x60}" Text="刷新" VerticalAlignment="Center" />
             </StackPanelWidget>
 
