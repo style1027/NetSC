@@ -458,37 +458,20 @@ namespace Game
 
         private void ShowAddRoomDialog()
         {
-            // 输入服务器地址，自动补全端口号28887
-            var addressDialog = new TextBoxDialog(
-                "添加房间/服务器",
-                "",
-                100,
-                delegate (string address)
-                {
-                    // 如果用户取消（address为null），直接返回，不显示任何提示
-                    if (address == null)
-                    {
-                        return;
-                    }
-
-                    if (string.IsNullOrWhiteSpace(address))
-                    {
-                        DialogsManager.ShowDialog(null, new MessageDialog("错误", "服务器地址不能为空", "确定", null, null));
-                        return;
-                    }
-
-                    // 自动补全端口号28887
-                    if (!address.Contains(":"))
-                    {
-                        address = address + ":28887";
-                    }
-
-                    // 直接添加服务器，使用地址作为名称
+            // 显示搜索和添加对话框
+            var searchAndAddDialog = new SearchAndAddDialog(
+                m_servers,
+                (address) => {
+                    // 添加服务器回调
                     AddCustomServer(address, address);
+                },
+                (server) => {
+                    // 连接服务器回调
+                    ConnectToServer(server);
                 }
             );
 
-            DialogsManager.ShowDialog(null, addressDialog);
+            DialogsManager.ShowDialog(null, searchAndAddDialog);
         }
 
         /// <summary>

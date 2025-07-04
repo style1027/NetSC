@@ -23,7 +23,7 @@
                 <BevelledButtonWidget Name="CreateRoom" Style="{Styles/ButtonStyle_210x60}" Text="创建房间" VerticalAlignment="Center" >
                     <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="50, 150, 35" BevelColor="50, 150, 35" />
                 </BevelledButtonWidget>
-                <BevelledButtonWidget Name="AddRoom" Style="{Styles/ButtonStyle_210x60}" Text="添加房间" VerticalAlignment="Center" />
+                <BevelledButtonWidget Name="AddRoom" Style="{Styles/ButtonStyle_210x60}" Text="搜索/添加房间" VerticalAlignment="Center" />
 
                 <!-- 空白区域 -->
                 <CanvasWidget Size="Infinity, 0">

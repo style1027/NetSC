@@ -1080,6 +1080,7 @@
     <Compile Include="Game\RaycastMode.cs" />
     <Compile Include="Game\RealTimeClockElectricElement.cs" />
     <Compile Include="Dialog\ReportCommunityContentDialog.cs" />
+    <Compile Include="Dialog\SearchAndAddDialog.cs" />
     <Compile Include="Game\ResolutionMode.cs" />
     <Compile Include="Game\RotateableElectricElement.cs" />
     <Compile Include="Game\RunningAverage.cs" />
@@ -1827,6 +1828,7 @@
     <Content Include="Content\Assets\Dialogs\PublishCommunityLinkDialog.xml" />
     <Content Include="Content\Assets\Dialogs\RateCommunityContentDialog.xml" />
     <Content Include="Content\Assets\Dialogs\ReportCommunityContentDialog.xml" />
+    <Content Include="Content\Assets\Dialogs\SearchAndAddDialog.xml" />
     <Content Include="Content\Assets\Dialogs\SpawnDialog.xml" />
     <Content Include="Content\Assets\Dialogs\TextBoxDialog.xml" />
     <Content Include="Content\Assets\Dialogs\UnSeasonSpawnDialog.xml" />
