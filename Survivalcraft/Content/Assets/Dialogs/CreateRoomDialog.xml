@@ -1,0 +1,33 @@
+<CanvasWidget xmlns="runtime-namespace:Game">
+
+  <CanvasWidget Size="800, 520" ClampToBounds="true" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <BevelledRectangleWidget Style="{Styles/DialogArea}" />
+    <StackPanelWidget Direction="Vertical" HorizontalAlignment="Center" VerticalAlignment="Near" Margin="15, 15">
+      
+      <!-- 标题 -->
+      <LabelWidget Text="选择世界创建房间" Color="255, 255, 255" HorizontalAlignment="Center" Margin="0, 5"/>
+      
+      <!-- 世界列表 -->
+      <StackPanelWidget Direction="Vertical" Margin="0, 15">
+        <LabelWidget Name="CreateRoom.WorldCountLabel" Text="世界列表:" Color="200, 200, 200" HorizontalAlignment="Near" Margin="0, 5"/>
+        <CanvasWidget Size="750, 320" Margin="0, 5">
+          <BevelledRectangleWidget Style="{Styles/Area}" />
+          <ListPanelWidget Name="CreateRoom.WorldsList" Direction="Vertical" HorizontalAlignment="Center" Margin="3, 3" ItemSize="56" SelectionColor="10, 70, 0, 90"/>
+        </CanvasWidget>
+      </StackPanelWidget>
+      
+      <!-- 按钮区域 -->
+      <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center" Margin="0, 5">
+        <BevelledButtonWidget Name="CreateRoom.NewWorldButton" Style="{Styles/ButtonStyle_210x60}" Text="新建世界" VerticalAlignment="Center" Margin="5, 0">
+          <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="50, 150, 35" BevelColor="50, 150, 35" />
+        </BevelledButtonWidget>
+        <BevelledButtonWidget Name="CreateRoom.CreateButton" Style="{Styles/ButtonStyle_210x60}" Text="创建房间" VerticalAlignment="Center" Margin="5, 0" IsEnabled="false">
+          <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="50, 150, 35" BevelColor="50, 150, 35" />
+        </BevelledButtonWidget>
+        <BevelledButtonWidget Name="CreateRoom.CancelButton" Style="{Styles/ButtonStyle_160x60}" Text="取消" VerticalAlignment="Center" Margin="5, 0" />
+      </StackPanelWidget>
+      
+    </StackPanelWidget>
+  </CanvasWidget>
+
+</CanvasWidget>

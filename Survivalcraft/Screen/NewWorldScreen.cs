@@ -38,8 +38,8 @@ namespace Game
         /// </summary>
         private bool IsFromMultiplayerFlow()
         {
-            // 检查前一个屏幕是否为CreateRoomWorldSelectScreen
-            return ScreensManager.PreviousScreen is CreateRoomWorldSelectScreen;
+            // 检查前一个屏幕是否为NewNetPlayScreen
+            return ScreensManager.PreviousScreen is NewNetPlayScreen;
         }
 
 		// Server configuration is now handled by ServerConfigScreen
@@ -161,8 +161,8 @@ namespace Game
                     }
                     else
                     {
-                        // 如果房间设置屏幕不存在，返回到世界选择屏幕
-                        ScreensManager.SwitchScreen("CreateRoomWorldSelect");
+                        // 如果房间设置屏幕不存在，返回到多人联机屏幕
+                        ScreensManager.SwitchScreen("NewNetPlay");
                     }
                 }
                 else
@@ -192,7 +192,7 @@ namespace Game
                 // 根据来源决定返回到哪个屏幕
                 if (IsFromMultiplayerFlow())
                 {
-                    ScreensManager.SwitchScreen("CreateRoomWorldSelect");
+                    ScreensManager.SwitchScreen("NewNetPlay");
                 }
                 else
                 {

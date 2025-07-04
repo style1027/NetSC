@@ -400,7 +400,6 @@ namespace Game
             });
             AddLoadAction(delegate
             {
-                AddScreen("CreateRoomWorldSelect", new CreateRoomWorldSelectScreen());
                 AddScreen("RoomSettings", new RoomSettingsScreen());
             });
         }

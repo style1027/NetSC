@@ -567,7 +567,6 @@
     <Compile Include="Screen\NewNetPlayScreen\CloudServerCacheManager.cs" />
     <Compile Include="Screen\NewNetPlayScreen\CloudServerManager.cs" />
     <Compile Include="Screen\RoomSettingsScreen.cs" />
-    <Compile Include="Screen\CreateRoomWorldSelectScreen.cs" />
     <Compile Include="Screen\ModsManageContentScreen.cs" />
     <Compile Include="Screen\ServerConfigScreen.cs" />
     <Compile Include="Server\AbstractProcessCmd.cs" />
@@ -1081,6 +1080,7 @@
     <Compile Include="Game\RealTimeClockElectricElement.cs" />
     <Compile Include="Dialog\ReportCommunityContentDialog.cs" />
     <Compile Include="Dialog\SearchAndAddDialog.cs" />
+    <Compile Include="Dialog\CreateRoomDialog.cs" />
     <Compile Include="Game\ResolutionMode.cs" />
     <Compile Include="Game\RotateableElectricElement.cs" />
     <Compile Include="Game\RunningAverage.cs" />
@@ -1807,6 +1807,7 @@
     <Content Include="Content\Assets\Dialogs\BulletinDialog.xml" />
     <Content Include="Content\Assets\Dialogs\BusyDialog.xml" />
     <Content Include="Content\Assets\Dialogs\CancellableBusyDialog.xml" />
+    <Content Include="Content\Assets\Dialogs\CreateRoomDialog.xml" />
     <Content Include="Content\Assets\Dialogs\DownloadContentFromLinkDialog.xml" />
     <Content Include="Content\Assets\Dialogs\EditAdjustableDelayGateDialog.xml" />
     <Content Include="Content\Assets\Dialogs\EditBatteryDialog.xml" />

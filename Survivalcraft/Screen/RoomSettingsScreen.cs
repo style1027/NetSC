@@ -401,7 +401,7 @@ namespace Game
 
         private void OnBackClicked()
         {
-            ScreensManager.SwitchScreen("CreateRoomWorldSelect");
+            ScreensManager.SwitchScreen("NewNetPlay");
         }
     }
 }

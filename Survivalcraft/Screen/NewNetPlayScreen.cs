@@ -425,8 +425,9 @@ namespace Game
 
         private void OnCreateRoomClicked()
         {
-            // 创建房间功能 - 跳转到创建房间界面
-            ScreensManager.SwitchScreen("CreateRoomWorldSelect");
+            // 创建房间功能 - 显示创建房间对话框
+            var createRoomDialog = new CreateRoomDialog();
+            DialogsManager.ShowDialog(null, createRoomDialog);
         }
 
         private void OnFavoriteToggleClicked()
