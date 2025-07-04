@@ -1409,6 +1409,12 @@
     <Compile Include="..\Survivalcraft\Dialog\ReportCommunityContentDialog.cs">
       <Link>Dialog\ReportCommunityContentDialog.cs</Link>
     </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\SearchAndAddDialog.cs">
+      <Link>Dialog\SearchAndAddDialog.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Dialog\CreateRoomDialog.cs">
+      <Link>Dialog\CreateRoomDialog.cs</Link>
+    </Compile>
     <Compile Include="..\Survivalcraft\Dialog\SelectExternalContentProviderDialog.cs">
       <Link>Dialog\SelectExternalContentProviderDialog.cs</Link>
     </Compile>
@@ -2600,9 +2606,6 @@
     <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen.cs">
       <Link>Screen\NewNetPlayScreen.cs</Link>
     </Compile>
-    <Compile Include="..\Survivalcraft\Screen\CreateRoomWorldSelectScreen.cs">
-      <Link>Screen\CreateRoomWorldSelectScreen.cs</Link>
-    </Compile>
     <Compile Include="..\Survivalcraft\Screen\ModifyWorldScreen.cs">
       <Link>Screen\ModifyWorldScreen.cs</Link>
     </Compile>
@@ -2626,6 +2629,21 @@
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen\SimpleServer.cs">
       <Link>Screen\SimpleServer.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen\ServerListManager.cs">
+      <Link>Screen\ServerListManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen\CloudServerListLoader.cs">
+      <Link>Screen\CloudServerListLoader.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen\CloudServerConfig.cs">
+      <Link>Screen\CloudServerConfig.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen\CloudServerCacheManager.cs">
+      <Link>Screen\CloudServerCacheManager.cs</Link>
+    </Compile>
+    <Compile Include="..\Survivalcraft\Screen\NewNetPlayScreen\CloudServerManager.cs">
+      <Link>Screen\CloudServerManager.cs</Link>
     </Compile>
     <Compile Include="..\Survivalcraft\Screen\NewWorldScreen.cs">
       <Link>Screen\NewWorldScreen.cs</Link>

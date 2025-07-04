@@ -1,6 +1,6 @@
 <CanvasWidget xmlns="runtime-namespace:Game">
 
-  <CanvasWidget Size="800, 520" ClampToBounds="true" HorizontalAlignment="Center" VerticalAlignment="Center">
+  <CanvasWidget Size="800, 480" ClampToBounds="true" HorizontalAlignment="Center" VerticalAlignment="Center">
     <BevelledRectangleWidget Style="{Styles/DialogArea}" />
     <StackPanelWidget Direction="Vertical" HorizontalAlignment="Center" VerticalAlignment="Near" Margin="15, 15">
       
@@ -10,7 +10,7 @@
       <!-- 世界列表 -->
       <StackPanelWidget Direction="Vertical" Margin="0, 15">
         <LabelWidget Name="CreateRoom.WorldCountLabel" Text="世界列表:" Color="200, 200, 200" HorizontalAlignment="Near" Margin="0, 5"/>
-        <CanvasWidget Size="750, 320" Margin="0, 5">
+        <CanvasWidget Size="750, 280" Margin="0, 5">
           <BevelledRectangleWidget Style="{Styles/Area}" />
           <ListPanelWidget Name="CreateRoom.WorldsList" Direction="Vertical" HorizontalAlignment="Center" Margin="3, 3" ItemSize="56" SelectionColor="10, 70, 0, 90"/>
         </CanvasWidget>

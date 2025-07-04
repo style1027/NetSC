@@ -1,6 +1,6 @@
 <CanvasWidget xmlns="runtime-namespace:Game">
 
-  <CanvasWidget Size="900, 520" ClampToBounds="true" HorizontalAlignment="Center" VerticalAlignment="Center">
+  <CanvasWidget Size="900, 480" ClampToBounds="true" HorizontalAlignment="Center" VerticalAlignment="Center">
     <BevelledRectangleWidget Style="{Styles/DialogArea}" />
     <StackPanelWidget Direction="Vertical" HorizontalAlignment="Center" VerticalAlignment="Near" Margin="15, 15">
 
@@ -25,7 +25,7 @@
           <!-- 服务器列表 -->
           <StackPanelWidget Direction="Vertical" Margin="0, 10">
             <LabelWidget Text="服务器列表:" Color="200, 200, 200" HorizontalAlignment="Near" Margin="0, 5"/>
-            <CanvasWidget Size="420, 280" Margin="0, 5">
+            <CanvasWidget Size="420, 240" Margin="0, 5">
               <BevelledRectangleWidget Style="{Styles/Area}" />
               <ListPanelWidget Name="SearchAndAdd.ResultsList" Direction="Vertical" HorizontalAlignment="Center" Margin="3, 3" ItemSize="50" SelectionColor="10, 70, 0, 90"/>
             </CanvasWidget>

@@ -139,7 +139,8 @@ namespace Game
 			if (m_displayLogInConsoleButton.IsClicked)
 			{
 				SettingsManager.DisplayLogInConsole = !SettingsManager.DisplayLogInConsole;
-				// 立即应用设置
+				// 立即应用设置 (仅Windows平台)
+#if !ANDROID
 				if (SettingsManager.DisplayLogInConsole)
 				{
 					ConsoleManager.EnableConsoleLogging();
@@ -148,6 +149,7 @@ namespace Game
 				{
 					ConsoleManager.DisableConsoleLogging();
 				}
+#endif
 			}
             m_resolutionButton.Text = LanguageControl.Get("ResolutionMode", SettingsManager.ResolutionMode.ToString());
 			m_visibilityRangeSlider.Value = (m_visibilityRanges.IndexOf(SettingsManager.VisibilityRange) >= 0) ? m_visibilityRanges.IndexOf(SettingsManager.VisibilityRange) : 64;

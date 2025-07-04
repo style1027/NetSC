@@ -165,8 +165,10 @@ namespace Game
 				// 清理FRP进程
 				NetWork.RoomManager.CleanupFrpManager();
 
-			// 清理控制台
+			// 清理控制台 (仅Windows平台)
+#if !ANDROID
 			ConsoleManager.Cleanup();
+#endif
 
 				Log.Information("应用清理工作完成");
 			}
@@ -179,6 +181,7 @@ namespace Game
 		{
 			Log.Information($"Survivalcraft starting up at {DateTime.Now}, Version={VersionsManager.Version}, BuildConfiguration={VersionsManager.BuildConfiguration}, Platform={VersionsManager.Platform}, Storage.AvailableFreeSpace={Storage.FreeSpace / 1024 / 1024}MB, ApproximateScreenDpi={ScreenResolutionManager.ApproximateScreenDpi:0.0}, ApproxScreenInches={ScreenResolutionManager.ApproximateScreenInches:0.0}, ScreenResolution={Window.Size}, ProcessorsCount={Environment.ProcessorCount}, RAM={Utilities.GetTotalAvailableMemory() / 1024 / 1024}MB, 64bit={Marshal.SizeOf<IntPtr>() == 8}");
 			SettingsManager.Initialize();
+#if !ANDROID
 			LogDisplayManager.Initialize();
 			ConsoleManager.Initialize();
 
@@ -189,6 +192,7 @@ namespace Game
 
 		// 测试控制台日志功能
 		ConsoleManager.OutputTestLogs();
+#endif
 			AnalyticsManager.Initialize();
 			VersionsManager.Initialize();
 			ExternalContentManager.Initialize();
@@ -253,7 +257,9 @@ namespace Game
 				{
 					ScreensManager.Draw();
 					PerformanceManager.Draw();
+#if !ANDROID
 					LogDisplayManager.Draw();
+#endif
 					ScreenCaptureManager.Run();
 				}
 				else
