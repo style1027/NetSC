@@ -58,6 +58,10 @@ namespace Game
 
 		public ButtonWidget m_displayFpsRibbonButton;
 
+		public ButtonWidget m_displayLogOnScreenButton;
+
+		public ButtonWidget m_displayLogInConsoleButton;
+
 		public int m_enterVisibilityRange;
 
 		public string fName;
@@ -76,6 +80,8 @@ namespace Game
 			m_framerateLimitSlider = Children.Find<SliderWidget>("FramerateLimitSlider");
 			m_displayFpsCounterButton = Children.Find<ButtonWidget>("DisplayFpsCounterButton");
 			m_displayFpsRibbonButton = Children.Find<ButtonWidget>("DisplayFpsRibbonButton");
+			m_displayLogOnScreenButton = Children.Find<ButtonWidget>("DisplayLogOnScreenButton");
+			m_displayLogInConsoleButton = Children.Find<ButtonWidget>("DisplayLogInConsoleButton");
 			m_visibilityRangeSlider.MinValue = 0f;
 			m_visibilityRangeSlider.MaxValue = m_visibilityRanges.Count - 1;
 		}
@@ -125,6 +131,23 @@ namespace Game
 			if (m_displayFpsRibbonButton.IsClicked)
 			{
 				SettingsManager.DisplayFpsRibbon = !SettingsManager.DisplayFpsRibbon;
+			}
+			if (m_displayLogOnScreenButton.IsClicked)
+			{
+				SettingsManager.DisplayLogOnScreen = !SettingsManager.DisplayLogOnScreen;
+			}
+			if (m_displayLogInConsoleButton.IsClicked)
+			{
+				SettingsManager.DisplayLogInConsole = !SettingsManager.DisplayLogInConsole;
+				// 立即应用设置
+				if (SettingsManager.DisplayLogInConsole)
+				{
+					ConsoleManager.EnableConsoleLogging();
+				}
+				else
+				{
+					ConsoleManager.DisableConsoleLogging();
+				}
 			}
             m_resolutionButton.Text = LanguageControl.Get("ResolutionMode", SettingsManager.ResolutionMode.ToString());
 			m_visibilityRangeSlider.Value = (m_visibilityRanges.IndexOf(SettingsManager.VisibilityRange) >= 0) ? m_visibilityRanges.IndexOf(SettingsManager.VisibilityRange) : 64;
@@ -177,6 +200,10 @@ namespace Game
 			m_displayFpsCounterButton.Text = SettingsManager.DisplayFpsCounter ? LanguageControl.Yes : LanguageControl.No;
 
 			m_displayFpsRibbonButton.Text = SettingsManager.DisplayFpsRibbon ? LanguageControl.Yes : LanguageControl.No;
+
+			m_displayLogOnScreenButton.Text = SettingsManager.DisplayLogOnScreen ? LanguageControl.Yes : LanguageControl.No;
+
+			m_displayLogInConsoleButton.Text = SettingsManager.DisplayLogInConsole ? LanguageControl.Yes : LanguageControl.No;
 
 			if (Input.Back || Input.Cancel || Children.Find<ButtonWidget>("TopBar.Back").IsClicked)
 			{

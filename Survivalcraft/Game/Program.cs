@@ -165,6 +165,9 @@ namespace Game
 				// 清理FRP进程
 				NetWork.RoomManager.CleanupFrpManager();
 
+			// 清理控制台
+			ConsoleManager.Cleanup();
+
 				Log.Information("应用清理工作完成");
 			}
 			catch (Exception ex)
@@ -176,6 +179,16 @@ namespace Game
 		{
 			Log.Information($"Survivalcraft starting up at {DateTime.Now}, Version={VersionsManager.Version}, BuildConfiguration={VersionsManager.BuildConfiguration}, Platform={VersionsManager.Platform}, Storage.AvailableFreeSpace={Storage.FreeSpace / 1024 / 1024}MB, ApproximateScreenDpi={ScreenResolutionManager.ApproximateScreenDpi:0.0}, ApproxScreenInches={ScreenResolutionManager.ApproximateScreenInches:0.0}, ScreenResolution={Window.Size}, ProcessorsCount={Environment.ProcessorCount}, RAM={Utilities.GetTotalAvailableMemory() / 1024 / 1024}MB, 64bit={Marshal.SizeOf<IntPtr>() == 8}");
 			SettingsManager.Initialize();
+			LogDisplayManager.Initialize();
+			ConsoleManager.Initialize();
+
+		// 添加一些测试日志来验证功能
+		Log.Information("游戏初始化完成");
+		Log.Warning("这是一条测试警告");
+		Log.Error("这是一条测试错误（仅用于测试显示）");
+
+		// 测试控制台日志功能
+		ConsoleManager.OutputTestLogs();
 			AnalyticsManager.Initialize();
 			VersionsManager.Initialize();
 			ExternalContentManager.Initialize();
@@ -240,6 +253,7 @@ namespace Game
 				{
 					ScreensManager.Draw();
 					PerformanceManager.Draw();
+					LogDisplayManager.Draw();
 					ScreenCaptureManager.Run();
 				}
 				else
