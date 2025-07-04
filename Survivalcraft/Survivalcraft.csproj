@@ -1016,6 +1016,7 @@
     <Compile Include="Dialog\LevelFactorDialog.cs" />
     <Compile Include="Game\LightBulbElectricElement.cs" />
     <Compile Include="Managers\LightingManager.cs" />
+    <Compile Include="Managers\LogDisplayManager.cs" />
     <Compile Include="Dialog\ListSelectionDialog.cs" />
     <Compile Include="Game\LoadingCamera.cs" />
     <Compile Include="Game\LookControlMode.cs" />

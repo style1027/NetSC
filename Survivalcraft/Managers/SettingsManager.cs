@@ -432,6 +432,12 @@ namespace Game
             set;
         }
 
+        public static bool DisplayLogOnScreen
+        {
+            get;
+            set;
+        }
+
         public static int NewYearCelebrationLastYear
         {
             get;
@@ -640,6 +646,7 @@ namespace Game
             ServerPort = 28887;
             BroadcastPort = 28888;
             DisplayLog = false;
+            DisplayLogOnScreen = false;
             EnableMod = true;
             AllowLanConnection = true;
             IsRoomCreated = false;
