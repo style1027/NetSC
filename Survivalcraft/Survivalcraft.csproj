@@ -917,6 +917,7 @@
     <Compile Include="Game\CollectionUtils.cs" />
     <Compile Include="Game\CommunityContentEntry.cs" />
     <Compile Include="Managers\CommunityContentManager.cs" />
+    <Compile Include="Managers\ConsoleManager.cs" />
     <Compile Include="Game\CommunityContentMode.cs" />
     <Compile Include="Game\CounterElectricElement.cs" />
     <Compile Include="Game\CraftingRecipe.cs" />
