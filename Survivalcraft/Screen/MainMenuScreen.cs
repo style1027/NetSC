@@ -169,6 +169,10 @@ namespace Game
                 // 临时切换到最小化版本进行测试
                 ScreensManager.SwitchScreen("NewNetPlay");
             }
+            if (Children.Find<ButtonWidget>("Account").IsClicked)
+            {
+                ScreensManager.SwitchScreen("Account");
+            }
 
             // 处理返回键或 ESC 键
             if ((Input.Back && !Keyboard.BackButtonQuitsApp) || Input.IsKeyDownOnce(Key.Escape))

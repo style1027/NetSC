@@ -402,6 +402,10 @@ namespace Game
             {
                 AddScreen("RoomSettings", new RoomSettingsScreen());
             });
+            AddLoadAction(delegate
+            {
+                AddScreen("Account", new AccountScreen());
+            });
         }
         public void AddScreen(string name, Screen screen)
         {

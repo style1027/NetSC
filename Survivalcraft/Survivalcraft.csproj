@@ -644,6 +644,7 @@
     <Compile Include="NetWork\Subsystems\SubsystemInventories.cs" />
     <Compile Include="TerrainSerializer\TerrainSerializerNet.cs" />
     <Compile Include="NetWork\Enums\WorkType.cs" />
+    <Compile Include="Screen\AccountScreen.cs" />
     <Compile Include="Screen\BestiaryDescriptionScreen.cs" />
     <Compile Include="Screen\BestiaryScreen.cs" />
     <Compile Include="Screen\CommunityContentScreen.cs" />
