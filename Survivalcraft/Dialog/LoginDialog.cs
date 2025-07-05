@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Xml.Linq;
 using Engine;
 using SimpleJson;
 
@@ -8,118 +9,164 @@ namespace Game
 {
     public class LoginDialog : Dialog
     {
-        public StackPanelWidget MainView = new StackPanelWidget() { Direction = LayoutDirection.Vertical, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Near, Margin = new Vector2(10f, 10f) };
-        public BevelledButtonWidget LoginBtn, RegBtn, CancelBtn;
-        public TextBoxWidget AccountInput, PasswordInput;
-        public LabelWidget Tip = new LabelWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Near, Size = new Vector2(-1, 48) };
+        // UI组件
+        private LabelWidget m_tipLabel;
+        private TextBoxWidget m_emailInput;
+        private TextBoxWidget m_passwordInput;
+        private BevelledButtonWidget m_loginButton;
+        private BevelledButtonWidget m_registerButton;
+        private BevelledButtonWidget m_cancelButton;
+        private BevelledButtonWidget m_forgotPasswordButton;
+
         public LoginDialog()
         {
-            Size = new Vector2(600f, 320f);
-            HorizontalAlignment = WidgetAlignment.Center;
-            VerticalAlignment = WidgetAlignment.Center;
-            var rectangleWidget = new RectangleWidget() { FillColor = new Color(0, 0, 0, 255), OutlineColor = new Color(128, 128, 128, 128), OutlineThickness = 2 };
-            Children.Add(rectangleWidget);
-            Children.Add(MainView);
-            MainView.Children.Add(Tip);
-            MainView.Children.Add(makeTextBox("账号:"));
-            MainView.Children.Add(makeTextBox("密码:"));
-            MainView.Children.Add(makeButton());
+            // 加载XML布局
+            XElement node = ContentManager.Get<XElement>("Dialogs/LoginDialog");
+            LoadContents(this, node);
+
+            // 获取UI组件引用
+            InitializeUIComponents();
         }
+        private void InitializeUIComponents()
+        {
+            m_tipLabel = Children.Find<LabelWidget>("Login.TipLabel");
+            m_emailInput = Children.Find<TextBoxWidget>("Login.EmailInput");
+            m_passwordInput = Children.Find<TextBoxWidget>("Login.PasswordInput");
+            m_loginButton = Children.Find<BevelledButtonWidget>("Login.LoginButton");
+            m_registerButton = Children.Find<BevelledButtonWidget>("Login.RegisterButton");
+            m_cancelButton = Children.Find<BevelledButtonWidget>("Login.CancelButton");
+            m_forgotPasswordButton = Children.Find<BevelledButtonWidget>("Login.ForgotPasswordButton");
+        }
+
         public void OnFail(Exception ex)
         {
-            LoginBtn.Text = "登录";
-            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, "登录失败:" + ex.Message, LanguageControl.Ok, null, delegate
-            {
-                DialogsManager.HideAllDialogs();
-            }));
+            m_loginButton.Text = "登录";
+            m_tipLabel.Text = "登录失败: " + ex.Message;
+            m_tipLabel.Color = new Color(255, 100, 100);
+
+            Log.Error($"登录失败: {ex.Message}");
         }
         public void OnSuccess(byte[] result)
         {
-            LoginBtn.Text = "登录";
-            var streamReader = new StreamReader(new MemoryStream(result));
-            var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
-            int code = int.Parse(json["code"].ToString());
-            string msg = json["msg"].ToString();
-            if (code == 200)
+            m_loginButton.Text = "登录";
+
+            try
             {
-                var data = (JsonObject)json["data"];
-                SettingsManager.CommunityAccessUser = AccountInput.Text;
-                SettingsManager.CommunityAccessToken = data["accessToken"].ToString();
-                SettingsManager.OnlineAccessToken = ModsManager.GetMd5($"{AccountInput.Text}{PasswordInput.Text}");
-                SettingsManager.CommunityNickName = data["nickName"].ToString();
-                SettingsManager.ScpboxUserInfo = string.Empty;
-                SettingsManager.ScpboxUserInfo += "昵称：" + data["nickName"].ToString();
-                SettingsManager.ScpboxUserInfo += "\n账号：" + data["user"].ToString();
-                SettingsManager.ScpboxUserInfo += "\n登录时间：" + data["loginTime"].ToString();
-                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Ok, "登录成功:" + data["nickName"].ToString(), LanguageControl.Ok, null, delegate
+                var streamReader = new StreamReader(new MemoryStream(result));
+                var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
+                int code = int.Parse(json["code"].ToString());
+                string msg = json["msg"].ToString();
+
+                if (code == 200)
                 {
-                    DialogsManager.HideAllDialogs();
-                }));
+                    var data = (JsonObject)json["data"];
+
+                    // 保存登录信息
+                    SettingsManager.CommunityAccessUser = m_emailInput.Text;
+                    SettingsManager.CommunityAccessToken = data["accessToken"].ToString();
+                    SettingsManager.OnlineAccessToken = ModsManager.GetMd5($"{m_emailInput.Text}{m_passwordInput.Text}");
+                    SettingsManager.CommunityNickName = data["nickName"].ToString();
+                    SettingsManager.ScpboxUserInfo = string.Empty;
+                    SettingsManager.ScpboxUserInfo += "昵称：" + data["nickName"].ToString();
+                    SettingsManager.ScpboxUserInfo += "\n账号：" + data["user"].ToString();
+                    SettingsManager.ScpboxUserInfo += "\n登录时间：" + data["loginTime"].ToString();
+
+                    // 保存设置
+                    SettingsManager.SaveSettings();
+
+                    // 显示成功消息并关闭对话框
+                    m_tipLabel.Text = "登录成功！";
+                    m_tipLabel.Color = new Color(100, 255, 100);
+
+                    DialogsManager.ShowDialog(null, new MessageDialog("登录成功", $"欢迎回来，{data["nickName"]}！", "确定", null, delegate
+                    {
+                        DialogsManager.HideAllDialogs();
+                    }));
+
+                    Log.Information($"用户 {m_emailInput.Text} 登录成功");
+                }
+                else
+                {
+                    m_tipLabel.Text = msg;
+                    m_tipLabel.Color = new Color(255, 100, 100);
+                    Log.Warning($"登录失败: {msg}");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                Tip.Text = msg;
-                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Ok, "登录失败:" + msg, LanguageControl.Ok, null, delegate
-                {
-                    DialogsManager.HideAllDialogs();
-                }));
+                OnFail(ex);
             }
         }
 
-        public Widget makeTextBox(string title)
+        private bool ValidateInput()
         {
-            var canvasWidget = new CanvasWidget() { Margin = new Vector2(10f) };
-            var rectangleWidget = new RectangleWidget() { FillColor = Color.Black, OutlineColor = Color.White };
-            var stack = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, VerticalAlignment = WidgetAlignment.Center };
-            var label = new LabelWidget() { HorizontalAlignment = WidgetAlignment.Near, VerticalAlignment = WidgetAlignment.Center, Text = title, Size = new Vector2(80f, -1f) };
-            var textBox = new TextBoxWidget() { HorizontalAlignment = WidgetAlignment.Near, VerticalAlignment = WidgetAlignment.Center, Color = new Color(255, 255, 255), Margin = new Vector2(4f, 0f), Size = new Vector2(float.PositiveInfinity, 80) };
-            if (title == "账号:")
-            {
-                AccountInput = textBox;
-            }
-            if (title == "密码:")
-            {
-                PasswordInput = textBox;
-            }
-            stack.Children.Add(label);
-            stack.Children.Add(canvasWidget);
-            canvasWidget.Children.Add(rectangleWidget);
-            canvasWidget.Children.Add(textBox);
-            return stack;
-        }
+            // 清除之前的提示
+            m_tipLabel.Text = "";
 
-        public Widget makeButton()
-        {
-            var stack = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, Margin = new Vector2(0, 10), HorizontalAlignment = WidgetAlignment.Center };
-            LoginBtn = new BevelledButtonWidget() { Size = new Vector2(160, 60), Margin = new Vector2(4f, 0), Text = "登陆" };
-            RegBtn = new BevelledButtonWidget() { Size = new Vector2(160, 60), Margin = new Vector2(4f, 0), Text = "注册" };
-            CancelBtn = new BevelledButtonWidget() { Size = new Vector2(160, 60), Margin = new Vector2(4f, 0), Text = "取消" };
-            stack.Children.Add(LoginBtn);
-            stack.Children.Add(RegBtn);
-            stack.Children.Add(CancelBtn);
-            return stack;
+            // 检查邮箱
+            if (string.IsNullOrWhiteSpace(m_emailInput.Text))
+            {
+                m_tipLabel.Text = "请输入邮箱地址";
+                m_tipLabel.Color = new Color(255, 100, 100);
+                return false;
+            }
+
+            // 简单的邮箱格式验证
+            if (!m_emailInput.Text.Contains("@") || !m_emailInput.Text.Contains("."))
+            {
+                m_tipLabel.Text = "请输入有效的邮箱地址";
+                m_tipLabel.Color = new Color(255, 100, 100);
+                return false;
+            }
+
+            // 检查密码
+            if (string.IsNullOrWhiteSpace(m_passwordInput.Text))
+            {
+                m_tipLabel.Text = "请输入密码";
+                m_tipLabel.Color = new Color(255, 100, 100);
+                return false;
+            }
+
+            return true;
         }
         public override void Update()
         {
-            if (LoginBtn.IsClicked)
+            if (m_loginButton.IsClicked)
             {
-                LoginBtn.Text = "登录中...";
-                var par = new Dictionary<string, string>
+                if (ValidateInput())
                 {
-                    { "user", AccountInput.Text },
-                    { "pass", PasswordInput.Text }
-                };
-                WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/com/api/login", par, null, new MemoryStream(), new CancellableProgress(), OnSuccess, OnFail);
+                    m_loginButton.Text = "登录中...";
+                    m_tipLabel.Text = "正在登录，请稍候...";
+                    m_tipLabel.Color = new Color(100, 200, 255);
+
+                    var parameters = new Dictionary<string, string>
+                    {
+                        { "email", m_emailInput.Text.Trim() },
+                        { "password", m_passwordInput.Text }
+                    };
+
+                    WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/com/api/login",
+                                  parameters, null, new MemoryStream(), new CancellableProgress(),
+                                  OnSuccess, OnFail);
+                }
             }
-            if (RegBtn.IsClicked)
+
+            if (m_registerButton.IsClicked)
             {
-                WebBrowserManager.LaunchBrowser("www.schub.top" + "/reg");
+                // 显示注册对话框
+                DialogsManager.ShowDialog(ParentWidget, new RegisterDialog());
             }
-            if (CancelBtn.IsClicked)
+
+            if (m_cancelButton.IsClicked)
             {
                 DialogsManager.HideAllDialogs();
             }
 
+            if (m_forgotPasswordButton.IsClicked)
+            {
+                // 显示邮箱验证对话框
+                DialogsManager.ShowDialog(ParentWidget, new EmailVerificationDialog());
+            }
         }
     }
 }

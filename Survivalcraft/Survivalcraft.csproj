@@ -1266,6 +1266,8 @@
     <Compile Include="Widget\LinkWidget.cs" />
     <Compile Include="Widget\ListPanelWidget.cs" />
     <Compile Include="Dialog\LoginDialog.cs" />
+    <Compile Include="Dialog\RegisterDialog.cs" />
+    <Compile Include="Dialog\EmailVerificationDialog.cs" />
     <Compile Include="Widget\MessageWidget.cs" />
     <Compile Include="Widget\ModelWidget.cs" />
     <Compile Include="Widget\MotdWidget.cs" />
@@ -1826,6 +1828,7 @@
     <Content Include="Content\Assets\Dialogs\KeyboardHelpDialog.xml" />
     <Content Include="Content\Assets\Dialogs\LevelFactorDialog.xml" />
     <Content Include="Content\Assets\Dialogs\ListSelectionDialog.xml" />
+    <Content Include="Content\Assets\Dialogs\LoginDialog.xml" />
     <Content Include="Content\Assets\Dialogs\ManipulateOfflineTokenDialog.xml" />
     <Content Include="Content\Assets\Dialogs\MessageDialog.xml" />
     <Content Include="Content\Assets\Dialogs\MoreCommunityLinkDialog.xml" />

@@ -157,9 +157,10 @@ namespace Game
         private void OnRegisterButtonClicked()
         {
             Log.Information("用户点击注册按钮");
-            
-            // TODO: 显示注册对话框
-            DialogsManager.ShowDialog(this, new MessageDialog("提示", "注册功能正在开发中...", "确定", null, null));
+
+            // 显示注册对话框
+            var registerDialog = new RegisterDialog();
+            DialogsManager.ShowDialog(this, registerDialog);
         }
 
         private void OnProfileButtonClicked()
