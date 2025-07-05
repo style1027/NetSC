@@ -2210,11 +2210,13 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PreBuildEvent>set p=$(SolutionDir)
-cd "$(SolutionDir)Survivalcraft\Content"
-if "$(ConfigurationName)" == "HotContentDebug" ("$(SolutionDir)Survivalcraft\zip.exe" -qr9 ..\Content.zip *)
-if "$(ConfigurationName)" == "HotContentDebug" (cd "$(SolutionDir)Survivalcraft")
-if "$(ConfigurationName)" == "HotContentDebug" (call "$(SolutionDir)Survivalcraft\scpack.exe")
+    <PreBuildEvent>REM 预构建事件 - 仅在HotContentDebug配置下执行
+if "$(ConfigurationName)" == "HotContentDebug" (
+  cd "$(ProjectDir)Content"
+  "$(ProjectDir)zip.exe" -qr9 ..\Content.zip *
+  cd "$(ProjectDir)"
+  call "$(ProjectDir)scpack.exe"
+)
 </PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup>

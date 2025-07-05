@@ -201,6 +201,8 @@
     <Compile Include="RestartActivity.cs" />
     <Compile Include="DllProtection\ProtectedDllFormat.cs" />
     <Compile Include="DllProtection\DllFormatConverter.cs" />
+    <Compile Include="DllProtection\AesEncryption.cs" />
+    <Compile Include="DllProtection\KeyManager.cs" />
   </ItemGroup>
   <ItemGroup>
     <AndroidAsset Include="Assets\DebugFont.dat" />

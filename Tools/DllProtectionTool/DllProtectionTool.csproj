@@ -52,6 +52,12 @@
     <Compile Include="..\..\SC.Android\DllProtection\DllFormatConverter.cs">
       <Link>DllProtection\DllFormatConverter.cs</Link>
     </Compile>
+    <Compile Include="..\..\SC.Android\DllProtection\AesEncryption.cs">
+      <Link>DllProtection\AesEncryption.cs</Link>
+    </Compile>
+    <Compile Include="..\..\SC.Android\DllProtection\KeyManager.cs">
+      <Link>DllProtection\KeyManager.cs</Link>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
