@@ -27,9 +27,6 @@
                 <BevelledButtonWidget Name="Settings" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:4]" />
                 <BevelledButtonWidget Name="Manage" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="[MainMenuScreen:5]" />
             </StackPanelWidget>
-            <StackPanelWidget HorizontalAlignment="Center">
-                <BevelledButtonWidget Name="Account" Style="{Styles/ButtonStyle_310x60}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="账号管理" />
-            </StackPanelWidget>
         </StackPanelWidget>
 
         <CanvasWidget Size="0, Infinity" />
