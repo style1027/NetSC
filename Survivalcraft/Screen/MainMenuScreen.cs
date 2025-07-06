@@ -151,7 +151,7 @@ namespace Game
                     {
                         ScreensManager.SwitchScreen("Content");
                     }
-                    else if (selectionResult == LanguageControl.Get("MainMenuScreen", 13)) // 账号管理
+                    else if (selectionResult == LanguageControl.Get("ContentScreen", 4)) // 账号管理
                     {
                         ScreensManager.SwitchScreen("Account");
                     }

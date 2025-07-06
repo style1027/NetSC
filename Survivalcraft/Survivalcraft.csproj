@@ -1850,6 +1850,7 @@
     <Content Include="Content\Assets\Music\NativeIndianChant.ogg" />
     <Content Include="Content\Assets\NewWorldNames.txt" />
     <Content Include="Content\Assets\RecoveryProject.xml" />
+    <Content Include="Content\Assets\Screens\AccountScreen.xml" />
     <Content Include="Content\Assets\Screens\BestiaryDescriptionScreen.xml" />
     <Content Include="Content\Assets\Screens\BestiaryScreen.xml" />
     <Content Include="Content\Assets\Screens\ManageUserScreen.xml" />

@@ -12,9 +12,7 @@ namespace Game
         private StackPanelWidget m_guestModeButtons;
         private StackPanelWidget m_loggedInButtons;
         private BevelledButtonWidget m_loginButton;
-        private BevelledButtonWidget m_registerButton;
         private BevelledButtonWidget m_profileButton;
-        private BevelledButtonWidget m_changePasswordButton;
         private BevelledButtonWidget m_accountSettingsButton;
         private BevelledButtonWidget m_logoutButton;
 
@@ -47,11 +45,9 @@ namespace Game
 
             // 游客模式按钮
             m_loginButton = Children.Find<BevelledButtonWidget>("Account.LoginButton");
-            m_registerButton = Children.Find<BevelledButtonWidget>("Account.RegisterButton");
 
             // 已登录用户按钮
             m_profileButton = Children.Find<BevelledButtonWidget>("Account.ProfileButton");
-            m_changePasswordButton = Children.Find<BevelledButtonWidget>("Account.ChangePasswordButton");
             m_accountSettingsButton = Children.Find<BevelledButtonWidget>("Account.AccountSettingsButton");
             m_logoutButton = Children.Find<BevelledButtonWidget>("Account.LogoutButton");
         }
@@ -85,20 +81,10 @@ namespace Game
                 OnLoginButtonClicked();
             }
 
-            if (m_registerButton.IsClicked)
-            {
-                OnRegisterButtonClicked();
-            }
-
             // 已登录用户按钮
             if (m_profileButton.IsClicked)
             {
                 OnProfileButtonClicked();
-            }
-
-            if (m_changePasswordButton.IsClicked)
-            {
-                OnChangePasswordButtonClicked();
             }
 
             if (m_accountSettingsButton.IsClicked)
@@ -139,7 +125,7 @@ namespace Game
             {
                 // 游客模式状态
                 m_statusLabel.Text = "当前状态：游客模式";
-                m_userInfoLabel.Text = "点击登录或注册账号以享受完整功能";
+                m_userInfoLabel.Text = "点击登录以享受完整功能，新用户将自动注册";
                 m_guestModeButtons.IsVisible = true;
                 m_loggedInButtons.IsVisible = false;
             }
@@ -154,14 +140,7 @@ namespace Game
             DialogsManager.ShowDialog(this, loginDialog);
         }
 
-        private void OnRegisterButtonClicked()
-        {
-            Log.Information("用户点击注册按钮");
 
-            // 显示注册对话框
-            var registerDialog = new RegisterDialog();
-            DialogsManager.ShowDialog(this, registerDialog);
-        }
 
         private void OnProfileButtonClicked()
         {
@@ -171,13 +150,7 @@ namespace Game
             DialogsManager.ShowDialog(this, new MessageDialog("个人资料", $"用户名：{m_currentUsername}\n昵称：{SettingsManager.CommunityNickName}", "确定", null, null));
         }
 
-        private void OnChangePasswordButtonClicked()
-        {
-            Log.Information("用户点击修改密码按钮");
-            
-            // TODO: 显示修改密码对话框
-            DialogsManager.ShowDialog(this, new MessageDialog("提示", "修改密码功能正在开发中...", "确定", null, null));
-        }
+
 
         private void OnAccountSettingsButtonClicked()
         {
