@@ -94,22 +94,34 @@ namespace Game
                 {
                     return;
                 }
-                Log.Warning("no zuo no die");
+
+                Log.Warning("检测到异常内存操作，已触发安全协议");
+
                 try
                 {
-                    if (GameManager.Project != null)
+                    // 确保游戏核心系统已初始化
+                    if (GameManager.Project != null &&
+                        GameManager.Project.FindSubsystem<SubsystemPlayers>() != null)
                     {
-                        ComponentPlayer player = GameManager.Project.FindSubsystem<SubsystemPlayers>().MainPlayer;
-                        if (player != null)
+                        var playersSubsystem = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                        ComponentPlayer player = playersSubsystem.MainPlayer;
+
+                        if (player != null && player.ComponentHealth != null)
                         {
                             player.ComponentHealth.Injure(1.0f, null, true, "尝试作弊被审判死神带走");
                         }
                     }
+                    else
+                    {
+                        Log.Warning("检测到内存修改，但游戏核心系统尚未就绪，忽略惩罚");
+                    }
                 }
-                catch
+                catch (Exception ex)
                 {
+                    Log.Error($"处理内存修改检测时发生异常: {ex.Message}");
                 }
-                Environment.Exit(0);
+                // 不要强制退出应用，除非是严重错误
+                // Environment.Exit(0);
             };
             Display.DeviceReset += ContentManager.Display_DeviceReset;
 			Window.UnhandledException += delegate (UnhandledExceptionInfo e)
