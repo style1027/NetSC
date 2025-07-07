@@ -1,4 +1,4 @@
-﻿#if DESKTOP
+#if DESKTOP
 using Engine;
 using System;
 using System.Collections.Generic;
@@ -371,14 +371,7 @@ namespace Game
 
 		public static bool IsInternetConnectionAvailable()
 		{
-			try
-			{
-				return ((ConnectivityManager)Window.Activity.GetSystemService("connectivity")).ActiveNetworkInfo?.IsConnected ?? false;
-			}
-			catch (Exception e)
-			{
-				Log.Warning(ExceptionManager.MakeFullErrorMessage("Could not check internet connection availability.", e));
-			}
+			// 假设网络总是可用
 			return true;
 		}
 

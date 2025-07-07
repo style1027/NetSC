@@ -83,7 +83,8 @@
     </AndroidSupportedAbis>
     <AndroidEnableMultiDex>true</AndroidEnableMultiDex>
     <AndroidLinkTool>r8</AndroidLinkTool>
-    <AndroidLinkMode>None</AndroidLinkMode>
+    <AndroidLinkMode>SdkOnly</AndroidLinkMode>
+    <AndroidLinkSkip>mscorlib;System;System.Core;System.Globalization;System.Net.Http;System.Net;System.Xml.Linq</AndroidLinkSkip>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'AndroidDebug|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
