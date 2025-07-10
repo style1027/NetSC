@@ -19,6 +19,7 @@ using Environment = Android.OS.Environment;
 using Permission = Android.Content.PM.Permission;
 using System.Reflection;
 using SC.Android.DllProtection;
+using SC.Android.HotUpdate;
 
 
 namespace SC
@@ -38,6 +39,9 @@ namespace SC
 
         private static string JNI_TRUE = "1";
         private static string JNI_FALSE = "0";
+
+        // 热更新加载器
+        private HotUpdateLoader _hotUpdateLoader;
 
         protected override void OnCreate(Bundle savedInstanceState)
         {
@@ -126,8 +130,38 @@ namespace SC
             BasePath = new StreamReader(Assets.Open("apppath.txt")).ReadToEnd();
             ConfigPath = GetExternalFilesDir("").AbsolutePath;
 
+            // 初始化热更新加载器
+            _hotUpdateLoader = new HotUpdateLoader(this);
+
+            // 确保外部热更新目录存在
+            _hotUpdateLoader.EnsureExternalDirectoryExists();
+
+            // 如果外部存储中没有DLL，则从Assets复制一份
+            if (!_hotUpdateLoader.HasExternalUpdate("Survivalcraft"))
+            {
+                global::Android.Util.Log.Info("SC.Android", "外部存储中未找到DLL，正在从Assets复制...");
+                if (_hotUpdateLoader.CopyDllToExternal("Survivalcraft"))
+                {
+                    global::Android.Util.Log.Info("SC.Android", "成功将DLL复制到外部存储");
+                }
+                else
+                {
+                    global::Android.Util.Log.Warn("SC.Android", "复制DLL到外部存储失败，将使用Assets中的DLL");
+                }
+            }
+
             // 使用热更新功能加载程序集
-            Assembly assembly = LoadAssembly("Survivalcraft");
+            Assembly assembly = _hotUpdateLoader.LoadAssembly("Survivalcraft");
+
+            // 验证程序集加载结果
+            if (assembly == null)
+            {
+                global::Android.Util.Log.Error("SC.Android", "严重错误：无法加载Survivalcraft程序集");
+                return;
+            }
+
+            // 输出热更新状态信息
+            LogHotUpdateStatus();
 
             // 通过反射设置AndroidID，避免直接引用ASurvivalcraft
             SetAndroidIDViaReflection(assembly);
@@ -146,110 +180,7 @@ namespace SC
             Engine.Window.Frame += CheckFunc;
         }
 
-        /// <summary>
-        /// 尝试从Assets/HotUpdate目录加载程序集
-        /// </summary>
-        /// <returns>加载的程序集，如果失败返回null</returns>
-        private Assembly LoadAssembly(string assemblyName)
-        {
-            try
-            {
-                using (var stream = Assets.Open("HotUpdate/" + assemblyName + ".dll"))
-                {
-                    using (var memoryStream = new MemoryStream())
-                    {
-                        stream.CopyTo(memoryStream);
-                        memoryStream.Position = 0;
 
-                        // 检查是否为受保护的DLL格式
-                        byte[] dllBytes;
-                        if (ProtectedDllFormat.IsProtectedDll(memoryStream))
-                        {
-                            global::Android.Util.Log.Info("SC.Android", "检测到受保护的DLL格式，正在解析...");
-
-                            // 读取头部信息
-                            var header = ProtectedDllFormat.ReadHeader(memoryStream);
-                            if (header != null)
-                            {
-                                global::Android.Util.Log.Info("SC.Android", $"DLL格式信息:\n{ProtectedDllFormat.GetFormatInfo(header)}");
-                            }
-
-                            // 提取原始数据
-                            dllBytes = ProtectedDllFormat.ExtractOriginalData(memoryStream);
-                            if (dllBytes == null)
-                            {
-                                global::Android.Util.Log.Error("SC.Android", "从受保护格式中提取DLL数据失败");
-                                return null;
-                            }
-                            global::Android.Util.Log.Info("SC.Android", $"成功提取DLL数据，大小: {dllBytes.Length} 字节");
-                        }
-                        else
-                        {
-#if DEBUG
-                            // Debug模式下允许加载未加密的DLL，便于开发调试
-                            global::Android.Util.Log.Info("SC.Android", "检测到普通DLL格式（Debug模式）");
-                            dllBytes = memoryStream.ToArray();
-#else
-                            // Release模式下拒绝加载未加密的DLL，防止绕过保护
-                            global::Android.Util.Log.Error("SC.Android", "安全错误：Release模式下不允许加载未加密的DLL文件");
-                            return null;
-#endif
-                        }
-
-                        // 尝试加载PDB文件以支持调试
-                        byte[] pdbBytes = null;
-                        try
-                        {
-                            using (var pdbStream = Assets.Open("HotUpdate/" + assemblyName + ".pdb"))
-                            {
-                                using (var pdbMemoryStream = new MemoryStream())
-                                {
-                                    pdbStream.CopyTo(pdbMemoryStream);
-                                    pdbMemoryStream.Position = 0;
-
-                                    // 检查PDB是否也是受保护格式
-                                    if (ProtectedDllFormat.IsProtectedDll(pdbMemoryStream))
-                                    {
-                                        pdbBytes = ProtectedDllFormat.ExtractOriginalData(pdbMemoryStream);
-                                        global::Android.Util.Log.Info("SC.Android", "成功提取受保护的PDB数据");
-                                    }
-                                    else
-                                    {
-#if DEBUG
-                                        // Debug模式下允许加载未加密的PDB
-                                        pdbBytes = pdbMemoryStream.ToArray();
-                                        global::Android.Util.Log.Info("SC.Android", "加载普通PDB文件（Debug模式）");
-#else
-                                        // Release模式下忽略未加密的PDB文件
-                                        pdbBytes = null;
-                                        global::Android.Util.Log.Warn("SC.Android", "Release模式下忽略未加密的PDB文件");
-#endif
-                                    }
-                                }
-                            }
-                        }
-                        catch
-                        {
-                            // PDB文件不存在或加载失败，继续执行
-                            global::Android.Util.Log.Warn("SC.Android", "HotUpdate目录中未找到Survivalcraft.pdb文件");
-                        }
-
-                        // 加载程序集
-                        Assembly assembly = pdbBytes != null
-                            ? Assembly.Load(dllBytes, pdbBytes)
-                            : Assembly.Load(dllBytes);
-
-                        global::Android.Util.Log.Info("SC.Android", "成功从HotUpdate目录加载Survivalcraft.dll");
-                        return assembly;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                global::Android.Util.Log.Warn("SC.Android", $"从HotUpdate目录加载程序集失败: {ex.Message}");
-                return null;
-            }
-        }
 
         private void SetAndroidIDViaReflection(Assembly assembly)
         {
@@ -494,6 +425,35 @@ namespace SC
             catch
             {
                 Run();
+            }
+        }
+
+        /// <summary>
+        /// 输出热更新状态信息
+        /// </summary>
+        private void LogHotUpdateStatus()
+        {
+            try
+            {
+                if (_hotUpdateLoader == null)
+                {
+                    global::Android.Util.Log.Warn("SC.Android", "热更新加载器未初始化");
+                    return;
+                }
+
+                var externalPath = _hotUpdateLoader.GetExternalHotUpdatePath();
+                var hasExternal = _hotUpdateLoader.HasExternalUpdate("Survivalcraft");
+                var version = _hotUpdateLoader.GetExternalDllVersion("Survivalcraft");
+
+                global::Android.Util.Log.Info("SC.Android", "=== 热更新状态信息 ===");
+                global::Android.Util.Log.Info("SC.Android", $"外部热更新路径: {externalPath}");
+                global::Android.Util.Log.Info("SC.Android", $"外部DLL存在: {hasExternal}");
+                global::Android.Util.Log.Info("SC.Android", $"外部DLL版本: {version ?? "未知"}");
+                global::Android.Util.Log.Info("SC.Android", "========================");
+            }
+            catch (Exception ex)
+            {
+                global::Android.Util.Log.Error("SC.Android", $"输出热更新状态失败: {ex.Message}");
             }
         }
     }
