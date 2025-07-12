@@ -173,6 +173,9 @@ namespace Game
                     // 保存设置
                     SettingsManager.SaveSettings();
 
+                    // 刷新屏幕
+                    ScreensManager.FindScreen<AccountScreen>().Enter(null);
+
                     // 显示成功消息并关闭对话框
                     string welcomeMessage = isNewUser ?
                         $"欢迎加入，{SettingsManager.CommunityNickName}！您的账号已成功注册并登录。" :
@@ -291,7 +294,7 @@ namespace Game
                     var jsonStream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(jsonString));
 
                     // 发送POST请求到新的API端点
-                    WebManager.Post(CloudServerConfig.CloudApiBaseUrl + "/api/v1/verification/send",
+                    WebManager.Post(CloudServerConfig.CloudApiBaseUrl + "/verification/send",
                                   null, headers, jsonStream, new CancellableProgress(),
                                   OnSendCodeSuccess, OnSendCodeFail);
                 }
@@ -326,7 +329,7 @@ namespace Game
                     var jsonStream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(jsonString));
 
                     // 发送POST请求到验证API端点
-                    WebManager.Post(CloudServerConfig.CloudApiBaseUrl + "/api/v1/verification/verify",
+                    WebManager.Post(CloudServerConfig.CloudApiBaseUrl + "/verification/verify",
                                   null, headers, jsonStream, new CancellableProgress(),
                                   OnVerifySuccess, OnVerifyFail);
                 }
@@ -358,7 +361,7 @@ namespace Game
                 var jsonStream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(jsonString));
 
                 // 发送POST请求到新的API端点
-                WebManager.Post(CloudServerConfig.CloudApiBaseUrl + "/api/v1/verification/send",
+                WebManager.Post(CloudServerConfig.CloudApiBaseUrl + "/verification/send",
                               null, headers, jsonStream, new CancellableProgress(),
                               OnSendCodeSuccess, OnSendCodeFail);
             }

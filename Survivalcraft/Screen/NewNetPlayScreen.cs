@@ -101,8 +101,6 @@ namespace Game
             // 加载云端服务器列表（仅在初始化时）
             LoadCloudServerList();
 
-            Log.Information($"已加载 {favoriteServers.Count} 个收藏服务器");
-
             // 启动指定的更新模式
             StartBatchUpdateMode();
 
@@ -123,8 +121,6 @@ namespace Game
         {
             // 停止所有正在运行的检查任务
             m_serverChecker.StopAllCheckTasks();
-
-            Log.Information($"刷新 {m_servers.Count} 个服务器的状态");
 
             // 启动批量更新模式
             StartBatchUpdateMode();
@@ -147,19 +143,14 @@ namespace Game
             // 如果已经加载过，跳过
             if (m_cloudServersLoaded)
             {
-                Log.Information("云端服务器列表已加载，跳过重复加载");
                 return;
             }
-
-            Log.Information("开始从云端加载服务器列表...");
 
             m_cloudServerManager.InitializeCloudServers(m_servers,
                 onSuccess: () =>
                 {
                     // 标记云端服务器已加载
                     m_cloudServersLoaded = true;
-
-                    Log.Information($"云端服务器列表加载完成，总计 {m_servers.Count} 个服务器");
 
                     // 开始检查所有服务器（包括新加载的云端服务器）
                     if (m_servers.Count > 0)
@@ -172,9 +163,6 @@ namespace Game
                 },
                 onError: (errorMessage) =>
                 {
-                    Log.Warning($"加载云端服务器列表失败: {errorMessage}");
-                    Log.Information("将仅显示收藏服务器和本地发现的服务器");
-
                     // 即使云端加载失败，也要更新显示（显示收藏服务器）
                     UpdateServersList();
                 }
@@ -480,17 +468,14 @@ namespace Game
         /// </summary>
         private void OnServerStatusUpdated()
         {
-            Log.Verbose($"服务器状态更新事件触发，批量更新模式: {m_batchUpdateMode}");
-
             // 在批量更新模式下，不立即更新UI
             if (!m_batchUpdateMode)
             {
-                Log.Verbose("执行服务器列表更新");
                 UpdateServersList();
             }
             else
             {
-                Log.Verbose("批量更新模式中，跳过UI更新");
+                Log.Verbose("跳过UI更新");
             }
         }
 
@@ -551,19 +536,14 @@ namespace Game
             {
                 if (isTimeout)
                 {
-                    Log.Warning($"批量更新超时，强制显示结果 (服务器: {completedServers}/{totalServers}, 本地发现: {localDiscoveryDone})");
+                    Log.Warning($"列表更新超时");
                 }
                 else
                 {
-                    Log.Information($"批量更新完成，显示 {completedServers} 个服务器结果 (本地发现: {localDiscoveryDone})");
+                    Log.Information($"列表更新完成");
                 }
 
                 EndBatchUpdateMode();
-            }
-            else
-            {
-                // 记录当前进度（用于调试）
-                Log.Verbose($"批量更新进度: 服务器 {completedServers}/{totalServers}, 本地发现: {localDiscoveryDone}");
             }
         }
 
@@ -578,7 +558,6 @@ namespace Game
             }
 
             m_isDiscoveringLocal = true;
-            Log.Information("开始本地房间发现...");
 
             m_serverChecker.DiscoverLocalServers(m_servers, () =>
             {
@@ -593,14 +572,11 @@ namespace Game
             double elapsedSeconds = (DateTime.Now - m_lastManualRefreshTime).TotalSeconds;
             if (elapsedSeconds < MANUAL_REFRESH_INTERVAL_SECONDS)
             {
-                Log.Information($"手动刷新被限制，距离上次刷新仅 {elapsedSeconds:F1}秒，需要等待 {MANUAL_REFRESH_INTERVAL_SECONDS - elapsedSeconds:F1}秒");
                 return;
             }
 
             // 更新上次手动刷新时间
             m_lastManualRefreshTime = DateTime.Now;
-
-            Log.Information("执行手动刷新服务器状态");
 
             // 清空当前列表，显示加载状态
             m_serverListManager.ClearServerList();

@@ -197,10 +197,7 @@ namespace Game
 			LogDisplayManager.Initialize();
 			ConsoleManager.Initialize();
 
-		// 添加一些测试日志来验证功能
 		Log.Information("游戏初始化完成");
-		Log.Warning("这是一条测试警告");
-		Log.Error("这是一条测试错误（仅用于测试显示）");
 
 		// 测试控制台日志功能
 		ConsoleManager.OutputTestLogs();
