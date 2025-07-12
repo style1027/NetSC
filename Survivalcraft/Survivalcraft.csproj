@@ -548,6 +548,7 @@
     <Compile Include="NetWork\RoomManager\RoomManager.cs" />
     <Compile Include="NetWork\RoomManager\FrpNode.cs" />
     <Compile Include="NetWork\RoomManager\FrpNodes.cs" />
+    <Compile Include="NetWork\RoomManager\FrpCloudManager.cs" />
     <Compile Include="NetWork\RoomManager\FrpConfigGenerator.cs" />
     <Compile Include="NetWork\RoomManager\WindowsFrpManager.cs" />
     <Compile Include="NetWork\RoomManager\FrpSecurityHelper.cs" />
@@ -644,6 +645,7 @@
     <Compile Include="NetWork\Subsystems\SubsystemInventories.cs" />
     <Compile Include="TerrainSerializer\TerrainSerializerNet.cs" />
     <Compile Include="NetWork\Enums\WorkType.cs" />
+    <Compile Include="Screen\AccountScreen.cs" />
     <Compile Include="Screen\BestiaryDescriptionScreen.cs" />
     <Compile Include="Screen\BestiaryScreen.cs" />
     <Compile Include="Screen\CommunityContentScreen.cs" />
@@ -1265,6 +1267,8 @@
     <Compile Include="Widget\LinkWidget.cs" />
     <Compile Include="Widget\ListPanelWidget.cs" />
     <Compile Include="Dialog\LoginDialog.cs" />
+    <Compile Include="Dialog\RegisterDialog.cs" />
+    <Compile Include="Dialog\EmailVerificationDialog.cs" />
     <Compile Include="Widget\MessageWidget.cs" />
     <Compile Include="Widget\ModelWidget.cs" />
     <Compile Include="Widget\MotdWidget.cs" />
@@ -1825,6 +1829,7 @@
     <Content Include="Content\Assets\Dialogs\KeyboardHelpDialog.xml" />
     <Content Include="Content\Assets\Dialogs\LevelFactorDialog.xml" />
     <Content Include="Content\Assets\Dialogs\ListSelectionDialog.xml" />
+    <Content Include="Content\Assets\Dialogs\LoginDialog.xml" />
     <Content Include="Content\Assets\Dialogs\ManipulateOfflineTokenDialog.xml" />
     <Content Include="Content\Assets\Dialogs\MessageDialog.xml" />
     <Content Include="Content\Assets\Dialogs\MoreCommunityLinkDialog.xml" />
@@ -1846,6 +1851,7 @@
     <Content Include="Content\Assets\Music\NativeIndianChant.ogg" />
     <Content Include="Content\Assets\NewWorldNames.txt" />
     <Content Include="Content\Assets\RecoveryProject.xml" />
+    <Content Include="Content\Assets\Screens\AccountScreen.xml" />
     <Content Include="Content\Assets\Screens\BestiaryDescriptionScreen.xml" />
     <Content Include="Content\Assets\Screens\BestiaryScreen.xml" />
     <Content Include="Content\Assets\Screens\ManageUserScreen.xml" />

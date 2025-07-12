@@ -1,0 +1,62 @@
+<CanvasWidget xmlns="runtime-namespace:Game">
+
+  <CanvasWidget Size="600, 440" ClampToBounds="true" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <BevelledRectangleWidget Style="{Styles/DialogArea}" />
+    <StackPanelWidget Direction="Vertical" HorizontalAlignment="Center" VerticalAlignment="Near" Margin="20, 20">
+      
+      <!-- 标题 -->
+      <LabelWidget Text="邮箱验证登录" Color="255, 255, 255" HorizontalAlignment="Center" FontScale="1.3" Margin="0, 10"/>
+      
+      <!-- 提示信息 -->
+      <LabelWidget Name="EmailVerification.TipLabel" Text="" Color="255, 100, 100" HorizontalAlignment="Center" FontScale="0.9" Margin="0, 5"/>
+      
+      <!-- 说明文字 -->
+      <LabelWidget Text="请输入您的邮箱地址，我们将发送验证码到您的邮箱" Color="200, 200, 200" HorizontalAlignment="Center" FontScale="0.9" Margin="0, 0"/>
+      
+      <!-- 输入区域 -->
+      <StackPanelWidget Direction="Vertical" Margin="0, 15">
+        
+        <!-- 邮箱输入 -->
+        <StackPanelWidget Direction="Vertical" Margin="0, 0">
+          <LabelWidget Text="邮箱:" Color="200, 200, 200" HorizontalAlignment="Near" FontScale="0.9" Margin="0, 5"/>
+          <CanvasWidget Size="520, 50" Margin="0, 5">
+            <BevelledRectangleWidget Style="{Styles/Area}" />
+            <TextBoxWidget Name="EmailVerification.EmailInput" HorizontalAlignment="Stretch" VerticalAlignment="Center" 
+                          Color="255, 255, 255" FontScale="1.0" Margin="10, 5" 
+                          Text="" MaximumLength="100"/>
+          </CanvasWidget>
+        </StackPanelWidget>
+        
+        <!-- 验证码输入 -->
+        <StackPanelWidget Direction="Vertical" Margin="0, 0">
+          <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Stretch">
+            <LabelWidget Text="验证码:" Color="200, 200, 200" VerticalAlignment="Center" FontScale="0.9" Margin="0, 5"/>
+          </StackPanelWidget>
+          <CanvasWidget Size="520, 50" Margin="0, 5">
+            <BevelledRectangleWidget Style="{Styles/Area}" />
+            <TextBoxWidget Name="EmailVerification.CodeInput" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                          Color="255, 255, 255" FontScale="1.0" Margin="10, 5"
+                          Text="" MaximumLength="6"/>
+          </CanvasWidget>
+        </StackPanelWidget>
+        
+      </StackPanelWidget>
+      
+      <!-- 按钮区域 -->
+      <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center" Margin="0, 20">
+        <BevelledButtonWidget Name="EmailVerification.VerifyButton" Style="{Styles/ButtonStyle_160x60}" Text="验证登录" VerticalAlignment="Center" Margin="10, 0">
+          <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="50, 150, 35" BevelColor="50, 150, 35" />
+        </BevelledButtonWidget>
+        <BevelledButtonWidget Name="EmailVerification.SendCodeButton" Style="{Styles/ButtonStyle_160x60}" Text="发送验证码" VerticalAlignment="Center" Margin="10, 0">
+          <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="100, 100, 100" BevelColor="100, 100, 100" />
+        </BevelledButtonWidget>
+        <BevelledButtonWidget Name="EmailVerification.BackButton" Style="{Styles/ButtonStyle_160x60}" Text="密码登录" VerticalAlignment="Center" Margin="10, 0" />
+      </StackPanelWidget>
+      
+      <!-- 底部说明 -->
+      <LabelWidget Text="验证码有效期为5分钟，请及时输入" Color="150, 150, 150" HorizontalAlignment="Center" FontScale="0.8" Margin="0, 5"/>
+      
+    </StackPanelWidget>
+  </CanvasWidget>
+
+</CanvasWidget>

@@ -19,7 +19,7 @@ namespace Game
         /// <summary>
         /// 云端 API 基础地址
         /// </summary>
-        public static string CloudApiBaseUrl = "http://sch.trk34.top:65173/api/v1";
+        public static string CloudApiBaseUrl = "http://askw.cuoo.cn/api/v1";
 
         /// <summary>
         /// 备用 API 地址列表

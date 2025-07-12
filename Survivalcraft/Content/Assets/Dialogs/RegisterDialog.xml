@@ -1,0 +1,117 @@
+<CanvasWidget xmlns="runtime-namespace:Game">
+
+  <CanvasWidget Size="650, 480" ClampToBounds="true" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <BevelledRectangleWidget Style="{Styles/DialogArea}" />
+    <StackPanelWidget Direction="Vertical" HorizontalAlignment="Center" VerticalAlignment="Near" Margin="20, 20">
+
+      <!-- 标题 -->
+      <LabelWidget Text="注册新账号" Color="255, 255, 255" HorizontalAlignment="Center" FontScale="1.3" Margin="0, 10"/>
+
+      <!-- 提示信息 -->
+      <LabelWidget Name="Register.TipLabel" Text="" Color="255, 100, 100" HorizontalAlignment="Center" FontScale="0.9" Margin="0, 5"/>
+
+      <!-- 滚动区域 -->
+      <CanvasWidget Size="610, 280" Margin="0, 10">
+        <BevelledRectangleWidget Style="{Styles/Area}" />
+        <ScrollPanelWidget Direction="Vertical" Margin="5, 5">
+          <StackPanelWidget Direction="Vertical" Margin="10, 10">
+
+        <!-- 邮箱输入 -->
+        <StackPanelWidget Direction="Vertical" Margin="0, 8">
+          <LabelWidget Text="邮箱:" Color="200, 200, 200" HorizontalAlignment="Near" FontScale="0.9" Margin="0, 3"/>
+          <CanvasWidget Size="570, 45" Margin="0, 3">
+            <BevelledRectangleWidget Style="{Styles/Area}" />
+            <TextBoxWidget Name="Register.EmailInput" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                          Color="255, 255, 255" FontScale="1.0" Margin="10, 5"
+                          Text="" MaximumLength="100"/>
+          </CanvasWidget>
+          <LabelWidget Text="请输入有效的邮箱地址，用于接收验证码" Color="120, 120, 120" HorizontalAlignment="Near" FontScale="0.7" Margin="0, 2"/>
+        </StackPanelWidget>
+
+        <!-- 邮箱验证码输入 -->
+        <StackPanelWidget Direction="Vertical" Margin="0, 8">
+          <LabelWidget Text="邮箱验证码:" Color="200, 200, 200" HorizontalAlignment="Near" FontScale="0.9" Margin="0, 3"/>
+          <StackPanelWidget Direction="Horizontal" Margin="0, 0">
+            <CanvasWidget Size="420, 60" Margin="0, -3">
+              <BevelledRectangleWidget Size="Infinity, 46" Style="{Styles/TextBoxArea}" VerticalAlignment="Center" />
+              <TextBoxWidget Name="Register.EmailCodeInput" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                            Color="255, 255, 255" Margin="4, 0"
+                            Text="" MaximumLength="6"/>
+            </CanvasWidget>
+            <BevelledButtonWidget Name="Register.SendVerificationButton" Style="{Styles/ButtonStyle_160x60}" Text="发送验证码" VerticalAlignment="Center" Margin="10, -2">
+              <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="100, 100, 100" BevelColor="100, 100, 100" />
+            </BevelledButtonWidget>
+          </StackPanelWidget>
+          <LabelWidget Text="6位数字验证码，请查收邮箱" Color="120, 120, 120" HorizontalAlignment="Near" FontScale="0.7" Margin="0, 0"/>
+        </StackPanelWidget>
+
+        <!-- 用户名输入 -->
+        <StackPanelWidget Direction="Vertical" Margin="0, 8">
+          <LabelWidget Text="用户名:" Color="200, 200, 200" HorizontalAlignment="Near" FontScale="0.9" Margin="0, 3"/>
+          <CanvasWidget Size="570, 45" Margin="0, 3">
+            <BevelledRectangleWidget Style="{Styles/Area}" />
+            <TextBoxWidget Name="Register.UsernameInput" HorizontalAlignment="Stretch" VerticalAlignment="Center" 
+                          Color="255, 255, 255" FontScale="1.0" Margin="10, 5" 
+                          Text="" MaximumLength="30"/>
+          </CanvasWidget>
+          <LabelWidget Text="3-30个字符，支持字母、数字和下划线" Color="120, 120, 120" HorizontalAlignment="Near" FontScale="0.7" Margin="0, 2"/>
+        </StackPanelWidget>
+        
+        <!-- 昵称输入 -->
+        <StackPanelWidget Direction="Vertical" Margin="0, 8">
+          <LabelWidget Text="昵称:" Color="200, 200, 200" HorizontalAlignment="Near" FontScale="0.9" Margin="0, 3"/>
+          <CanvasWidget Size="570, 45" Margin="0, 3">
+            <BevelledRectangleWidget Style="{Styles/Area}" />
+            <TextBoxWidget Name="Register.NicknameInput" HorizontalAlignment="Stretch" VerticalAlignment="Center" 
+                          Color="255, 255, 255" FontScale="1.0" Margin="10, 5" 
+                          Text="" MaximumLength="20"/>
+          </CanvasWidget>
+          <LabelWidget Text="2-20个字符，游戏中显示的名称" Color="120, 120, 120" HorizontalAlignment="Near" FontScale="0.7" Margin="0, 2"/>
+        </StackPanelWidget>
+        
+        <!-- 密码输入 -->
+        <StackPanelWidget Direction="Vertical" Margin="0, 8">
+          <LabelWidget Text="密码:" Color="200, 200, 200" HorizontalAlignment="Near" FontScale="0.9" Margin="0, 3"/>
+          <CanvasWidget Size="570, 45" Margin="0, 3">
+            <BevelledRectangleWidget Style="{Styles/Area}" />
+            <TextBoxWidget Name="Register.PasswordInput" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                          Color="255, 255, 255" FontScale="1.0" Margin="10, 5"
+                          Text="" MaximumLength="100" HideText="true"/>
+          </CanvasWidget>
+          <LabelWidget Text="至少6个字符，建议包含字母和数字" Color="120, 120, 120" HorizontalAlignment="Near" FontScale="0.7" Margin="0, 2"/>
+        </StackPanelWidget>
+        
+        <!-- 确认密码输入 -->
+        <StackPanelWidget Direction="Vertical" Margin="0, 8">
+          <LabelWidget Text="确认密码:" Color="200, 200, 200" HorizontalAlignment="Near" FontScale="0.9" Margin="0, 3"/>
+          <CanvasWidget Size="570, 45" Margin="0, 3">
+            <BevelledRectangleWidget Style="{Styles/Area}" />
+            <TextBoxWidget Name="Register.ConfirmPasswordInput" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                          Color="255, 255, 255" FontScale="1.0" Margin="10, 5"
+                          Text="" MaximumLength="100" HideText="true"/>
+          </CanvasWidget>
+          <LabelWidget Text="请再次输入密码进行确认" Color="120, 120, 120" HorizontalAlignment="Near" FontScale="0.7" Margin="0, 2"/>
+        </StackPanelWidget>
+
+          </StackPanelWidget>
+        </ScrollPanelWidget>
+      </CanvasWidget>
+
+      <!-- 按钮区域 -->
+      <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center" Margin="0, 15">
+        <BevelledButtonWidget Name="Register.RegisterButton" Style="{Styles/ButtonStyle_160x60}" Text="注册" VerticalAlignment="Center" Margin="10, 0">
+          <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="35, 100, 150" BevelColor="35, 100, 150" />
+        </BevelledButtonWidget>
+        <BevelledButtonWidget Name="Register.LoginButton" Style="{Styles/ButtonStyle_160x60}" Text="去登录" VerticalAlignment="Center" Margin="10, 0">
+          <BevelledRectangleWidget Name="BevelledButton.Rectangle" CenterColor="50, 150, 35" BevelColor="50, 150, 35" />
+        </BevelledButtonWidget>
+        <BevelledButtonWidget Name="Register.CancelButton" Style="{Styles/ButtonStyle_160x60}" Text="取消" VerticalAlignment="Center" Margin="10, 0" />
+      </StackPanelWidget>
+
+      <!-- 底部说明 -->
+      <LabelWidget Text="已有账号？点击去登录" Color="150, 150, 150" HorizontalAlignment="Center" FontScale="0.8" Margin="0, 5"/>
+
+    </StackPanelWidget>
+  </CanvasWidget>
+
+</CanvasWidget>

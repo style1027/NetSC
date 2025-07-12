@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Xml.Linq;
 using Engine;
 using SimpleJson;
 
@@ -8,118 +9,378 @@ namespace Game
 {
     public class LoginDialog : Dialog
     {
-        public StackPanelWidget MainView = new StackPanelWidget() { Direction = LayoutDirection.Vertical, HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Near, Margin = new Vector2(10f, 10f) };
-        public BevelledButtonWidget LoginBtn, RegBtn, CancelBtn;
-        public TextBoxWidget AccountInput, PasswordInput;
-        public LabelWidget Tip = new LabelWidget() { HorizontalAlignment = WidgetAlignment.Center, VerticalAlignment = WidgetAlignment.Near, Size = new Vector2(-1, 48) };
+        // UI组件
+        private LabelWidget m_titleLabel;
+        private LabelWidget m_tipLabel;
+        private TextBoxWidget m_emailInput;
+        private TextBoxWidget m_codeInput;
+        private BevelledButtonWidget m_sendCodeButton;
+        private BevelledButtonWidget m_verifyButton;
+        private BevelledButtonWidget m_resendButton;
+        private BevelledButtonWidget m_backButton;
+        private BevelledButtonWidget m_cancelButton;
+        private StackPanelWidget m_emailStep;
+        private StackPanelWidget m_codeStep;
+        private LabelWidget m_codeTipLabel;
+
+        // 状态管理
+        private bool m_isCodeSent = false;
+        private double m_resendCooldown = 0;
+        private const double RESEND_COOLDOWN_TIME = 60; // 60秒重发冷却
+
         public LoginDialog()
         {
-            Size = new Vector2(600f, 320f);
-            HorizontalAlignment = WidgetAlignment.Center;
-            VerticalAlignment = WidgetAlignment.Center;
-            var rectangleWidget = new RectangleWidget() { FillColor = new Color(0, 0, 0, 255), OutlineColor = new Color(128, 128, 128, 128), OutlineThickness = 2 };
-            Children.Add(rectangleWidget);
-            Children.Add(MainView);
-            MainView.Children.Add(Tip);
-            MainView.Children.Add(makeTextBox("账号:"));
-            MainView.Children.Add(makeTextBox("密码:"));
-            MainView.Children.Add(makeButton());
+            // 加载XML布局
+            XElement node = ContentManager.Get<XElement>("Dialogs/LoginDialog");
+            LoadContents(this, node);
+
+            // 获取UI组件引用
+            InitializeUIComponents();
         }
-        public void OnFail(Exception ex)
+        private void InitializeUIComponents()
         {
-            LoginBtn.Text = "登录";
-            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Error, "登录失败:" + ex.Message, LanguageControl.Ok, null, delegate
-            {
-                DialogsManager.HideAllDialogs();
-            }));
+            m_titleLabel = Children.Find<LabelWidget>("Login.TitleLabel");
+            m_tipLabel = Children.Find<LabelWidget>("Login.TipLabel");
+            m_emailInput = Children.Find<TextBoxWidget>("Login.EmailInput");
+            m_codeInput = Children.Find<TextBoxWidget>("Login.CodeInput");
+            m_sendCodeButton = Children.Find<BevelledButtonWidget>("Login.SendCodeButton");
+            m_verifyButton = Children.Find<BevelledButtonWidget>("Login.VerifyButton");
+            m_resendButton = Children.Find<BevelledButtonWidget>("Login.ResendButton");
+            m_backButton = Children.Find<BevelledButtonWidget>("Login.BackButton");
+            m_cancelButton = Children.Find<BevelledButtonWidget>("Login.CancelButton");
+            m_emailStep = Children.Find<StackPanelWidget>("Login.EmailStep");
+            m_codeStep = Children.Find<StackPanelWidget>("Login.CodeStep");
+            m_codeTipLabel = Children.Find<LabelWidget>("Login.CodeTipLabel");
         }
-        public void OnSuccess(byte[] result)
+
+        public void OnSendCodeFail(Exception ex)
         {
-            LoginBtn.Text = "登录";
-            var streamReader = new StreamReader(new MemoryStream(result));
-            var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
-            int code = int.Parse(json["code"].ToString());
-            string msg = json["msg"].ToString();
-            if (code == 200)
+            m_sendCodeButton.Text = "发送验证码";
+            m_tipLabel.Text = "发送验证码失败: " + ex.Message;
+            m_tipLabel.Color = new Color(255, 100, 100);
+
+            Log.Error($"发送验证码失败: {ex.Message}");
+        }
+
+        public void OnSendCodeSuccess(byte[] result)
+        {
+            m_sendCodeButton.Text = "发送验证码";
+
+            try
             {
-                var data = (JsonObject)json["data"];
-                SettingsManager.CommunityAccessUser = AccountInput.Text;
-                SettingsManager.CommunityAccessToken = data["accessToken"].ToString();
-                SettingsManager.OnlineAccessToken = ModsManager.GetMd5($"{AccountInput.Text}{PasswordInput.Text}");
-                SettingsManager.CommunityNickName = data["nickName"].ToString();
-                SettingsManager.ScpboxUserInfo = string.Empty;
-                SettingsManager.ScpboxUserInfo += "昵称：" + data["nickName"].ToString();
-                SettingsManager.ScpboxUserInfo += "\n账号：" + data["user"].ToString();
-                SettingsManager.ScpboxUserInfo += "\n登录时间：" + data["loginTime"].ToString();
-                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Ok, "登录成功:" + data["nickName"].ToString(), LanguageControl.Ok, null, delegate
+                var streamReader = new StreamReader(new MemoryStream(result));
+                var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
+
+                // 解析新的API响应格式: {"success": true, "message": "...", "data": {...}}
+                bool success = json.ContainsKey("success") && (bool)json["success"];
+                string message = json.ContainsKey("message") ? json["message"].ToString() : "未知错误";
+
+                if (success)
                 {
-                    DialogsManager.HideAllDialogs();
-                }));
+                    // 切换到验证码输入步骤
+                    m_emailStep.IsVisible = false;
+                    m_codeStep.IsVisible = true;
+                    m_titleLabel.Text = "输入验证码";
+                    m_tipLabel.Text = $"验证码已发送到 {m_emailInput.Text}";
+                    m_tipLabel.Color = new Color(100, 255, 100);
+                    m_isCodeSent = true;
+                    m_resendCooldown = RESEND_COOLDOWN_TIME;
+
+                    Log.Information($"验证码已发送到 {m_emailInput.Text}: {message}");
+                }
+                else
+                {
+                    m_tipLabel.Text = message;
+                    m_tipLabel.Color = new Color(255, 100, 100);
+                    Log.Warning($"发送验证码失败: {message}");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                Tip.Text = msg;
-                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Ok, "登录失败:" + msg, LanguageControl.Ok, null, delegate
-                {
-                    DialogsManager.HideAllDialogs();
-                }));
+                OnSendCodeFail(ex);
             }
         }
 
-        public Widget makeTextBox(string title)
+        public void OnVerifyFail(Exception ex)
         {
-            var canvasWidget = new CanvasWidget() { Margin = new Vector2(10f) };
-            var rectangleWidget = new RectangleWidget() { FillColor = Color.Black, OutlineColor = Color.White };
-            var stack = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, VerticalAlignment = WidgetAlignment.Center };
-            var label = new LabelWidget() { HorizontalAlignment = WidgetAlignment.Near, VerticalAlignment = WidgetAlignment.Center, Text = title, Size = new Vector2(80f, -1f) };
-            var textBox = new TextBoxWidget() { HorizontalAlignment = WidgetAlignment.Near, VerticalAlignment = WidgetAlignment.Center, Color = new Color(255, 255, 255), Margin = new Vector2(4f, 0f), Size = new Vector2(float.PositiveInfinity, 80) };
-            if (title == "账号:")
-            {
-                AccountInput = textBox;
-            }
-            if (title == "密码:")
-            {
-                PasswordInput = textBox;
-            }
-            stack.Children.Add(label);
-            stack.Children.Add(canvasWidget);
-            canvasWidget.Children.Add(rectangleWidget);
-            canvasWidget.Children.Add(textBox);
-            return stack;
+            m_verifyButton.Text = "验证并登录";
+            m_codeTipLabel.Text = "验证失败: " + ex.Message;
+            m_codeTipLabel.Color = new Color(255, 100, 100);
+
+            Log.Error($"验证失败: {ex.Message}");
         }
 
-        public Widget makeButton()
+        public void OnVerifySuccess(byte[] result)
         {
-            var stack = new StackPanelWidget() { Direction = LayoutDirection.Horizontal, Margin = new Vector2(0, 10), HorizontalAlignment = WidgetAlignment.Center };
-            LoginBtn = new BevelledButtonWidget() { Size = new Vector2(160, 60), Margin = new Vector2(4f, 0), Text = "登陆" };
-            RegBtn = new BevelledButtonWidget() { Size = new Vector2(160, 60), Margin = new Vector2(4f, 0), Text = "注册" };
-            CancelBtn = new BevelledButtonWidget() { Size = new Vector2(160, 60), Margin = new Vector2(4f, 0), Text = "取消" };
-            stack.Children.Add(LoginBtn);
-            stack.Children.Add(RegBtn);
-            stack.Children.Add(CancelBtn);
-            return stack;
+            m_verifyButton.Text = "验证并登录";
+
+            try
+            {
+                var streamReader = new StreamReader(new MemoryStream(result));
+                var json = (JsonObject)SimpleJson.SimpleJson.DeserializeObject(streamReader.ReadToEnd());
+
+                // 解析新的API响应格式: {"success": true, "message": "...", "data": {...}}
+                bool success = json.ContainsKey("success") && (bool)json["success"];
+                string message = json.ContainsKey("message") ? json["message"].ToString() : "未知错误";
+
+                if (success && json.ContainsKey("data"))
+                {
+                    var data = (JsonObject)json["data"];
+
+                    // 检查是否为新用户（如果API返回此信息）
+                    bool isNewUser = data.ContainsKey("isNewUser") ? (bool)data["isNewUser"] : false;
+
+                    // 保存登录信息
+                    SettingsManager.CommunityAccessUser = m_emailInput.Text;
+
+                    // 根据API返回的数据结构保存token
+                    if (data.ContainsKey("accessToken"))
+                    {
+                        SettingsManager.CommunityAccessToken = data["accessToken"].ToString();
+                    }
+                    else if (data.ContainsKey("token"))
+                    {
+                        SettingsManager.CommunityAccessToken = data["token"].ToString();
+                    }
+                    else
+                    {
+                        // 如果没有返回token，生成一个临时的
+                        SettingsManager.CommunityAccessToken = ModsManager.GetMd5($"{m_emailInput.Text}{m_codeInput.Text}");
+                    }
+
+                    SettingsManager.OnlineAccessToken = ModsManager.GetMd5($"{m_emailInput.Text}{m_codeInput.Text}");
+
+                    // 设置昵称
+                    if (data.ContainsKey("nickName"))
+                    {
+                        SettingsManager.CommunityNickName = data["nickName"].ToString();
+                    }
+                    else if (data.ContainsKey("nickname"))
+                    {
+                        SettingsManager.CommunityNickName = data["nickname"].ToString();
+                    }
+                    else
+                    {
+                        SettingsManager.CommunityNickName = m_emailInput.Text.Split('@')[0]; // 使用邮箱前缀作为昵称
+                    }
+
+                    // 构建用户信息
+                    SettingsManager.ScpboxUserInfo = string.Empty;
+                    SettingsManager.ScpboxUserInfo += "昵称：" + SettingsManager.CommunityNickName;
+                    SettingsManager.ScpboxUserInfo += "\n账号：" + m_emailInput.Text;
+                    SettingsManager.ScpboxUserInfo += "\n登录时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+
+                    // 保存设置
+                    SettingsManager.SaveSettings();
+
+                    // 显示成功消息并关闭对话框
+                    string welcomeMessage = isNewUser ?
+                        $"欢迎加入，{SettingsManager.CommunityNickName}！您的账号已成功注册并登录。" :
+                        $"欢迎回来，{SettingsManager.CommunityNickName}！";
+
+                    string dialogTitle = isNewUser ? "注册成功" : "登录成功";
+
+                    DialogsManager.ShowDialog(null, new MessageDialog(dialogTitle, welcomeMessage, "确定", null, delegate
+                    {
+                        DialogsManager.HideAllDialogs();
+                    }));
+
+                    Log.Information($"用户 {m_emailInput.Text} {(isNewUser ? "注册并" : "")}登录成功");
+                }
+                else
+                {
+                    m_codeTipLabel.Text = message;
+                    m_codeTipLabel.Color = new Color(255, 100, 100);
+                    Log.Warning($"验证失败: {message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                OnVerifyFail(ex);
+            }
+        }
+
+        private bool ValidateEmail()
+        {
+            // 清除之前的提示
+            m_tipLabel.Text = "";
+
+            // 检查邮箱
+            if (string.IsNullOrWhiteSpace(m_emailInput.Text))
+            {
+                m_tipLabel.Text = "请输入邮箱地址";
+                m_tipLabel.Color = new Color(255, 100, 100);
+                return false;
+            }
+
+            // 简单的邮箱格式验证
+            if (!m_emailInput.Text.Contains("@") || !m_emailInput.Text.Contains("."))
+            {
+                m_tipLabel.Text = "请输入有效的邮箱地址";
+                m_tipLabel.Color = new Color(255, 100, 100);
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool ValidateCode()
+        {
+            // 清除之前的提示
+            m_codeTipLabel.Text = "";
+
+            // 检查验证码
+            if (string.IsNullOrWhiteSpace(m_codeInput.Text))
+            {
+                m_codeTipLabel.Text = "请输入验证码";
+                m_codeTipLabel.Color = new Color(255, 100, 100);
+                return false;
+            }
+
+            // 检查验证码长度
+            if (m_codeInput.Text.Length != 6)
+            {
+                m_codeTipLabel.Text = "验证码应为6位数字";
+                m_codeTipLabel.Color = new Color(255, 100, 100);
+                return false;
+            }
+
+            return true;
         }
         public override void Update()
         {
-            if (LoginBtn.IsClicked)
+            // 更新重发冷却时间
+            if (m_resendCooldown > 0)
             {
-                LoginBtn.Text = "登录中...";
-                var par = new Dictionary<string, string>
+                m_resendCooldown -= Time.FrameDuration;
+                if (m_resendCooldown <= 0)
                 {
-                    { "user", AccountInput.Text },
-                    { "pass", PasswordInput.Text }
-                };
-                WebManager.Post(SchubExternalContentProvider.m_redirectUri + "/com/api/login", par, null, new MemoryStream(), new CancellableProgress(), OnSuccess, OnFail);
+                    m_resendButton.Text = "重新发送";
+                }
+                else
+                {
+                    m_resendButton.Text = $"重新发送({(int)Math.Ceiling(m_resendCooldown)})";
+                }
             }
-            if (RegBtn.IsClicked)
+
+            // 发送验证码按钮
+            if (m_sendCodeButton.IsClicked)
             {
-                WebBrowserManager.LaunchBrowser("www.schub.top" + "/reg");
+                if (ValidateEmail())
+                {
+                    m_sendCodeButton.Text = "发送中...";
+                    m_tipLabel.Text = "正在发送验证码，请稍候...";
+                    m_tipLabel.Color = new Color(100, 200, 255);
+
+                    // 构建JSON请求体
+                    var jsonObject = new SimpleJson.JsonObject
+                    {
+                        { "recipient", m_emailInput.Text.Trim() },
+                        { "type", "email" },
+                        { "purpose", "register" }
+                    };
+
+                    // 设置请求头
+                    var headers = new Dictionary<string, string>
+                    {
+                        { "Content-Type", "application/json" }
+                    };
+
+                    // 将JSON转换为Stream
+                    var jsonString = SimpleJson.SimpleJson.SerializeObject(jsonObject);
+                    var jsonStream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(jsonString));
+
+                    // 发送POST请求到新的API端点
+                    WebManager.Post(CloudServerConfig.CloudApiBaseUrl + "/api/v1/verification/send",
+                                  null, headers, jsonStream, new CancellableProgress(),
+                                  OnSendCodeSuccess, OnSendCodeFail);
+                }
             }
-            if (CancelBtn.IsClicked)
+
+            // 验证并登录按钮
+            if (m_verifyButton.IsClicked)
+            {
+                if (ValidateCode())
+                {
+                    m_verifyButton.Text = "验证中...";
+                    m_codeTipLabel.Text = "正在验证，请稍候...";
+                    m_codeTipLabel.Color = new Color(100, 200, 255);
+
+                    // 构建JSON请求体
+                    var jsonObject = new SimpleJson.JsonObject
+                    {
+                        { "recipient", m_emailInput.Text.Trim() },
+                        { "type", "email" },
+                        { "purpose", "register" },
+                        { "code", m_codeInput.Text.Trim() }
+                    };
+
+                    // 设置请求头
+                    var headers = new Dictionary<string, string>
+                    {
+                        { "Content-Type", "application/json" }
+                    };
+
+                    // 将JSON转换为Stream
+                    var jsonString = SimpleJson.SimpleJson.SerializeObject(jsonObject);
+                    var jsonStream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(jsonString));
+
+                    // 发送POST请求到验证API端点
+                    WebManager.Post(CloudServerConfig.CloudApiBaseUrl + "/api/v1/verification/verify",
+                                  null, headers, jsonStream, new CancellableProgress(),
+                                  OnVerifySuccess, OnVerifyFail);
+                }
+            }
+
+            // 重新发送按钮
+            if (m_resendButton.IsClicked && m_resendCooldown <= 0)
+            {
+                m_resendButton.Text = "发送中...";
+                m_codeTipLabel.Text = "正在重新发送验证码...";
+                m_codeTipLabel.Color = new Color(100, 200, 255);
+
+                // 构建JSON请求体
+                var jsonObject = new SimpleJson.JsonObject
+                {
+                    { "recipient", m_emailInput.Text.Trim() },
+                    { "type", "email" },
+                    { "purpose", "register" }
+                };
+
+                // 设置请求头
+                var headers = new Dictionary<string, string>
+                {
+                    { "Content-Type", "application/json" }
+                };
+
+                // 将JSON转换为Stream
+                var jsonString = SimpleJson.SimpleJson.SerializeObject(jsonObject);
+                var jsonStream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(jsonString));
+
+                // 发送POST请求到新的API端点
+                WebManager.Post(CloudServerConfig.CloudApiBaseUrl + "/api/v1/verification/send",
+                              null, headers, jsonStream, new CancellableProgress(),
+                              OnSendCodeSuccess, OnSendCodeFail);
+            }
+
+            // 返回按钮
+            if (m_backButton.IsClicked)
+            {
+                m_emailStep.IsVisible = true;
+                m_codeStep.IsVisible = false;
+                m_titleLabel.Text = "邮箱验证登录";
+                m_tipLabel.Text = "输入邮箱地址，我们将发送验证码到您的邮箱";
+                m_tipLabel.Color = new Color(200, 200, 200);
+                m_codeInput.Text = "";
+                m_isCodeSent = false;
+                m_resendCooldown = 0;
+            }
+
+            // 取消按钮
+            if (m_cancelButton.IsClicked)
             {
                 DialogsManager.HideAllDialogs();
             }
-
         }
     }
 }
