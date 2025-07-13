@@ -1038,6 +1038,7 @@
     <Compile Include="Game\MulticoloredLedElectricElement.cs" />
     <Compile Include="Game\MultistateFurnitureElectricElement.cs" />
     <Compile Include="Managers\MusicManager.cs" />
+    <Compile Include="Managers\NewAuthManager.cs" />
     <Compile Include="Game\NandGateElectricElement.cs" />
     <Compile Include="Game\NorGateElectricElement.cs" />
     <Compile Include="Game\NotGateElectricElement.cs" />

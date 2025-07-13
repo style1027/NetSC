@@ -100,14 +100,12 @@ namespace Game
 
         private void CheckLoginStatus()
         {
-            // 检查是否已登录
-            // 这里先使用简单的检查逻辑，后续会完善
-            m_isLoggedIn = !string.IsNullOrEmpty(SettingsManager.CommunityAccessUser) && 
-                          !string.IsNullOrEmpty(SettingsManager.CommunityAccessToken);
-            
+            // 使用新的认证管理器检查登录状态，与老系统完全分离
+            m_isLoggedIn = NewAuthManager.IsLoggedIn && NewAuthManager.IsTokenValid();
+
             if (m_isLoggedIn)
             {
-                m_currentUsername = SettingsManager.CommunityAccessUser;
+                m_currentUsername = NewAuthManager.CurrentUser;
             }
         }
 
@@ -145,9 +143,10 @@ namespace Game
         private void OnProfileButtonClicked()
         {
             Log.Information("用户点击个人资料按钮");
-            
-            // TODO: 显示个人资料界面
-            DialogsManager.ShowDialog(this, new MessageDialog("个人资料", $"用户名：{m_currentUsername}\n昵称：{SettingsManager.CommunityNickName}", "确定", null, null));
+
+            // 显示新认证系统的用户信息
+            string userInfo = NewAuthManager.GetUserInfoSummary();
+            DialogsManager.ShowDialog(this, new MessageDialog("个人资料", userInfo, "确定", null, null));
         }
 
 
@@ -176,20 +175,14 @@ namespace Game
 
         private void PerformLogout()
         {
-            // 清除登录信息
-            SettingsManager.CommunityAccessUser = string.Empty;
-            SettingsManager.CommunityAccessToken = string.Empty;
-            SettingsManager.CommunityNickName = string.Empty;
-            SettingsManager.ScpboxUserInfo = string.Empty;
-            
-            // 保存设置
-            SettingsManager.SaveSettings();
-            
+            // 使用新认证管理器清除登录信息
+            NewAuthManager.ClearLoginInfo();
+
             // 更新界面状态
             m_isLoggedIn = false;
             m_currentUsername = "";
             UpdateUIState();
-            
+
             Log.Information("用户已退出登录");
             DialogsManager.ShowDialog(this, new MessageDialog("提示", "已成功退出登录", "确定", null, null));
         }

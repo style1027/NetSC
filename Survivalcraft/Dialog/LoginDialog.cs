@@ -130,56 +130,49 @@ namespace Game
                     // 检查是否为新用户（如果API返回此信息）
                     bool isNewUser = data.ContainsKey("isNewUser") ? (bool)data["isNewUser"] : false;
 
-                    // 保存登录信息
-                    SettingsManager.CommunityAccessUser = m_emailInput.Text;
+                    // 使用新认证管理器保存登录信息，与老系统分离
+                    string accessToken;
+                    string nickname;
 
-                    // 根据API返回的数据结构保存token
+                    // 根据API返回的数据结构获取token
                     if (data.ContainsKey("accessToken"))
                     {
-                        SettingsManager.CommunityAccessToken = data["accessToken"].ToString();
+                        accessToken = data["accessToken"].ToString();
                     }
                     else if (data.ContainsKey("token"))
                     {
-                        SettingsManager.CommunityAccessToken = data["token"].ToString();
+                        accessToken = data["token"].ToString();
                     }
                     else
                     {
                         // 如果没有返回token，生成一个临时的
-                        SettingsManager.CommunityAccessToken = ModsManager.GetMd5($"{m_emailInput.Text}{m_codeInput.Text}");
+                        accessToken = ModsManager.GetMd5($"{m_emailInput.Text}{m_codeInput.Text}");
                     }
 
-                    SettingsManager.OnlineAccessToken = ModsManager.GetMd5($"{m_emailInput.Text}{m_codeInput.Text}");
-
-                    // 设置昵称
+                    // 获取昵称
                     if (data.ContainsKey("nickName"))
                     {
-                        SettingsManager.CommunityNickName = data["nickName"].ToString();
+                        nickname = data["nickName"].ToString();
                     }
                     else if (data.ContainsKey("nickname"))
                     {
-                        SettingsManager.CommunityNickName = data["nickname"].ToString();
+                        nickname = data["nickname"].ToString();
                     }
                     else
                     {
-                        SettingsManager.CommunityNickName = m_emailInput.Text.Split('@')[0]; // 使用邮箱前缀作为昵称
+                        nickname = m_emailInput.Text.Split('@')[0]; // 使用邮箱前缀作为昵称
                     }
 
-                    // 构建用户信息
-                    SettingsManager.ScpboxUserInfo = string.Empty;
-                    SettingsManager.ScpboxUserInfo += "昵称：" + SettingsManager.CommunityNickName;
-                    SettingsManager.ScpboxUserInfo += "\n账号：" + m_emailInput.Text;
-                    SettingsManager.ScpboxUserInfo += "\n登录时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-
-                    // 保存设置
-                    SettingsManager.SaveSettings();
+                    // 保存到新认证管理器
+                    NewAuthManager.SetLoginInfo(m_emailInput.Text, accessToken, nickname);
 
                     // 刷新屏幕
                     ScreensManager.FindScreen<AccountScreen>().Enter(null);
 
                     // 显示成功消息并关闭对话框
                     string welcomeMessage = isNewUser ?
-                        $"欢迎加入，{SettingsManager.CommunityNickName}！您的账号已成功注册并登录。" :
-                        $"欢迎回来，{SettingsManager.CommunityNickName}！";
+                        $"欢迎加入，{NewAuthManager.NickName}！您的账号已成功注册并登录。" :
+                        $"欢迎回来，{NewAuthManager.NickName}！";
 
                     string dialogTitle = isNewUser ? "注册成功" : "登录成功";
 
