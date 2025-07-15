@@ -60,6 +60,10 @@ namespace Game
 
 		public static void Update()
 		{
+            if (Program.NoGuiMode)
+            {
+                return;
+            }
 			if (m_fadeSound != null)
 			{
 				m_fadeSound.Volume = MathUtils.Min(m_fadeSound.Volume - 0.33f * Volume * Time.FrameDuration, Volume);
