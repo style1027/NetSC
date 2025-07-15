@@ -282,6 +282,12 @@ namespace Engine
 			m_closing = true;
 		}
 
+		public static void Hide()
+		{
+			VerifyWindowOpened();
+			m_gameWindow.Visible = false;
+		}
+
 		private static void LoadHandler(object sender, EventArgs args)
 		{
 			InitializeAll();

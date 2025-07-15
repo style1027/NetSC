@@ -36,6 +36,8 @@ namespace Game
 		public static float LastFrameTime { get; set; }
 		public static float LastCpuFrameTime { get; set; }
 
+        public static bool NoGuiMode = false;
+
         public static event Action<HandleUriItem> HandleUri;
 
         public static Action<string, string> RamDataChangeException;//内存数值被修改事件
@@ -72,6 +74,7 @@ namespace Game
                 foreach (var c in args)
                 {
 					if (c.StartsWith(Scheme)) HandleUriHandler(new Uri(c));
+                    if (c == "--NOGUI") NoGuiMode = true;
                 }
             }
 			NetDebug.Logger = new LiteNetLog();
@@ -211,6 +214,20 @@ namespace Game
 #if NOGUI
             Game.Server.ServerManager.Initialize();
 #endif
+
+            // 如果启用了NoGuiMode，隐藏窗口
+            if (NoGuiMode)
+            {
+                try
+                {
+                    Window.Hide();
+                    Log.Information("GUI已禁用，窗口已隐藏");
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning($"隐藏窗口时出错: {ex.Message}");
+                }
+            }
         }
 
         public static void Run()
@@ -262,6 +279,12 @@ namespace Game
 			try
 			{
 				Display.RenderTarget = null;
+				if (NoGuiMode)
+				{
+					// 禁用GUI模式，跳过绘制
+					m_cpuEndTime = Time.RealTime;
+					return;
+				}
 				if (ExceptionManager.Error == null)
 				{
 					ScreensManager.Draw();

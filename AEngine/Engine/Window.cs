@@ -215,6 +215,12 @@ namespace Engine
 			Activity.Finish();
 		}
 
+		public static void Hide()
+		{
+			VerifyWindowOpened();
+			// Android平台暂不支持隐藏窗口
+		}
+
 		public static void VerifyWindowOpened()
 		{
 			if (View == null)
