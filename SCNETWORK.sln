@@ -40,6 +40,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LiteNetLib", "LiteNetLib\Li
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LinuxTerminalEntry", "LinuxTerminalEntry\LinuxTerminalEntry.csproj", "{DE173A81-9A78-4D5D-8377-1A852025D939}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "自动化测试", "自动化测试", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SurvivalcraftAutoTest", "SurvivalcraftAutoTest\SurvivalcraftAutoTest.csproj", "{2C564CFD-D49F-4204-947B-C2C369E474E8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		AndroidDebug|Any CPU = AndroidDebug|Any CPU
@@ -171,6 +175,18 @@ Global
 		{DE173A81-9A78-4D5D-8377-1A852025D939}.NOGUI|Any CPU.Build.0 = NOGUI|Any CPU
 		{DE173A81-9A78-4D5D-8377-1A852025D939}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DE173A81-9A78-4D5D-8377-1A852025D939}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.AndroidDebug|Any CPU.ActiveCfg = Release|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.AndroidDebug|Any CPU.Build.0 = Release|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.DesktopDebug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.DesktopDebug|Any CPU.Build.0 = Debug|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.HotContentDebug|Any CPU.ActiveCfg = Release|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.HotContentDebug|Any CPU.Build.0 = Release|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.NOGUI|Any CPU.ActiveCfg = Release|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.NOGUI|Any CPU.Build.0 = Release|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2C564CFD-D49F-4204-947B-C2C369E474E8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -186,6 +202,7 @@ Global
 		{DF2F05C8-CA05-4639-B044-780C7897D2D6} = {077278F4-9AE0-46EC-B670-3B623EE24343}
 		{16D7BCA8-E82F-40B0-9142-78B16FA597BF} = {833384E1-C1F5-4ED1-92C1-D5E44A23CE45}
 		{DE173A81-9A78-4D5D-8377-1A852025D939} = {077278F4-9AE0-46EC-B670-3B623EE24343}
+		{2C564CFD-D49F-4204-947B-C2C369E474E8} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C0A4C694-77BC-4777-81B4-E6619E0302BC}

@@ -41,7 +41,9 @@ namespace Engine
 
 		public static Point2 ScreenSize => new Point2(EngineActivity.m_activity.Resources.DisplayMetrics.WidthPixels, EngineActivity.m_activity.Resources.DisplayMetrics.HeightPixels);
 
-		public static WindowMode WindowMode
+        public static bool NoGuiMode { get; set; }
+
+        public static WindowMode WindowMode
 		{
 			get
 			{
