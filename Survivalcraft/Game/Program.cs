@@ -197,11 +197,6 @@ namespace Game
 #if !ANDROID
 			LogDisplayManager.Initialize();
 			ConsoleManager.Initialize();
-
-		Log.Information("游戏初始化完成");
-
-		// 测试控制台日志功能
-		ConsoleManager.OutputTestLogs();
 #endif
 			AnalyticsManager.Initialize();
 			VersionsManager.Initialize();

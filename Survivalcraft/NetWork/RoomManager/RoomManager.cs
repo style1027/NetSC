@@ -161,7 +161,7 @@ namespace Game.NetWork
                 }
 
                 // 选择FRP节点
-                var selectedNode = settings.PreferredFrpNode ?? FrpNodes.GetBestNode();
+                FrpNode selectedNode = null;
                 if (selectedNode == null)
                 {
                     return FrpConnectionResult.CreateFailure(

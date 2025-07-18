@@ -249,15 +249,6 @@ namespace Game
             {
                 // 尝试找到FRP节点按钮（如果UI中有的话）
                 m_frpNodeButton = Children.Find<BevelledButtonWidget>("FrpNode", false);
-
-                // 初始化FRP节点列表
-                Task.Run(async () => {
-                    await FrpNodes.TestAllNodesPing();
-                    m_selectedFrpNode = FrpNodes.GetBestNode();
-
-                    // 在主线程更新UI
-                    Engine.Dispatcher.Dispatch(() => UpdateUI());
-                });
             }
             catch (Exception ex)
             {
@@ -267,8 +258,8 @@ namespace Game
 
         private void OnFrpNodeClicked()
         {
-            var availableNodes = FrpNodes.GetAvailableNodes();
-            if (availableNodes.Length == 0)
+            var availableNodes = new List<FrpNode>();
+            if (availableNodes.Count == 0)
             {
                 DialogsManager.ShowDialog(null, new MessageDialog(
                     "无可用节点",
