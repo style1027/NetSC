@@ -545,7 +545,11 @@ namespace Game
             Level = valuesDictionary.GetValue("Level", 1f);
             CharacterSkinName = valuesDictionary.GetValue("CharacterSkinName", CharacterSkinsManager.CharacterSkinsNames[0]);
             InputDevice = valuesDictionary.GetValue("InputDevice", InputDevice);
-            GroupKey = valuesDictionary.GetValue("GroupKey", GroupKey);
+
+            GroupKey = Project.FindSubsystem<SubsystemPlayers>().ServerGroups
+                        .FirstOrDefault(g => g.Value.members.Contains(PlayerGUID))
+                        .Key ?? string.Empty;
+
             ServerManager = valuesDictionary.GetValue("ServerManager", ServerManager);
             m_stateMachine.TransitionTo("FirstUpdate");
             m_isMainPlayer = PlayerGUID == CommonLib.Net.Self.GUID;

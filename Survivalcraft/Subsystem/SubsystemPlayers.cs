@@ -9,6 +9,7 @@ using Game.NetWork;
 using System.Xml.Linq;
 using System.IO;
 using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 
 namespace Game
 {
@@ -400,8 +401,15 @@ namespace Game
                         //}
                         using (Stream stream = Storage.OpenFile(Storage.CombinePaths(entityFileDir, $"{pd.PlayerGUID}.json"), OpenFileMode.Create))
                         {
+                            // 在这里处理GroupKey
+                            string jsonText = dict.ToJsonText();
+                            JObject jObject = JObject.Parse(jsonText);
+                            if (jObject.TryGetValue("Data", out JToken dataToken) && dataToken is JObject data)
+                            {
+                                data.Remove("GroupKey");
+                            }
                             StreamWriter streamWriter = new StreamWriter(stream);
-                            streamWriter.Write(dict.ToJsonText());
+                            streamWriter.Write(jObject.ToString());
                             streamWriter.Flush();
                             streamWriter.Dispose();
                         }
