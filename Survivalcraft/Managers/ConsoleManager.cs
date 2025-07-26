@@ -396,51 +396,5 @@ namespace Game
                 }
             }
         }
-
-        /// <summary>
-        /// 输出测试日志到控制台
-        /// </summary>
-        public static void OutputTestLogs()
-        {
-            if (!HasConsole) return;
-
-            try
-            {
-                Console.WriteLine();
-                Console.WriteLine("=== 控制台日志测试开始 ===");
-                Console.WriteLine($"测试时间: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-                Console.WriteLine($"控制台状态: 附加={m_isConsoleAttached}, 分配={m_isConsoleAllocated}");
-                Console.WriteLine($"日志输出器状态: {(m_consoleLogSink != null ? "已启用" : "未启用")}");
-                Console.WriteLine();
-
-                // 直接输出测试
-                Console.WriteLine("[直接输出] 这是直接写入控制台的消息");
-
-                // 通过Log系统输出测试
-                if (m_consoleLogSink != null)
-                {
-                    Console.WriteLine("[Log系统] 以下是通过Log系统输出的消息:");
-                    Log.Information("这是一条信息日志");
-                    Log.Warning("这是一条警告日志");
-                    Log.Error("这是一条错误日志（仅用于测试）");
-                    Log.Verbose("这是一条详细日志");
-                }
-                else
-                {
-                    Console.WriteLine("[Log系统] 控制台日志输出器未启用");
-                }
-
-                Console.WriteLine();
-                Console.WriteLine("=== 控制台日志测试完成 ===");
-                Console.WriteLine();
-
-                // 确保输出被刷新
-                Console.Out.Flush();
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"输出测试日志时发生错误: {ex.Message}");
-            }
-        }
     }
 }

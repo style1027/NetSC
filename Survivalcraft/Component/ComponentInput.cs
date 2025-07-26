@@ -137,6 +137,9 @@ namespace Game
 
         public void UpdateInputFromMouseAndKeyboard(WidgetInput input)
         {
+            if (Window.NoGuiMode)
+                return;
+            
             Vector3 viewPosition = m_componentPlayer.GameWidget.ActiveCamera.ViewPosition;
             Vector3 viewDirection = m_componentPlayer.GameWidget.ActiveCamera.ViewDirection;
             if (m_componentGui.ModalPanelWidget != null || DialogsManager.HasDialogs(m_componentPlayer.GuiWidget))

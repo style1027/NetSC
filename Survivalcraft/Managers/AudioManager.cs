@@ -10,6 +10,9 @@ namespace Game
 		public static Dictionary<string, SoundBuffer> BufferCaches = new Dictionary<string, SoundBuffer>();
 		public static void PlaySound(string name, float volume, float pitch, float pan)
 		{
+            if (Window.NoGuiMode)
+                return;
+            
 #if !NOGUI
             if (SettingsManager.SoundsVolume > 0f)
             {

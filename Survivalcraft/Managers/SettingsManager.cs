@@ -515,6 +515,31 @@ namespace Game
             get;
             set;
         }
+
+        // 新账号系统字段，与老系统分离
+        public static string NewAuthUser
+        {
+            get;
+            set;
+        }
+
+        public static string NewAuthToken
+        {
+            get;
+            set;
+        }
+
+        public static string NewAuthNickName
+        {
+            get;
+            set;
+        }
+
+        public static string NewAuthLoginTime
+        {
+            get;
+            set;
+        }
         /** 生物数量配置 **/
         public static int Creature_TotalLimit
         {
@@ -735,6 +760,13 @@ namespace Game
             BulletinTime = string.Empty;
             ScpboxUserInfo = string.Empty;
             CommunityNickName = string.Empty;
+
+            // 初始化新账号系统字段
+            NewAuthUser = string.Empty;
+            NewAuthToken = string.Empty;
+            NewAuthNickName = string.Empty;
+            NewAuthLoginTime = string.Empty;
+
             HorizontalCreativeFlight = true;
             WillEnterServer = string.Empty;
             WillEnterServerPwd = string.Empty;

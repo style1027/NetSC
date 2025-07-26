@@ -203,6 +203,11 @@ namespace Engine
 			m_closing = true;
 		}
 
+		public static void Hide()
+		{
+			// Linux平台暂不支持隐藏窗口
+		}
+
 		private static void LoadHandler(object sender, EventArgs args)
 		{
 			InitializeAll();

@@ -19,7 +19,7 @@ namespace Game
         /// <summary>
         /// 云端 API 基础地址
         /// </summary>
-        public static string CloudApiBaseUrl = "http://sch.trk34.top:65173/api/v1";
+        public static string CloudApiBaseUrl = "http://askw.cuoo.cn/api/v1";
 
         /// <summary>
         /// 备用 API 地址列表
@@ -94,7 +94,7 @@ namespace Game
             if (_selectionState != 0) return;
 
             _selectionState = 1; // 标记为正在选择
-            Log.Information("开始并行选择可用的云端 API 地址...");
+            Log.Information("开始选择可用的云端 API 地址...");
 
             var apiUrls = GetAllApiUrls();
             TestApiUrlsParallel(apiUrls);
@@ -120,7 +120,7 @@ namespace Game
             {
                 // 直接测试服务器列表端点
                 string testUrl = url;
-                Log.Verbose($"并行测试 API 地址: {testUrl}");
+                Log.Verbose($"测试 API 地址: {testUrl}");
 
                 try
                 {

@@ -132,7 +132,8 @@ namespace Game
                 {
                     LanguageControl.Get("ContentScreen", 1), // Mod管理
                     LanguageControl.Get("ContentScreen", 2), // 资源管理
-                    LanguageControl.Get("ContentScreen", 3) // 内容管理
+                    LanguageControl.Get("ContentScreen", 3), // 内容管理
+                    LanguageControl.Get("ContentScreen", 4) // 账号管理
                 };
 
                 DialogsManager.ShowDialog(null, new ListSelectionDialog(null, list, 70f, (object item) => (string)item, delegate (object item)
@@ -149,6 +150,10 @@ namespace Game
                     else if (selectionResult == LanguageControl.Get("ContentScreen", 3)) // 内容管理
                     {
                         ScreensManager.SwitchScreen("Content");
+                    }
+                    else if (selectionResult == LanguageControl.Get("ContentScreen", 4)) // 账号管理
+                    {
+                        ScreensManager.SwitchScreen("Account");
                     }
                 }));
             }

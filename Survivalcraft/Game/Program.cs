@@ -72,6 +72,7 @@ namespace Game
                 foreach (var c in args)
                 {
 					if (c.StartsWith(Scheme)) HandleUriHandler(new Uri(c));
+                    if (c == "--NOGUI") Window.NoGuiMode = true;
                 }
             }
 			NetDebug.Logger = new LiteNetLog();
@@ -94,22 +95,34 @@ namespace Game
                 {
                     return;
                 }
-                Log.Warning("no zuo no die");
+
+                Log.Warning("检测到异常内存操作，已触发安全协议");
+
                 try
                 {
-                    if (GameManager.Project != null)
+                    // 确保游戏核心系统已初始化
+                    if (GameManager.Project != null &&
+                        GameManager.Project.FindSubsystem<SubsystemPlayers>() != null)
                     {
-                        ComponentPlayer player = GameManager.Project.FindSubsystem<SubsystemPlayers>().MainPlayer;
-                        if (player != null)
+                        var playersSubsystem = GameManager.Project.FindSubsystem<SubsystemPlayers>();
+                        ComponentPlayer player = playersSubsystem.MainPlayer;
+
+                        if (player != null && player.ComponentHealth != null)
                         {
                             player.ComponentHealth.Injure(1.0f, null, true, "尝试作弊被审判死神带走");
                         }
                     }
+                    else
+                    {
+                        Log.Warning("检测到内存修改，但游戏核心系统尚未就绪，忽略惩罚");
+                    }
                 }
-                catch
+                catch (Exception ex)
                 {
+                    Log.Error($"处理内存修改检测时发生异常: {ex.Message}");
                 }
-                Environment.Exit(0);
+                // 不要强制退出应用，除非是严重错误
+                // Environment.Exit(0);
             };
             Display.DeviceReset += ContentManager.Display_DeviceReset;
 			Window.UnhandledException += delegate (UnhandledExceptionInfo e)
@@ -184,14 +197,6 @@ namespace Game
 #if !ANDROID
 			LogDisplayManager.Initialize();
 			ConsoleManager.Initialize();
-
-		// 添加一些测试日志来验证功能
-		Log.Information("游戏初始化完成");
-		Log.Warning("这是一条测试警告");
-		Log.Error("这是一条测试错误（仅用于测试显示）");
-
-		// 测试控制台日志功能
-		ConsoleManager.OutputTestLogs();
 #endif
 			AnalyticsManager.Initialize();
 			VersionsManager.Initialize();
@@ -202,6 +207,20 @@ namespace Game
 #if NOGUI
             Game.Server.ServerManager.Initialize();
 #endif
+
+            // 如果启用了NoGuiMode，隐藏窗口
+            if (Window.NoGuiMode)
+            {
+                try
+                {
+                    Window.Hide();
+                    Log.Information("GUI已禁用，窗口已隐藏");
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning($"隐藏窗口时出错: {ex.Message}");
+                }
+            }
         }
 
         public static void Run()
@@ -215,7 +234,9 @@ namespace Game
 				SettingsManager.WindowMode = SettingsManager.WindowMode == WindowMode.Fullscreen ? WindowMode.Resizable : WindowMode.Fullscreen;
             }
 
-			Window.PresentationInterval = (!VrManager.IsVrStarted) ? SettingsManager.PresentationInterval : 0;
+            if (!Window.NoGuiMode)
+                Window.PresentationInterval = (!VrManager.IsVrStarted) ? SettingsManager.PresentationInterval : 0;
+            
 			try
 			{
 				if (ExceptionManager.Error == null)
@@ -253,6 +274,12 @@ namespace Game
 			try
 			{
 				Display.RenderTarget = null;
+				if (Window.NoGuiMode)
+				{
+					// 禁用GUI模式，跳过绘制
+					m_cpuEndTime = Time.RealTime;
+					return;
+				}
 				if (ExceptionManager.Error == null)
 				{
 					ScreensManager.Draw();

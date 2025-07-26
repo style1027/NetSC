@@ -1,13 +1,124 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using Engine;
 using Game;
 using Game.NetWork;
+using Newtonsoft.Json;
 
 namespace Game
 {
+    /// <summary>
+    /// 云端中转服务器信息
+    /// </summary>
+    public class CloudRelayServerInfo
+    {
+        [JsonProperty("id")]
+        public int Id { get; set; }
+
+        [JsonProperty("name")]
+        public string Name { get; set; }
+
+        [JsonProperty("address")]
+        public string Address { get; set; }
+
+        [JsonProperty("port")]
+        public int Port { get; set; }
+
+        [JsonProperty("bandwidth_percentage")]
+        public float BandwidthPercentage { get; set; } = 0;
+
+        /// <summary>
+        /// 获取显示名称
+        /// </summary>
+        public string GetDisplayName()
+        {
+            return Name ?? "未知服务器";
+        }
+
+        /// <summary>
+        /// 获取完整地址
+        /// </summary>
+        public string GetFullAddress()
+        {
+            return Address ?? "";
+        }
+
+        /// <summary>
+        /// 获取带宽使用率显示文本
+        /// </summary>
+        public string GetBandwidthText()
+        {
+            return $"带宽使用率 {BandwidthPercentage:F1}%";
+        }
+
+        /// <summary>
+        /// 获取带宽使用率颜色
+        /// </summary>
+        public Color GetBandwidthColor()
+        {
+            if (BandwidthPercentage < 30) return Color.Green;      // 低使用率 - 绿色
+            if (BandwidthPercentage < 60) return Color.Yellow;     // 中等使用率 - 黄色
+            if (BandwidthPercentage < 80) return Color.Orange;     // 高使用率 - 橙色
+            return Color.Red;                                      // 很高使用率 - 红色
+        }
+
+        /// <summary>
+        /// 获取服务器状态文本（基于带宽使用率）
+        /// </summary>
+        public string GetStatusText()
+        {
+            if (BandwidthPercentage < 30) return "空闲";
+            if (BandwidthPercentage < 60) return "正常";
+            if (BandwidthPercentage < 80) return "繁忙";
+            return "拥挤";
+        }
+
+        /// <summary>
+        /// 获取状态颜色
+        /// </summary>
+        public Color GetStatusColor()
+        {
+            return GetBandwidthColor();
+        }
+
+        /// <summary>
+        /// 获取详细显示文本（多行格式）
+        /// </summary>
+        public string GetDetailedDisplayText()
+        {
+            var lines = new List<string>();
+
+            // 第一行：服务器名称
+            lines.Add(GetDisplayName());
+
+            // 第二行：状态和带宽使用率
+            var statusInfo = new List<string>();
+            statusInfo.Add(GetStatusText());
+            statusInfo.Add(GetBandwidthText());
+
+            if (statusInfo.Count > 0)
+                lines.Add(string.Join(" | ", statusInfo));
+
+            // 第三行：服务器地址
+            if (!string.IsNullOrEmpty(Address))
+                lines.Add($"地址: {GetFullAddress()}");
+
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>
+        /// 转换为字符串（用于存储选择的服务器）
+        /// </summary>
+        public override string ToString()
+        {
+            return GetDisplayName();
+        }
+    }
+
     public class RoomSettingsScreen : Screen
     {
         // UI组件
@@ -31,18 +142,6 @@ namespace Game
         private BevelledButtonWidget m_frpNodeButton;
         private FrpNode m_selectedFrpNode;
 #endif
-
-        // 中转服务器选项
-        private readonly string[] m_relayServerOptions = {
-            "自动选择",
-            "北京服务器",
-            "上海服务器", 
-            "广州服务器",
-            "香港服务器",
-            "美国西部",
-            "美国东部",
-            "欧洲服务器"
-        };
 
 
 
@@ -150,15 +249,6 @@ namespace Game
             {
                 // 尝试找到FRP节点按钮（如果UI中有的话）
                 m_frpNodeButton = Children.Find<BevelledButtonWidget>("FrpNode", false);
-
-                // 初始化FRP节点列表
-                Task.Run(async () => {
-                    await FrpNodes.TestAllNodesPing();
-                    m_selectedFrpNode = FrpNodes.GetBestNode();
-
-                    // 在主线程更新UI
-                    Engine.Dispatcher.Dispatch(() => UpdateUI());
-                });
             }
             catch (Exception ex)
             {
@@ -168,8 +258,8 @@ namespace Game
 
         private void OnFrpNodeClicked()
         {
-            var availableNodes = FrpNodes.GetAvailableNodes();
-            if (availableNodes.Length == 0)
+            var availableNodes = new List<FrpNode>();
+            if (availableNodes.Count == 0)
             {
                 DialogsManager.ShowDialog(null, new MessageDialog(
                     "无可用节点",
@@ -199,16 +289,176 @@ namespace Game
 
         private void OnRelayServerClicked()
         {
-            // 显示中转服务器选择对话框
+            // 显示加载对话框
+            var busyDialog = new BusyDialog("正在刷新中转服务器列表", "正在从云端获取最新的中转服务器信息...");
+            DialogsManager.ShowDialog(null, busyDialog);
+
+            // 异步加载云端中转服务器列表
+            Task.Run(async () => {
+                try
+                {
+                    Log.Information("用户点击中转服务器选择，开始刷新云端服务器列表");
+
+                    // 从云端刷新中转服务器列表
+                    var relayServers = await LoadRelayServersFromCloud();
+
+                    // 在主线程更新UI
+                    Engine.Dispatcher.Dispatch(() => {
+                        try
+                        {
+                            // 关闭加载对话框
+                            DialogsManager.HideDialog(busyDialog);
+
+                            // 显示服务器选择对话框
+                            ShowRelayServerSelectionDialog(relayServers);
+                        }
+                        catch (Exception ex)
+                        {
+                            Log.Error($"显示中转服务器选择对话框失败: {ex.Message}");
+                            DialogsManager.HideDialog(busyDialog);
+                            ShowErrorDialog("显示服务器列表失败", ex.Message);
+                        }
+                    });
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"刷新中转服务器失败: {ex.Message}");
+
+                    // 在主线程显示错误
+                    Engine.Dispatcher.Dispatch(() => {
+                        DialogsManager.HideDialog(busyDialog);
+                        ShowErrorDialog("刷新服务器失败", $"无法从云端刷新中转服务器: {ex.Message}");
+                    });
+                }
+            });
+        }
+
+        private async Task<CloudRelayServerInfo[]> LoadRelayServersFromCloud()
+        {
+            // 使用CloudServerConfig的URL配置
+            string apiUrl = Game.CloudServerConfig.GetSelectedApiUrl();
+            string relayServersUrl = apiUrl + "/relay/servers";
+
+            Log.Information($"从云端刷新中转服务器列表: {relayServersUrl}");
+
+            var tcs = new TaskCompletionSource<CloudRelayServerInfo[]>();
+
+            try
+            {
+                WebManager.Get(relayServersUrl, null, null, new CancellableProgress(),
+                    (data) =>
+                    {
+                        try
+                        {
+                            var streamReader = new StreamReader(new MemoryStream(data) { Position = 0L });
+                            string jsonContent = streamReader.ReadToEnd();
+
+                            Log.Information($"收到云端中转服务器数据: {jsonContent.Length} 字符");
+
+                            // 解析JSON数据 - 期望是对象数组
+                            var relayServers = JsonConvert.DeserializeObject<CloudRelayServerInfo[]>(jsonContent);
+
+                            if (relayServers != null && relayServers.Length > 0)
+                            {
+                                // 验证和清理数据
+                                var validServers = relayServers.Where(s =>
+                                    s.Id > 0 &&
+                                    !string.IsNullOrEmpty(s.Name) &&
+                                    !string.IsNullOrEmpty(s.Address) &&
+                                    s.Port > 0
+                                ).ToArray();
+
+                                Log.Information($"成功刷新 {validServers.Length} 个有效的云端中转服务器");
+                                foreach (var server in validServers)
+                                {
+                                    Log.Verbose($"  ID:{server.Id} {server.GetDisplayName()}: {server.GetFullAddress()} (带宽使用率: {server.BandwidthPercentage:F1}%)");
+                                }
+
+                                tcs.SetResult(validServers);
+                            }
+                            else
+                            {
+                                Log.Warning("云端API返回空的中转服务器列表");
+                                tcs.SetResult(new CloudRelayServerInfo[0]);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Log.Error($"解析云端中转服务器数据失败: {ex.Message}");
+                            tcs.SetException(ex);
+                        }
+                    },
+                    (error) =>
+                    {
+                        Log.Error($"获取云端中转服务器失败: {error.Message}");
+                        tcs.SetException(error);
+                    });
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"请求云端中转服务器异常: {ex.Message}");
+                tcs.SetException(ex);
+            }
+
+            return await tcs.Task;
+        }
+
+        private void ShowRelayServerSelectionDialog(CloudRelayServerInfo[] relayServers)
+        {
+            if (relayServers.Length == 0)
+            {
+                ShowErrorDialog("无可用服务器",
+                    "无法从云端获取中转服务器列表。\n\n可能的原因：\n" +
+                    "• 网络连接问题\n" +
+                    "• 云端服务器暂时不可用\n" +
+                    "• API地址配置错误\n\n" +
+                    "请检查网络连接后重试。");
+                return;
+            }
+
+            Log.Information($"显示中转服务器选择对话框，共 {relayServers.Length} 个服务器");
+
+            // 创建详细显示信息数组
+            var detailedDisplayTexts = relayServers.Select(s => s.GetDetailedDisplayText()).ToArray();
+
             DialogsManager.ShowDialog(null, new ListSelectionDialog(
                 "选择中转服务器",
-                m_relayServerOptions,
-                70f,
-                (object item) => (string)item,
+                relayServers, // 直接传递服务器对象而不是字符串
+                90f, // 增加高度以容纳更多信息
                 (object item) => {
-                    m_selectedRelayServer = (string)item;
+                    // 自定义Widget工厂，创建左对齐的标签
+                    var server = (CloudRelayServerInfo)item;
+                    return new LabelWidget
+                    {
+                        Text = server.GetDetailedDisplayText(),
+                        HorizontalAlignment = WidgetAlignment.Near, // 左对齐
+                        VerticalAlignment = WidgetAlignment.Center,
+                        WordWrap = false
+                    };
+                },
+                (object item) => {
+                    var selectedServer = (CloudRelayServerInfo)item;
+
+                    // 存储选择的服务器信息
+                    m_selectedRelayServer = selectedServer.GetDisplayName();
+                    Log.Information($"用户选择中转服务器: ID:{selectedServer.Id} {selectedServer.GetDisplayName()} " +
+                                  $"({selectedServer.GetFullAddress()}) " +
+                                  $"状态: {selectedServer.GetStatusText()} " +
+                                  $"带宽使用率: {selectedServer.BandwidthPercentage:F1}%");
+
                     UpdateUI();
                 }
+            ));
+        }
+
+        private void ShowErrorDialog(string title, string message)
+        {
+            DialogsManager.ShowDialog(null, new MessageDialog(
+                title,
+                message,
+                "确定",
+                null,
+                null
             ));
         }
 

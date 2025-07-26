@@ -402,6 +402,10 @@ namespace Game
             {
                 AddScreen("RoomSettings", new RoomSettingsScreen());
             });
+            AddLoadAction(delegate
+            {
+                AddScreen("Account", new AccountScreen());
+            });
         }
         public void AddScreen(string name, Screen screen)
         {
@@ -414,13 +418,15 @@ namespace Game
         public override void Leave()
         {
             LogList.ClearItems();
-            Window.PresentationInterval = SettingsManager.PresentationInterval;
+            if (!Window.NoGuiMode)
+                Window.PresentationInterval = SettingsManager.PresentationInterval;
             ContentManager.Dispose("Textures/Gui/CandyRufusLogo");
             ContentManager.Dispose("Textures/Gui/EngineLogo");
         }
         public override void Enter(object[] parameters)
         {
-            Window.PresentationInterval = 0;
+            if (!Window.NoGuiMode)
+                Window.PresentationInterval = 0;
             var remove = new List<string>();
             foreach (var screen in ScreensManager.m_screens)
             {

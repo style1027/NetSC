@@ -31,6 +31,8 @@ namespace Engine
 
 		private static State m_state;
 
+        public static bool NoGuiMode { get; set; }
+
 		public static Point2 ScreenSize
 		{
 			get
@@ -282,6 +284,12 @@ namespace Engine
 			m_closing = true;
 		}
 
+		public static void Hide()
+		{
+			VerifyWindowOpened();
+			m_gameWindow.Visible = false;
+		}
+
 		private static void LoadHandler(object sender, EventArgs args)
 		{
 			InitializeAll();
@@ -377,7 +385,7 @@ namespace Engine
 
 		private static void VerifyWindowOpened()
 		{
-			if (m_gameWindow == null)
+			if (m_gameWindow == null && !NoGuiMode)
 			{
 				throw new InvalidOperationException("Window is not opened.");
 			}
